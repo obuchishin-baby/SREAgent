@@ -1,0 +1,22 @@
+{"query_id":"checkout-queue","query":"Are waiting borrowers piling up because all connections are leased?","service":"database","relevant":["pool@1.0.0#checkout-pressure"]}
+{"query_id":"lease-hold","query":"Where did time go between acquiring and returning a lease?","service":"database","relevant":["pool@1.0.0#slow-turnover","lifecycle@1.0.0#lease-trace"]}
+{"query_id":"scan-predicate","query":"Can a sequential scan make sense for an unselective predicate?","service":"database","relevant":["index@1.0.0#access-path"]}
+{"query_id":"estimate-drift","query":"The fast and slow executions have different buffer activity and row estimates","service":"database","relevant":["index@1.0.0#plan-alternatives"]}
+{"query_id":"cancel-cleanup","query":"Are rollback and release events paired after cancellation?","service":"database","relevant":["lifecycle@1.0.0#lease-trace"]}
+{"query_id":"old-idle","query":"Idle transaction age is much longer than expected","service":"database","relevant":["lifecycle@1.0.0#idle-transaction"]}
+{"query_id":"missing-series","query":"Is the zero really an absent series or ingestion lag?","service":"database","relevant":["coverage@1.0.0#expected-signal"]}
+{"query_id":"export-drop","query":"Collector backpressure and dropped export counts","service":"database","relevant":["coverage@1.0.0#collection-gap"]}
+{"query_id":"cutoff-owner","query":"Which layer raised the deadline, pool acquisition or lock wait?","service":"database","relevant":["timeouts@1.0.0#cutoff-layer"]}
+{"query_id":"repeat-load","query":"Could overlapping attempts with short retry backoff explain extra load?","service":"database","relevant":["timeouts@1.0.0#retry-amplification"]}
+{"query_id":"falsifier","query":"Find a discriminating observation and counterevidence for competing mechanisms","service":"database","relevant":["evidence@1.0.0#discriminating-check"]}
+{"query_id":"report-gap","query":"How to report a missing signal and retain contradictory observations","service":"database","relevant":["evidence@1.0.0#report-gap"]}
+{"query_id":"rendering","query":"WebGL anisotropic mipmaps chromatic aberration","service":"database","relevant":[]}
+{"query_id":"compiler","query":"LLVM SSA dominator frontier","service":"database","relevant":[]}
+{"query_id":"audio","query":"MIDI polyphonic aftertouch synthesizer","service":"database","relevant":[]}
+{"query_id": "m2-held-01", "service": "database", "query": "which counters let us avoid mixing lifetime mean SQL duration and a traffic surge", "relevant": ["query-stats@1.0.0#deltas"]}
+{"query_id": "m2-held-02", "service": "database", "query": "associate normalized statement elapsed time with the pool lease for a request", "relevant": ["query-stats@1.0.0#occupancy"]}
+{"query_id": "m2-held-03", "service": "frontend", "query": "p95 across replicas should we average observed quantiles or aggregate compatible buckets", "relevant": ["histograms@1.0.0#buckets"]}
+{"query_id": "m2-held-04", "service": "frontend", "query": "retention bias from tail sampling makes successful request spans sparse", "relevant": ["sampling@1.0.0#trace-selection"]}
+{"query_id": "m2-held-05", "service": "frontend", "query": "budget allowance bad event ratio across two alert intervals", "relevant": ["error-budget@1.0.0#windows"]}
+{"query_id": "m2-held-06", "service": "database", "query": "emulsification of vinaigrette", "relevant": []}
+{"query_id": "m2-held-07", "service": "frontend", "query": "orbital spectroscopy wavelengths", "relevant": []}

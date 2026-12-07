@@ -1,0 +1,413 @@
+from collections.abc import Callable
+from dataclasses import dataclass
+from enum import StrEnum
+from time import monotonic
+
+from sre_agent.domain.models import Candidate, FinalReport, RunContext, RunStatus, ToolResult, ToolStatus
+from sre_agent.domain.ports import GenerationPort, ToolAction
+from sre_agent.tools.registry import ToolRegistry
+
+from .budget import BudgetStop, RunBudget
+from .context import ContextLimit, build_context, encode, estimate_tokens
+from .model import ModelAttempt, ModelError, ModelProtocolError, RepairingModel
+from .strategies import DynamicStrategy, FixedStrategy
+from .trace_followup import trace_followup
+
+
+class Phase(StrEnum):
+    PLAN = "PLAN"
+    COLLECT = "COLLECT"
+    VERIFY = "VERIFY"
+    REPORT = "REPORT"
+
+
+@dataclass(frozen=True)
+class InvestigationEvent:
+    phase: Phase
+    kind: str
+    hypotheses: tuple[Candidate, ...] = ()
+    next_check: ToolAction | None = None
+    purpose: str | None = None
+    result: ToolResult | None = None
+    stop_reason: str | None = None
+    review: dict | None = None
+
+
+@dataclass(frozen=True)
+class InvestigationOutcome:
+    status: RunStatus
+    stop_reason: str
+    raw_candidate: Candidate | None
+    final_report: FinalReport | None
+    events: tuple[InvestigationEvent, ...]
+    model_attempts: tuple[ModelAttempt, ...]
+
+
+Publisher = Callable[[RunContext, tuple[Candidate, ...], tuple[ToolResult, ...], str], FinalReport]
+
+
+class InvestigationRunner:
+    def __init__(
+        self, context: RunContext, tools: ToolRegistry, model: GenerationPort, publish: Publisher, *,
+        clock=monotonic, on_event=None, reviewer=None,
+    ):
+        self.context = context
+        self.tools = tools
+        self.model = RepairingModel(model)
+        self.publish = publish
+        self.clock = clock
+        self.on_event = on_event
+        self.reviewer = reviewer
+        self.review_feedback = None
+        self.phase: Phase | None = None
+        self.budget: RunBudget | None = None
+        self.events: list[InvestigationEvent] = []
+        self.candidates: list[Candidate] = []
+        self.results: list[ToolResult] = []
+
+    def run(self, strategy: FixedStrategy | DynamicStrategy, *, started_at=None) -> InvestigationOutcome:
+        if self.budget is not None:
+            raise RuntimeError("an investigation runner can only be run once")
+        self.budget = RunBudget(self.context.budget, clock=self.clock, started_at=started_at)
+        self._phase(Phase.PLAN)
+        try:
+            if isinstance(strategy, FixedStrategy):
+                self._fixed(strategy)
+            else:
+                if strategy.initial_check is not None:
+                    if strategy.initial_check.name == "rank_metrics":
+                        self._collect(strategy.initial_check, "rank authorized service metrics")
+                        ranking = self.results[-1]
+                        if ranking.records:
+                            lead = ranking.records[0]
+                            window = self.context.request
+                            midpoint = window.window_start + (window.window_end - window.window_start) / 2
+                            self._collect(ToolAction(name="query_metrics", arguments={
+                                "service": lead.entity, "signal": lead.content["signal"],
+                                **({"dimensions": lead.content["dimensions"]} if lead.content.get("dimensions") else {}),
+                                "window_start": midpoint.isoformat(), "window_end": window.window_end.isoformat(),
+                            }), "verify the leading metric in the incident window")
+                            if strategy.coverage:
+                                self._check_next_candidate(ranking.records, midpoint)
+                                self._collect(ToolAction(name="inspect_trace_changes", arguments={
+                                    "service": lead.entity,
+                                }), "compare linked baseline and incident spans before attributing the leading anomaly")
+                            if strategy.followup:
+                                self._check_secondary_metric(lead, midpoint)
+                                if not strategy.dependencies or not self._check_dependency(ranking.records):
+                                    self._follow_ranked_latency(ranking.records, midpoint)
+                    else:
+                        self._collect(strategy.initial_check, "consult scoped advisory knowledge")
+                self._dynamic()
+        except (BudgetStop, ContextLimit) as stop:
+            reason = str(stop)
+        except ModelError as error:
+            assert self.phase is not None
+            self._emit(InvestigationEvent(self.phase, "stop", stop_reason=error.status))
+            return self._outcome(RunStatus.FAILED, error.status, None)
+        else:
+            reason = "candidate_ready"
+        self._phase(Phase.REPORT)
+        self._emit(InvestigationEvent(Phase.REPORT, "stop", stop_reason=reason))
+        if not self.budget.finalization_left():
+            return self._outcome(RunStatus.FAILED, "finalization_deadline", None)
+        report = self.publish(self.context, tuple(self.candidates), tuple(self.results), reason)
+        if not self.budget.finalization_left():
+            return self._outcome(RunStatus.FAILED, "finalization_deadline", None)
+        return self._outcome(RunStatus.COMPLETED, reason, report)
+
+    def _check_next_candidate(self, ranking, midpoint):
+        inspected = {
+            event.next_check.arguments.get("service") for event in self.events
+            if event.next_check and event.next_check.name in {"query_metrics", "query_traces", "search_logs"}
+            and event.result and event.result.status == ToolStatus.OK and event.result.records
+        }
+        for record in ranking[1:]:
+            if record.entity not in self.context.allowed_services or record.entity in inspected:
+                continue
+            check = ToolAction(name="query_metrics", arguments={
+                "service": record.entity, "signal": record.content["signal"],
+                **({"dimensions": record.content["dimensions"]} if record.content.get("dimensions") else {}),
+                "window_start": midpoint.isoformat(),
+                "window_end": self.context.request.window_end.isoformat(),
+            })
+            purpose = "compare the next unverified candidate before deepening the leading hypothesis"
+            if not self._tools_left():
+                self._emit(InvestigationEvent(Phase.COLLECT, "pending", next_check=check, purpose=purpose))
+            self._collect(check, purpose)
+            return
+
+    def _check_dependency(self, ranking):
+        self._collect(ToolAction(name="get_dependencies", arguments={"service": ranking[0].entity}),
+                      "discover authorized dependencies of the leading candidate")
+        ranked = {r.entity for r in ranking}
+        for record in self.results[-1].records:
+            if record.entity not in ranked and (record.content["after_count"] or record.content["before_count"]):
+                request = self.context.request
+                check = ToolAction(name="query_traces", arguments={
+                    "service": record.entity, "window_start": request.window_start.isoformat(),
+                    "window_end": request.window_end.isoformat(),
+                })
+                purpose = "inspect a downstream service outside the initial ranking"
+                if not self._tools_left():
+                    self._emit(InvestigationEvent(Phase.COLLECT,"pending",next_check=check,purpose=purpose))
+                self._collect(check,purpose)
+                return True
+        return False
+
+    def _check_secondary_metric(self, lead, midpoint):
+        self._collect(ToolAction(name="inspect_metric_changes", arguments={"service": lead.entity}),
+                      "compare other signals at the leading service against their baselines")
+        for record in self.results[-1].records:
+            signal = record.content["signal"]
+            if signal != lead.content["signal"] and record.content["change_status"] in {"changed", "rose_from_zero"}:
+                self._collect(ToolAction(name="query_metrics", arguments={
+                    "service": lead.entity, "signal": signal, "window_start": midpoint.isoformat(),
+                    "window_end": self.context.request.window_end.isoformat(),
+                }), "verify the secondary metric in the incident window")
+                break
+
+    def _follow_ranked_latency(self, records, midpoint):
+        if len(records) < 2 or not all(r.content["signal"].startswith("latency") for r in records[:2]):
+            return
+        request = self.context.request
+        observations = []
+        for start, end in ((request.window_start, midpoint), (midpoint, request.window_end)):
+            pair = []
+            for record in records[:2]:
+                self._collect(ToolAction(name="query_traces", arguments={
+                    "service": record.entity, "window_start": start.isoformat(), "window_end": end.isoformat(),
+                }), "compare linked caller and child spans across the alert")
+                pair.append(self.results[-1])
+            observations.append(pair)
+        choice = trace_followup(*observations)
+        if choice:
+            target, purpose = choice
+        elif len(records) > 2:
+            target = records[2].entity
+            purpose = "trace comparison inconclusive; inspect the third ranked service"
+        else:
+            return
+        metric = next(r for r in records if r.entity == target)
+        check = ToolAction(name="query_metrics", arguments={
+            "service": target, "signal": metric.content["signal"],
+            "window_start": midpoint.isoformat(), "window_end": request.window_end.isoformat(),
+        })
+        if not self._tools_left():
+            self._emit(InvestigationEvent(Phase.COLLECT, "pending", next_check=check, purpose=purpose))
+        self._collect(check, purpose)
+
+    def _fixed(self, strategy: FixedStrategy) -> None:
+        for check in strategy.checks(self.context):
+            self._collect(check, "fixed diagnostic check")
+        self._phase(Phase.VERIFY)
+        final = self._generate(allow_tools=False)
+        if not isinstance(final, Candidate):
+            raise ModelProtocolError("final judgment must be a candidate")
+        self._remember(final)
+
+    def _dynamic(self) -> None:
+        while not self.candidates:
+            if not self._can_recheck():
+                self._finish_candidate()
+                return
+            output = self._dynamic_output(allow_tools=True)
+            if output is None:
+                return
+            if isinstance(output, ToolAction):
+                if self._collect(output, "inspect the current incident"):
+                    self._finish_candidate()
+                    return
+            else:
+                self._remember(output)
+        if self.reviewer is not None:
+            if self._review_candidate():
+                return
+        while True:
+            self._phase(Phase.VERIFY)
+            purpose = next(iter(self.candidates[-1].gaps), None)
+            output = self._dynamic_output(allow_tools=purpose is not None and self._can_recheck())
+            if output is None:
+                return
+            if isinstance(output, Candidate):
+                self._remember(output)
+                return
+            if purpose is None:
+                raise ModelProtocolError("verification tool call needs a gap")
+            if self._collect(output, purpose):
+                self._finish_candidate()
+                return
+
+    def _dynamic_output(self, *, allow_tools: bool) -> ToolAction | Candidate | None:
+        try:
+            return self._generate(allow_tools=allow_tools)
+        except ContextLimit:
+            if not allow_tools:
+                raise
+            self._emit(InvestigationEvent(self.phase or Phase.COLLECT, "finalize",
+                                          stop_reason="collection_context_limit"))
+            self._finish_candidate()
+            return None
+        except ModelProtocolError as error:
+            if not allow_tools or error.issue != "multiple_tool_calls":
+                raise
+        self._finish_candidate()
+        return None
+
+    def _finish_candidate(self) -> None:
+        self._phase(Phase.VERIFY)
+        output = self._generate(allow_tools=False)
+        if not isinstance(output, Candidate):
+            raise ModelProtocolError("final judgment must be a candidate")
+        self._remember(output)
+        if self.reviewer is not None:
+            self._review_candidate()
+
+    def _review_candidate(self) -> bool:
+        """At most three distinct useful checks, inside the existing run budget."""
+        self._phase(Phase.VERIFY)
+        feedback = self._candidate_review_feedback()
+        self._emit(InvestigationEvent(Phase.VERIFY, 'evidence_review', purpose='initial', review=feedback))
+        if feedback['status'] == 'not_applicable':
+            return False
+        if feedback['status'] == 'supported' and self.candidates[-1].status == 'supported':
+            return True
+        self.review_feedback = feedback
+        try:
+            self._ensure_time()
+            assert self.budget is not None
+            self.budget.available_model_tokens(self.model.attempts)
+            checks = 0
+            while True:
+                allow_tools = checks < 3 and self.review_feedback['status'] != 'supported' and self._can_recheck()
+                try:
+                    output = self._generate(allow_tools=allow_tools)
+                except ContextLimit:
+                    if not allow_tools:
+                        raise
+                    output = self._generate(allow_tools=False)
+                if isinstance(output, Candidate):
+                    break
+                before = {ref for result in self.results for ref in result.evidence_ids}
+                self._collect(output, 'resolve the decisive evidence review gap')
+                checks += 1
+                if not set(self.results[-1].evidence_ids) - before:
+                    checks = 3  # An ineffective repeated check cannot start another collection cycle.
+                self._phase(Phase.VERIFY)
+                self.review_feedback = self._candidate_review_feedback()
+                self._emit(InvestigationEvent(Phase.VERIFY, 'evidence_review', purpose='after_check',
+                                              review=self.review_feedback))
+            if not isinstance(output, Candidate):
+                raise ModelProtocolError('review final judgment must be a candidate')
+            self._remember(output)
+        except (BudgetStop, ContextLimit) as stop:
+            self._emit(InvestigationEvent(Phase.VERIFY, 'review_skipped', stop_reason=str(stop)))
+            raise
+        final = self._candidate_review_feedback()
+        self._emit(InvestigationEvent(Phase.VERIFY, 'evidence_review', purpose='final', review=final))
+        return True
+
+    def _candidate_review_feedback(self):
+        from .review import refine_review
+        feedback = self.reviewer(self.context, self.candidates[-1], tuple(self.results))
+        history = [{'check': {'name': event.next_check.name, 'arguments': event.next_check.arguments},
+                    'status': event.result.status.value} for event in self.events
+                   if event.next_check is not None and event.result is not None]
+        return refine_review(self.context, self.candidates[-1], feedback, self.results, history)
+
+    def _generate(self, *, allow_tools: bool) -> ToolAction | Candidate:
+        self._ensure_time()
+        assert self.budget is not None
+        attempts = self.model.attempts
+        remaining = self.budget.available_model_tokens(attempts)
+        if remaining <= 0:
+            raise BudgetStop("model_token_limit")
+        schemas = self.tools.schemas() if allow_tools else []
+        messages = build_context(
+            self.context, self.phase or Phase.PLAN, self.candidates, self.results, schemas,
+            limit=min(self.context.budget.input_tokens, remaining - 1),
+            checked_queries=self._checked_queries(),
+            evidence_review=self.review_feedback,
+        )
+        result = self.model.generate(
+            messages, schemas, remaining,
+            request_slots=self.budget.remaining_requests(attempts) - int(allow_tools),
+            authorize=lambda prompt, definitions: self.budget.allow_model(
+                self.model.attempts, input_size=estimate_tokens(prompt, definitions,
+                    propagation=self.context.software_version.startswith("ops-lite-")),
+            ),
+        )
+        self._ensure_time()
+        if not allow_tools and isinstance(result.output, ToolAction):
+            raise ModelProtocolError("model returned a tool call during candidate-only generation")
+        return result.output
+
+    def _collect(self, check: ToolAction, purpose: str) -> bool:
+        self._ensure_time()
+        if check.name == "read_evidence" and any(
+            event.next_check == check and event.result is not None and event.result.status == ToolStatus.OK
+            for event in self.events
+        ):
+            return True
+        if not self._tools_left():
+            raise BudgetStop("tool_attempt_limit")
+        self._phase(Phase.COLLECT)
+        result = self.tools.dispatch(check.name, check.arguments)
+        repeated_without_evidence = result.status in {ToolStatus.EMPTY, ToolStatus.UNAVAILABLE} and any(
+            event.next_check == check and event.result is not None and event.result.status == result.status
+            for event in self.events
+        )
+        self.results.append(result)
+        self._emit(InvestigationEvent(
+            Phase.COLLECT, "check", next_check=check, purpose=purpose, result=result,
+        ))
+        return repeated_without_evidence
+
+    def _checked_queries(self) -> list[dict]:
+        fields = {"service", "window_start", "window_end", "signal", "event", "query_id", "trace_id", "span_id",
+                  "evidence_id"}
+        checks = {}
+        for event in self.events:
+            if event.next_check is None or event.result is None:
+                continue
+            action = event.next_check
+            arguments = {name: value[:96] for name, value in action.arguments.items()
+                         if name in fields and isinstance(value, str)}
+            entry = {"tool": action.name[:96], "arguments": arguments, "status": event.result.status.value}
+            if event.purpose and (event.purpose.startswith("trace comparison") or "linked child growth" in event.purpose):
+                entry["reason"] = event.purpose
+            count = checks.setdefault(encode(entry), entry | {"count": 0})
+            count["count"] += 1
+        return list(checks.values())
+
+    def _remember(self, candidate: Candidate) -> None:
+        assert self.phase is not None
+        self.candidates.append(candidate)
+        self._emit(InvestigationEvent(self.phase, "hypothesis", hypotheses=tuple(self.candidates)))
+
+    def _tools_left(self) -> bool:
+        return self.tools.attempts < self.context.budget.tool_attempts
+
+    def _can_recheck(self) -> bool:
+        assert self.budget is not None
+        return self._tools_left() and self.budget.remaining_requests(self.model.attempts) > 1
+
+    def _ensure_time(self) -> None:
+        assert self.budget is not None
+        self.budget.execution_left()
+
+    def _phase(self, phase: Phase) -> None:
+        if self.phase != phase:
+            self.phase = phase
+            self._emit(InvestigationEvent(phase, "phase"))
+
+    def _emit(self, event: InvestigationEvent) -> None:
+        if self.on_event is not None:
+            self.on_event(event)
+        self.events.append(event)
+
+    def _outcome(self, status: RunStatus, reason: str, report: FinalReport | None) -> InvestigationOutcome:
+        return InvestigationOutcome(
+            status, reason, self.candidates[-1] if self.candidates else None, report,
+            tuple(self.events), self.model.attempts,
+        )

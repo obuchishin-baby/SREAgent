@@ -1,0 +1,4 @@
+{"query_id":"dev-pool","query":"checkout latency capacity occupancy","service":"database","relevant":["pool@1.0.0#checkout-pressure"]}
+{"query_id":"dev-planner","query":"query plan schema fingerprint","service":"database","relevant":["index@1.0.0#access-path"]}
+{"query_id":"dev-coverage","query":"receiver processor exporter","service":"database","relevant":["coverage@1.0.0#collection-gap"]}
+{"query_id":"dev-empty","query":"geodesic triangulation","service":"database","relevant":[]}

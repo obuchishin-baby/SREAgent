@@ -1,0 +1,89 @@
+{
+  "version": "m0-v1",
+  "documents": [
+    {
+      "document_id": "pool",
+      "path": "runbooks/pool.md",
+      "version": "1.0.0",
+      "source": "https://www.postgresql.org/docs/17/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW",
+      "review_status": "reviewed",
+      "reviewer": "Codex (editorial self-review)",
+      "kind": "generic_runbook",
+      "services": [
+        "*"
+      ],
+      "software_versions": [],
+      "sha256": "536b81174f73c4171f136a158ff7f3b9545bcbb1ac09d73b60ccfd3ad7ca9ea0"
+    },
+    {
+      "document_id": "index",
+      "path": "runbooks/index.md",
+      "version": "1.0.0",
+      "source": "https://www.postgresql.org/docs/17/using-explain.html",
+      "review_status": "reviewed",
+      "reviewer": "Codex (editorial self-review)",
+      "kind": "generic_runbook",
+      "services": [
+        "*"
+      ],
+      "software_versions": [],
+      "sha256": "70c1e424874f9b276b2f4355d569c3307399e6881b2bef981f97c4c291bf4110"
+    },
+    {
+      "document_id": "lifecycle",
+      "path": "runbooks/lifecycle.md",
+      "version": "1.0.0",
+      "source": "https://www.postgresql.org/docs/17/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW",
+      "review_status": "reviewed",
+      "reviewer": "Codex (editorial self-review)",
+      "kind": "generic_runbook",
+      "services": [
+        "*"
+      ],
+      "software_versions": [],
+      "sha256": "02538cc9caa66d17df447fc4d952f8ce140689da695812cb3e71aacae2e72c49"
+    },
+    {
+      "document_id": "coverage",
+      "path": "runbooks/coverage.md",
+      "version": "1.0.0",
+      "source": "https://opentelemetry.io/docs/collector/troubleshooting/",
+      "review_status": "reviewed",
+      "reviewer": "Codex (editorial self-review)",
+      "kind": "generic_runbook",
+      "services": [
+        "*"
+      ],
+      "software_versions": [],
+      "sha256": "4a8f80e1899057e8e18b2f80a50a7bbef913eb0b0df230a2639bc926364f5195"
+    },
+    {
+      "document_id": "timeouts",
+      "path": "runbooks/timeouts.md",
+      "version": "1.0.0",
+      "source": "https://www.postgresql.org/docs/17/runtime-config-client.html",
+      "review_status": "reviewed",
+      "reviewer": "Codex (editorial self-review)",
+      "kind": "generic_runbook",
+      "services": [
+        "*"
+      ],
+      "software_versions": [],
+      "sha256": "08f41cdaafd2b3d88e0c78c32797aa29d1cd24d5d40b9f26126bed355b9eba12"
+    },
+    {
+      "document_id": "evidence",
+      "path": "runbooks/evidence.md",
+      "version": "1.0.0",
+      "source": "https://sre.google/sre-book/effective-troubleshooting/",
+      "review_status": "reviewed",
+      "reviewer": "Codex (editorial self-review)",
+      "kind": "generic_runbook",
+      "services": [
+        "*"
+      ],
+      "software_versions": [],
+      "sha256": "c871ab75bb1dbe7f3115babdb3dd6073617d91d9313c575b9c04c9bce6481f6c"
+    }
+  ]
+}

@@ -1,0 +1,669 @@
+{
+  "dataset": "RE2-OB",
+  "source_revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "catalog_sha256": "f15323d98c134f1ea2a6d8bd7feab831d73826fd1836e98009fe092c10fa23c7",
+  "split_version": "re2-ob-m1-v1",
+  "sampling": {
+    "group": "service and injected fault configuration; repeat suffix stays in the same group",
+    "inclusion": "one case per eligible group plus one extra per diagonal service/fault stratum",
+    "order": "SHA-256 of re2-ob-m1-v1:<upstream_case>; ascending for replicate selection and anonymous IDs",
+    "after_freeze": "retain failures in the denominator; any data exclusions require a new version"
+  },
+  "counts": {
+    "catalog_cases": 90,
+    "development_cases": 5,
+    "test_cases": 30,
+    "test_groups": 25,
+    "excluded_cases": 55
+  },
+  "test_by_service": {
+    "checkoutservice": 6,
+    "currencyservice": 6,
+    "emailservice": 6,
+    "productcatalogservice": 6,
+    "recommendationservice": 6
+  },
+  "test_by_fault": {
+    "delay": 6,
+    "disk": 6,
+    "loss": 6,
+    "mem": 6,
+    "socket": 6
+  },
+  "development": [
+    {
+      "upstream_case": "re2ob_checkoutservice_cpu_1",
+      "group": "re2ob_checkoutservice_cpu",
+      "service": "checkoutservice",
+      "fault": "cpu",
+      "case_id": "public-dev-001"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_cpu_1",
+      "group": "re2ob_currencyservice_cpu",
+      "service": "currencyservice",
+      "fault": "cpu",
+      "case_id": "public-dev-002"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_cpu_1",
+      "group": "re2ob_emailservice_cpu",
+      "service": "emailservice",
+      "fault": "cpu",
+      "case_id": "public-dev-003"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_cpu_1",
+      "group": "re2ob_productcatalogservice_cpu",
+      "service": "productcatalogservice",
+      "fault": "cpu",
+      "case_id": "public-dev-004"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_cpu_1",
+      "group": "re2ob_recommendationservice_cpu",
+      "service": "recommendationservice",
+      "fault": "cpu",
+      "case_id": "public-dev-005"
+    }
+  ],
+  "test": [
+    {
+      "upstream_case": "re2ob_recommendationservice_disk_3",
+      "group": "re2ob_recommendationservice_disk",
+      "service": "recommendationservice",
+      "fault": "disk",
+      "case_id": "public-test-001"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_delay_2",
+      "group": "re2ob_recommendationservice_delay",
+      "service": "recommendationservice",
+      "fault": "delay",
+      "case_id": "public-test-002"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_loss_1",
+      "group": "re2ob_currencyservice_loss",
+      "service": "currencyservice",
+      "fault": "loss",
+      "case_id": "public-test-003"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_mem_2",
+      "group": "re2ob_emailservice_mem",
+      "service": "emailservice",
+      "fault": "mem",
+      "case_id": "public-test-004"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_delay_3",
+      "group": "re2ob_emailservice_delay",
+      "service": "emailservice",
+      "fault": "delay",
+      "case_id": "public-test-005"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_disk_1",
+      "group": "re2ob_checkoutservice_disk",
+      "service": "checkoutservice",
+      "fault": "disk",
+      "case_id": "public-test-006"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_mem_2",
+      "group": "re2ob_currencyservice_mem",
+      "service": "currencyservice",
+      "fault": "mem",
+      "case_id": "public-test-007"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_loss_2",
+      "group": "re2ob_productcatalogservice_loss",
+      "service": "productcatalogservice",
+      "fault": "loss",
+      "case_id": "public-test-008"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_socket_2",
+      "group": "re2ob_productcatalogservice_socket",
+      "service": "productcatalogservice",
+      "fault": "socket",
+      "case_id": "public-test-009"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_socket_3",
+      "group": "re2ob_recommendationservice_socket",
+      "service": "recommendationservice",
+      "fault": "socket",
+      "case_id": "public-test-010"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_loss_1",
+      "group": "re2ob_checkoutservice_loss",
+      "service": "checkoutservice",
+      "fault": "loss",
+      "case_id": "public-test-011"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_socket_2",
+      "group": "re2ob_emailservice_socket",
+      "service": "emailservice",
+      "fault": "socket",
+      "case_id": "public-test-012"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_disk_3",
+      "group": "re2ob_emailservice_disk",
+      "service": "emailservice",
+      "fault": "disk",
+      "case_id": "public-test-013"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_mem_2",
+      "group": "re2ob_checkoutservice_mem",
+      "service": "checkoutservice",
+      "fault": "mem",
+      "case_id": "public-test-014"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_delay_3",
+      "group": "re2ob_productcatalogservice_delay",
+      "service": "productcatalogservice",
+      "fault": "delay",
+      "case_id": "public-test-015"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_disk_2",
+      "group": "re2ob_currencyservice_disk",
+      "service": "currencyservice",
+      "fault": "disk",
+      "case_id": "public-test-016"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_disk_3",
+      "group": "re2ob_currencyservice_disk",
+      "service": "currencyservice",
+      "fault": "disk",
+      "case_id": "public-test-017"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_socket_2",
+      "group": "re2ob_checkoutservice_socket",
+      "service": "checkoutservice",
+      "fault": "socket",
+      "case_id": "public-test-018"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_socket_3",
+      "group": "re2ob_currencyservice_socket",
+      "service": "currencyservice",
+      "fault": "socket",
+      "case_id": "public-test-019"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_mem_3",
+      "group": "re2ob_recommendationservice_mem",
+      "service": "recommendationservice",
+      "fault": "mem",
+      "case_id": "public-test-020"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_delay_1",
+      "group": "re2ob_currencyservice_delay",
+      "service": "currencyservice",
+      "fault": "delay",
+      "case_id": "public-test-021"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_loss_2",
+      "group": "re2ob_emailservice_loss",
+      "service": "emailservice",
+      "fault": "loss",
+      "case_id": "public-test-022"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_socket_2",
+      "group": "re2ob_recommendationservice_socket",
+      "service": "recommendationservice",
+      "fault": "socket",
+      "case_id": "public-test-023"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_mem_3",
+      "group": "re2ob_productcatalogservice_mem",
+      "service": "productcatalogservice",
+      "fault": "mem",
+      "case_id": "public-test-024"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_disk_2",
+      "group": "re2ob_productcatalogservice_disk",
+      "service": "productcatalogservice",
+      "fault": "disk",
+      "case_id": "public-test-025"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_loss_1",
+      "group": "re2ob_emailservice_loss",
+      "service": "emailservice",
+      "fault": "loss",
+      "case_id": "public-test-026"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_loss_3",
+      "group": "re2ob_recommendationservice_loss",
+      "service": "recommendationservice",
+      "fault": "loss",
+      "case_id": "public-test-027"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_delay_2",
+      "group": "re2ob_checkoutservice_delay",
+      "service": "checkoutservice",
+      "fault": "delay",
+      "case_id": "public-test-028"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_delay_3",
+      "group": "re2ob_checkoutservice_delay",
+      "service": "checkoutservice",
+      "fault": "delay",
+      "case_id": "public-test-029"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_mem_1",
+      "group": "re2ob_productcatalogservice_mem",
+      "service": "productcatalogservice",
+      "fault": "mem",
+      "case_id": "public-test-030"
+    }
+  ],
+  "excluded": [
+    {
+      "upstream_case": "re2ob_checkoutservice_cpu_2",
+      "group": "re2ob_checkoutservice_cpu",
+      "service": "checkoutservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_cpu_3",
+      "group": "re2ob_checkoutservice_cpu",
+      "service": "checkoutservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_delay_1",
+      "group": "re2ob_checkoutservice_delay",
+      "service": "checkoutservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_disk_2",
+      "group": "re2ob_checkoutservice_disk",
+      "service": "checkoutservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_disk_3",
+      "group": "re2ob_checkoutservice_disk",
+      "service": "checkoutservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_loss_2",
+      "group": "re2ob_checkoutservice_loss",
+      "service": "checkoutservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_loss_3",
+      "group": "re2ob_checkoutservice_loss",
+      "service": "checkoutservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_mem_1",
+      "group": "re2ob_checkoutservice_mem",
+      "service": "checkoutservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_mem_3",
+      "group": "re2ob_checkoutservice_mem",
+      "service": "checkoutservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_socket_1",
+      "group": "re2ob_checkoutservice_socket",
+      "service": "checkoutservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_checkoutservice_socket_3",
+      "group": "re2ob_checkoutservice_socket",
+      "service": "checkoutservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_cpu_2",
+      "group": "re2ob_currencyservice_cpu",
+      "service": "currencyservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_cpu_3",
+      "group": "re2ob_currencyservice_cpu",
+      "service": "currencyservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_delay_2",
+      "group": "re2ob_currencyservice_delay",
+      "service": "currencyservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_delay_3",
+      "group": "re2ob_currencyservice_delay",
+      "service": "currencyservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_disk_1",
+      "group": "re2ob_currencyservice_disk",
+      "service": "currencyservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_loss_2",
+      "group": "re2ob_currencyservice_loss",
+      "service": "currencyservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_loss_3",
+      "group": "re2ob_currencyservice_loss",
+      "service": "currencyservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_mem_1",
+      "group": "re2ob_currencyservice_mem",
+      "service": "currencyservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_mem_3",
+      "group": "re2ob_currencyservice_mem",
+      "service": "currencyservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_socket_1",
+      "group": "re2ob_currencyservice_socket",
+      "service": "currencyservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_currencyservice_socket_2",
+      "group": "re2ob_currencyservice_socket",
+      "service": "currencyservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_cpu_2",
+      "group": "re2ob_emailservice_cpu",
+      "service": "emailservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_cpu_3",
+      "group": "re2ob_emailservice_cpu",
+      "service": "emailservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_delay_1",
+      "group": "re2ob_emailservice_delay",
+      "service": "emailservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_delay_2",
+      "group": "re2ob_emailservice_delay",
+      "service": "emailservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_disk_1",
+      "group": "re2ob_emailservice_disk",
+      "service": "emailservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_disk_2",
+      "group": "re2ob_emailservice_disk",
+      "service": "emailservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_loss_3",
+      "group": "re2ob_emailservice_loss",
+      "service": "emailservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_mem_1",
+      "group": "re2ob_emailservice_mem",
+      "service": "emailservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_mem_3",
+      "group": "re2ob_emailservice_mem",
+      "service": "emailservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_socket_1",
+      "group": "re2ob_emailservice_socket",
+      "service": "emailservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_emailservice_socket_3",
+      "group": "re2ob_emailservice_socket",
+      "service": "emailservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_cpu_2",
+      "group": "re2ob_productcatalogservice_cpu",
+      "service": "productcatalogservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_cpu_3",
+      "group": "re2ob_productcatalogservice_cpu",
+      "service": "productcatalogservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_delay_1",
+      "group": "re2ob_productcatalogservice_delay",
+      "service": "productcatalogservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_delay_2",
+      "group": "re2ob_productcatalogservice_delay",
+      "service": "productcatalogservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_disk_1",
+      "group": "re2ob_productcatalogservice_disk",
+      "service": "productcatalogservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_disk_3",
+      "group": "re2ob_productcatalogservice_disk",
+      "service": "productcatalogservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_loss_1",
+      "group": "re2ob_productcatalogservice_loss",
+      "service": "productcatalogservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_loss_3",
+      "group": "re2ob_productcatalogservice_loss",
+      "service": "productcatalogservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_mem_2",
+      "group": "re2ob_productcatalogservice_mem",
+      "service": "productcatalogservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_socket_1",
+      "group": "re2ob_productcatalogservice_socket",
+      "service": "productcatalogservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_productcatalogservice_socket_3",
+      "group": "re2ob_productcatalogservice_socket",
+      "service": "productcatalogservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_cpu_2",
+      "group": "re2ob_recommendationservice_cpu",
+      "service": "recommendationservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_cpu_3",
+      "group": "re2ob_recommendationservice_cpu",
+      "service": "recommendationservice",
+      "fault": "cpu",
+      "reason": "reserved_development_group"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_delay_1",
+      "group": "re2ob_recommendationservice_delay",
+      "service": "recommendationservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_delay_3",
+      "group": "re2ob_recommendationservice_delay",
+      "service": "recommendationservice",
+      "fault": "delay",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_disk_1",
+      "group": "re2ob_recommendationservice_disk",
+      "service": "recommendationservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_disk_2",
+      "group": "re2ob_recommendationservice_disk",
+      "service": "recommendationservice",
+      "fault": "disk",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_loss_1",
+      "group": "re2ob_recommendationservice_loss",
+      "service": "recommendationservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_loss_2",
+      "group": "re2ob_recommendationservice_loss",
+      "service": "recommendationservice",
+      "fault": "loss",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_mem_1",
+      "group": "re2ob_recommendationservice_mem",
+      "service": "recommendationservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_mem_2",
+      "group": "re2ob_recommendationservice_mem",
+      "service": "recommendationservice",
+      "fault": "mem",
+      "reason": "additional_repeat_outside_fixed_sample"
+    },
+    {
+      "upstream_case": "re2ob_recommendationservice_socket_1",
+      "group": "re2ob_recommendationservice_socket",
+      "service": "recommendationservice",
+      "fault": "socket",
+      "reason": "additional_repeat_outside_fixed_sample"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+FROM sre-on-call-agent:m0
+USER root
+COPY baro-requirements.txt /opt/baro/requirements.txt
+RUN /usr/local/bin/python -m pip --python /app/.venv install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r /opt/baro/requirements.txt && python -c "from RCAEval.e2e.baro import baro"
+COPY run_baro.py /opt/baro/run_baro.py
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+USER 10001:10001
+ENTRYPOINT ["python", "/opt/baro/run_baro.py"]
+CMD ["--help"]

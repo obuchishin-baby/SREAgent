@@ -1,0 +1,18 @@
+{
+  "suite": "m0-synthetic-v1",
+  "cases": ["dev-001", "dev-002", "dev-003"],
+  "strategies": ["B1", "B2"],
+  "keyword_case": "dev-001",
+  "knowledge_version": "m0-v1",
+  "model": "deepseek-flash",
+  "prompt_version": "m0-v6",
+  "software_version": "0.1.0",
+  "window_start": "2026-12-01T04:00:00Z",
+  "window_end": "2026-12-01T04:10:00Z",
+  "budget": {
+    "execution_seconds": 180, "finalization_seconds": 5, "lease_seconds": 240,
+    "generation_requests": 12, "tool_attempts": 16, "tool_timeout_seconds": 3,
+    "model_timeout_seconds": 30, "input_tokens": 12000, "output_tokens": 1500,
+    "total_tokens": 60000, "tool_record_limit": 20, "retrieval_top_k": 5
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "dataset": "RE2-OB",
+  "publisher": "phamquiluan/RCAEval",
+  "source": "https://huggingface.co/datasets/phamquiluan/RCAEval",
+  "license": "MIT",
+  "revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "catalog_sha256": "f15323d98c134f1ea2a6d8bd7feab831d73826fd1836e98009fe092c10fa23c7",
+  "catalog_format": "UTF-8 JSON array; entries sorted by path, keys sorted, compact separators",
+  "cases": 90,
+  "files": 360,
+  "compressed_bytes": 922484805,
+  "recommended_free_bytes_for_full_raw_cache": 1200000000,
+  "reserved_development_group": "re2ob_checkoutservice_cpu",
+  "acquisition": "scripts/download_public.py --case <upstream-case-id>",
+  "acquisition_runtime": "Python 3.12+ standard library and HTTPS access to the public Hugging Face Hub",
+  "analysis_runtime": "Parquet adapter dependency is separate; no RCAEval baseline stack required"
+}

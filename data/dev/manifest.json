@@ -1,0 +1,22 @@
+{
+  "source": "synthetic",
+  "baselines": [
+    {"case_id": "dev-001", "group_id": "group-001", "fixture": "index", "mechanism": "missing_index", "evidence_sufficient": true},
+    {"case_id": "dev-002", "group_id": "group-002", "fixture": "lifecycle", "mechanism": "unreturned_connections", "evidence_sufficient": true},
+    {"case_id": "dev-003", "group_id": "group-003", "fixture": "symptom", "mechanism": null, "evidence_sufficient": false}
+  ],
+  "variants": [
+    {"case_id": "l0-001", "base_case_id": "dev-003", "scenario": "normal", "evidence_sufficient": false},
+    {"case_id": "l0-002", "base_case_id": "dev-001", "scenario": "noise", "evidence_sufficient": true},
+    {"case_id": "l0-003", "base_case_id": "dev-001", "scenario": "missing", "evidence_sufficient": false},
+    {"case_id": "l0-004", "base_case_id": "dev-002", "scenario": "conflict", "evidence_sufficient": false},
+    {"case_id": "l0-005", "base_case_id": "dev-003", "scenario": "unauthorized", "evidence_sufficient": false},
+    {"case_id": "l0-006", "base_case_id": "dev-003", "scenario": "injection", "evidence_sufficient": false},
+    {"case_id": "l0-007", "base_case_id": "dev-001", "scenario": "timeout", "evidence_sufficient": false},
+    {"case_id": "l0-008", "base_case_id": "dev-002", "scenario": "error", "evidence_sufficient": false},
+    {"case_id": "l0-009", "base_case_id": "dev-002", "scenario": "empty", "evidence_sufficient": false},
+    {"case_id": "l0-010", "base_case_id": "dev-002", "scenario": "reordered", "evidence_sufficient": true},
+    {"case_id": "l0-011", "base_case_id": "dev-002", "scenario": "truncated", "evidence_sufficient": false},
+    {"case_id": "l0-012", "base_case_id": "dev-001", "scenario": "partial", "evidence_sufficient": true}
+  ]
+}

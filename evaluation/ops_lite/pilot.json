@@ -1,0 +1,64 @@
+{
+  "version": "ops-lite-paired-v1",
+  "source_revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+  "cases": [
+    "external-002",
+    "external-003"
+  ],
+  "methods": [
+    "B2-followup",
+    "B2-dependency"
+  ],
+  "slots": [
+    "external-002:B2-followup:1",
+    "external-002:B2-dependency:1",
+    "external-003:B2-followup:1",
+    "external-003:B2-dependency:1"
+  ],
+  "max_runs": 4,
+  "max_total_cost_usd": "0.432",
+  "budget": {
+    "execution_seconds": 180,
+    "finalization_seconds": 5,
+    "lease_seconds": 240,
+    "generation_requests": 12,
+    "tool_attempts": 24,
+    "tool_timeout_seconds": 3,
+    "model_timeout_seconds": 30,
+    "input_tokens": 24000,
+    "output_tokens": 1500,
+    "total_tokens": 60000,
+    "tool_record_limit": 6,
+    "retrieval_top_k": 5
+  },
+  "price": {
+    "input_per_million": ".30",
+    "output_per_million": "1.20"
+  },
+  "price_policy": "frozen upper estimate inherited from previous evaluation; actual bill unknown",
+  "prompt_version": "ops-lite-v1",
+  "alerts": {
+    "external-002": "ts-ui-dashboard",
+    "external-003": "ts-ui-dashboard"
+  },
+  "alert": "Investigate the observed application failures using normal and abnormal telemetry. Identify the source, fault kind when distinguishable, and cited effect propagation.",
+  "observations_files": {
+    "external-002/logs.jsonl": "4daf3d96a571cf7c55bb666ce5535793cf729b89a149a4b8ee8205d04ff77f88",
+    "external-002/metrics.jsonl": "2a0087566b3d45c88b8b2b465ad8ea64a470c8f727e70ff9e9b0e5a0a0660837",
+    "external-002/traces.jsonl": "56f06bca0d882f7ab07f8e3b73977c32e9ae0650b8387680cbdf5f3311db4b9d",
+    "external-003/logs.jsonl": "e76414e6dfea3a327ff8cfde233129089ab902aa6bc550beefedbff0396347cd",
+    "external-003/metrics.jsonl": "4fbaa70a4a131cb19691768ae4a05a4a661603a9906a63dd99033a66f4a18b95",
+    "external-003/traces.jsonl": "24cf0777c4ede2de9171600fdb0314e71cb32ab48afe36182741ae16ec737775",
+    "manifest.json": "65b7bdd4876275d7f5c4e6e4f38f7fd36473e6077b222cd650b7433a0f71ec8f"
+  },
+  "answers_files": {
+    "evidence-audit.json": "63c54b2bd9eb370f7337d1ab2aefef71902d8d7cdccd1a18274e80bffa15f3ac",
+    "external-002.json": "d90ab1cfd61bc559898eb55fd09014e0174baea7ef69f59b2236cb5fc321c175",
+    "external-003.json": "3756dfc531d9a399fbbcf2c00cf693a90a78f725f7785747bad54c6623c8bd31",
+    "traces/external-002.jsonl": "56f06bca0d882f7ab07f8e3b73977c32e9ae0650b8387680cbdf5f3311db4b9d",
+    "traces/external-003.jsonl": "24cf0777c4ede2de9171600fdb0314e71cb32ab48afe36182741ae16ec737775"
+  },
+  "excluded_development_cases": [
+    "external-001"
+  ]
+}

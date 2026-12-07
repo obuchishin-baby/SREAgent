@@ -1,0 +1,53 @@
+{
+  "services": {
+    "runner": {
+      "image": "sre-on-call-agent:m0",
+      "read_only": true,
+      "cap_drop": ["ALL"],
+      "security_opt": ["no-new-privileges:true"],
+      "working_dir": "/tmp",
+      "command": ["python", "-m", "sre_agent.evaluation.isolation", "runner"],
+      "tmpfs": ["/tmp:rw,nosuid,nodev,noexec,size=256m,mode=1777"],
+      "environment": {
+        "SQLITE_TMPDIR": "/tmp",
+        "SRE_MODEL_PROVIDER": null,
+        "SRE_MODEL": null,
+        "SRE_MODEL_API_KEY": null
+      },
+      "volumes": [
+        {"type": "bind", "source": "${SRE_EVAL_OBSERVATIONS}", "target": "/eval/observations", "read_only": true, "bind": {"create_host_path": false}},
+        {"type": "bind", "source": "${SRE_EVAL_RESULTS}", "target": "/eval/results", "bind": {"create_host_path": false}}
+      ]
+    },
+    "baro": {
+      "image": "sre-on-call-agent:baro-1.7.0",
+      "pull_policy": "never",
+      "profiles": ["baro"],
+      "read_only": true,
+      "network_mode": "none",
+      "cap_drop": ["ALL"],
+      "security_opt": ["no-new-privileges:true"],
+      "working_dir": "/tmp",
+      "tmpfs": ["/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777"],
+      "volumes": [
+        {"type": "bind", "source": "${SRE_EVAL_OBSERVATIONS}", "target": "/eval/observations", "read_only": true, "bind": {"create_host_path": false}},
+        {"type": "bind", "source": "${SRE_EVAL_RESULTS}", "target": "/eval/results", "bind": {"create_host_path": false}}
+      ]
+    },
+    "scorer": {
+      "image": "sre-on-call-agent:m0",
+      "read_only": true,
+      "network_mode": "none",
+      "cap_drop": ["ALL"],
+      "security_opt": ["no-new-privileges:true"],
+      "working_dir": "/tmp",
+      "command": ["python", "-m", "sre_agent.evaluation.isolation", "scorer"],
+      "tmpfs": ["/tmp:rw,nosuid,nodev,noexec,size=256m,mode=1777"],
+      "environment": {"SQLITE_TMPDIR": "/tmp"},
+      "volumes": [
+        {"type": "bind", "source": "${SRE_EVAL_ANSWERS}", "target": "/eval/answers", "read_only": true, "bind": {"create_host_path": false}},
+        {"type": "bind", "source": "${SRE_EVAL_RESULTS}", "target": "/eval/results", "read_only": true, "bind": {"create_host_path": false}}
+      ]
+    }
+  }
+}

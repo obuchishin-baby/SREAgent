@@ -1,0 +1,15 @@
+{
+  "window_seconds": 30,
+  "window_source": "first observed metric timestamp, not inject_time",
+  "allowed_services": [
+    "adservice", "cartservice", "checkoutservice", "currencyservice", "emailservice",
+    "frontend", "paymentservice", "productcatalogservice", "recommendationservice", "redis", "shippingservice"
+  ],
+  "cases": {
+    "public-dev-001": "re2ob_checkoutservice_cpu_1",
+    "public-dev-002": "re2ob_currencyservice_cpu_1",
+    "public-dev-003": "re2ob_emailservice_cpu_1",
+    "public-dev-004": "re2ob_productcatalogservice_cpu_1",
+    "public-dev-005": "re2ob_recommendationservice_cpu_1"
+  }
+}
