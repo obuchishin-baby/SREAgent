@@ -1,0 +1,36 @@
+{
+  "holdout-baseline-v3.sqlite": {
+    "bytes": 528384,
+    "sha256": "718dfb6a72e4484e15c8bd7ee95bb9e847fd5a9722f38b169b027f86b802740c",
+    "attempts": 4,
+    "slots": [
+      "external-201:B2-coverage:1",
+      "external-203:B2-coverage:1",
+      "external-204:B2-coverage:1",
+      "external-205:B2-coverage:1"
+    ],
+    "corresponding_trajectory": "repro/candidate-review-holdout/baseline-v3.jsonl"
+  },
+  "holdout-feedback-v3.sqlite": {
+    "bytes": 540672,
+    "sha256": "04b42cffe9518ee4247c73ae328067689510786ed43012ff68be3eeb622ed9b0",
+    "attempts": 4,
+    "slots": [
+      "external-201:B2-coverage:1",
+      "external-203:B2-coverage:1",
+      "external-204:B2-coverage:1",
+      "external-205:B2-coverage:1"
+    ],
+    "corresponding_trajectory": "repro/candidate-review-holdout/feedback-v3.jsonl"
+  },
+  "connection-lifecycle-v4.sqlite": {
+    "bytes": 61440,
+    "sha256": "26312d201be6443b1e92dfd9b3674260a9be981f0dd04bd275c75e586a759c64",
+    "attempts": 2,
+    "slots": [
+      "local-lab-101:B2:1",
+      "local-lab-102:B2:1"
+    ],
+    "corresponding_trajectory": "artifacts/m2/candidate-evidence-review-v4-live/B2.jsonl"
+  }
+}
