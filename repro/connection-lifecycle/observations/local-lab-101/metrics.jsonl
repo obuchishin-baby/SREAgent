@@ -1,0 +1,3 @@
+{"source_record_id": "local-lab-002-metrics-1", "entity": "database", "event_time": "2026-12-03T07:47:19.695466+00:00", "content": {"request_id": "r1", "connection_id": "2", "signal": "query_latency_ms", "value": 1.2526999926194549, "query_id": "lab-lookup", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-metrics-2", "entity": "database", "event_time": "2026-12-03T07:47:19.695466+00:00", "content": {"request_id": "r2", "connection_id": "1", "signal": "query_latency_ms", "value": 1.313099986873567, "query_id": "lab-lookup", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-metrics-3", "entity": "database", "event_time": "2026-12-03T07:47:20.777239+00:00", "content": {"signal": "pool_in_use", "value": 2, "capacity": 2, "pool_id": "lab-pool"}}

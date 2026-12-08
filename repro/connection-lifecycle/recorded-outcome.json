@@ -1,0 +1,22 @@
+[
+  {
+    "case_id": "local-lab-101",
+    "initial_raw_status": "supported",
+    "reviewed_raw_status": "insufficient_evidence",
+    "model_abstained": true,
+    "publisher_blocked": false,
+    "published": false,
+    "supported_mechanism": false,
+    "failed": 0
+  },
+  {
+    "case_id": "local-lab-102",
+    "initial_raw_status": "supported",
+    "reviewed_raw_status": "supported",
+    "model_abstained": false,
+    "publisher_blocked": false,
+    "published": true,
+    "supported_mechanism": true,
+    "failed": 0
+  }
+]

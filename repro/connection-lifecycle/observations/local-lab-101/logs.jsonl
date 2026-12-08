@@ -1,0 +1,14 @@
+{"source_record_id": "local-lab-002-logs-1", "entity": "database", "event_time": "2026-12-03T07:47:19.693997+00:00", "content": {"request_id": "r1", "connection_id": "2", "event": "checkout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-2", "entity": "database", "event_time": "2026-12-03T07:47:19.693997+00:00", "content": {"request_id": "r2", "connection_id": "1", "event": "checkout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-3", "entity": "database", "event_time": "2026-12-03T07:47:19.695466+00:00", "content": {"request_id": "r1", "connection_id": "2", "event": "request_end", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-4", "entity": "database", "event_time": "2026-12-03T07:47:19.695466+00:00", "content": {"request_id": "r2", "connection_id": "1", "event": "request_end", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-5", "entity": "database", "event_time": "2026-12-03T07:47:20.056478+00:00", "content": {"request_id": "r3", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-6", "entity": "database", "event_time": "2026-12-03T07:47:20.056478+00:00", "content": {"request_id": "r4", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-7", "entity": "database", "event_time": "2026-12-03T07:47:20.064005+00:00", "content": {"request_id": "r5", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-8", "entity": "database", "event_time": "2026-12-03T07:47:20.064005+00:00", "content": {"request_id": "r6", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-9", "entity": "database", "event_time": "2026-12-03T07:47:20.421911+00:00", "content": {"request_id": "r7", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-10", "entity": "database", "event_time": "2026-12-03T07:47:20.421911+00:00", "content": {"request_id": "r8", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-11", "entity": "database", "event_time": "2026-12-03T07:47:20.421911+00:00", "content": {"request_id": "r9", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-12", "entity": "database", "event_time": "2026-12-03T07:47:20.421911+00:00", "content": {"request_id": "r10", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-13", "entity": "database", "event_time": "2026-12-03T07:47:20.777239+00:00", "content": {"request_id": "r11", "event": "pool_timeout", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-logs-14", "entity": "database", "event_time": "2026-12-03T07:47:20.777239+00:00", "content": {"request_id": "r12", "event": "pool_timeout", "pool_id": "lab-pool"}}

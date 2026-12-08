@@ -1,0 +1,2 @@
+{"source_record_id": "local-lab-002-diagnostics-1", "entity": "database", "event_time": "2026-12-03T07:47:19.695466+00:00", "content": {"request_id": "r1", "connection_id": "2", "held_ms": 1.3208999880589545, "query_id": "lab-lookup", "pool_id": "lab-pool"}}
+{"source_record_id": "local-lab-002-diagnostics-2", "entity": "database", "event_time": "2026-12-03T07:47:19.695466+00:00", "content": {"request_id": "r2", "connection_id": "1", "held_ms": 1.3926999527029693, "query_id": "lab-lookup", "pool_id": "lab-pool"}}

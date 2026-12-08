@@ -1,0 +1,37 @@
+{
+  "source": "local-postgresql-fault-lab",
+  "cases": [
+    {
+      "case_id": "local-lab-101",
+      "allowed_services": [
+        "checkout",
+        "database"
+      ],
+      "window": {
+        "start": "2026-12-03T07:47:19.692546+00:00",
+        "end": "2026-12-03T07:47:20.777240+00:00"
+      },
+      "modalities": {
+        "metrics": "available",
+        "logs": "available",
+        "diagnostics": "available"
+      }
+    },
+    {
+      "case_id": "local-lab-102",
+      "allowed_services": [
+        "checkout",
+        "database"
+      ],
+      "window": {
+        "start": "2026-12-03T07:47:19.692546+00:00",
+        "end": "2026-12-03T07:47:20.777240+00:00"
+      },
+      "modalities": {
+        "metrics": "available",
+        "logs": "available",
+        "diagnostics": "available"
+      }
+    }
+  ]
+}
