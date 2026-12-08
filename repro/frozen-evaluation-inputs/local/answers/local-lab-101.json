@@ -1,0 +1,6 @@
+{
+  "entity": "database",
+  "mechanism": "unreturned_connections",
+  "sufficient": false,
+  "support_sets": []
+}

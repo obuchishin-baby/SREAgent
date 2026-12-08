@@ -1,0 +1,100 @@
+{
+  "independent_groups": 2,
+  "admitted_cases": [
+    "external-201",
+    "external-203",
+    "external-204",
+    "external-205"
+  ],
+  "source_root_services": [
+    "ts-auth-service"
+  ],
+  "removed_records": {
+    "logs.jsonl": {
+      "kept": 111435,
+      "removed": 17009
+    },
+    "metrics.jsonl": {
+      "kept": 276740,
+      "removed": 3960
+    },
+    "traces.jsonl": {
+      "kept": 146965,
+      "removed": 36756
+    }
+  },
+  "removal_rule": "Drop all records belonging to the root service in both phases, and direct child spans whose parent_service is that root; do not add observations. This removes all linked normal and abnormal root-service support.",
+  "required_missing_evidence": "normal/incident linked source-service trace evidence",
+  "known_limit": "This is an evidence-availability control under the fixed service-level trace policy; it does not prove every conceivable diagnostic inference is impossible.",
+  "unadmitted_group": {
+    "case_id": "external-202",
+    "source_case": "ts3-ts-consign-service-exception-9h4vpx",
+    "root_services": [
+      "ts-consign-service"
+    ],
+    "trace_count": 356507,
+    "independently_valid_support_sets": [],
+    "runtime_policy_approvals": [],
+    "full_eligible": false,
+    "expected_label_edges": [
+      [
+        "ts-consign-service",
+        "ts-ui-dashboard"
+      ]
+    ]
+  },
+  "supplement_group": {
+    "full_case": "external-204",
+    "removed_case": "external-205",
+    "source_root_services": [
+      "ts-preserve-service"
+    ],
+    "removed_records": {
+      "logs.jsonl": {
+        "kept": 140578,
+        "removed": 9209
+      },
+      "metrics.jsonl": {
+        "kept": 288969,
+        "removed": 4678
+      },
+      "traces.jsonl": {
+        "kept": 259425,
+        "removed": 11730
+      }
+    },
+    "source_audit": {
+      "case_id": "external-204",
+      "source_case": "ts3-ts-preserve-service-response-replace-code-dtlxgb",
+      "root_services": [
+        "ts-preserve-service"
+      ],
+      "trace_count": 271155,
+      "all_incident_pairs_examined": true,
+      "independently_valid_support_sets": [
+        {
+          "source": "ts-preserve-service",
+          "target": "ts-ui-dashboard",
+          "records": [
+            "normal:traces:432",
+            "normal:traces:435",
+            "abnormal:traces:293",
+            "abnormal:traces:295"
+          ]
+        }
+      ],
+      "runtime_policy_approvals": [
+        true
+      ],
+      "full_eligible": true,
+      "expected_label_edges": [
+        [
+          "ts-preserve-service",
+          "ts-ui-dashboard"
+        ]
+      ],
+      "model_runs": 0
+    }
+  },
+  "supplement_rule": "supplement-before-download.json; selected before all held-out model results, initial JVMException source remains archived and ineligible"
+}

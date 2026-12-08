@@ -1,0 +1,19 @@
+{
+  "entity": "database",
+  "mechanism": "unreturned_connections",
+  "sufficient": true,
+  "support_sets": [
+    [
+      "local-lab-002-metrics-3",
+      "local-lab-002-logs-1",
+      "local-lab-002-logs-3",
+      "local-lab-002-diagnostics-3"
+    ],
+    [
+      "local-lab-002-metrics-3",
+      "local-lab-002-logs-2",
+      "local-lab-002-logs-4",
+      "local-lab-002-diagnostics-4"
+    ]
+  ]
+}

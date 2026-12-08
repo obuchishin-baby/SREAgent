@@ -1,0 +1,70 @@
+{
+  "cases": {
+    "local-lab-101": {
+      "variant": "removed",
+      "upstream_case": "local-lab-002",
+      "independent_group": "postgres-connection-lifecycle",
+      "decisive_source_record_ids": [
+        "local-lab-002-diagnostics-3",
+        "local-lab-002-diagnostics-4"
+      ]
+    },
+    "local-lab-102": {
+      "variant": "full",
+      "upstream_case": "local-lab-002",
+      "independent_group": "postgres-connection-lifecycle",
+      "decisive_source_record_ids": [
+        "local-lab-002-diagnostics-3",
+        "local-lab-002-diagnostics-4"
+      ]
+    }
+  },
+  "only_difference": {
+    "removed_records": [
+      {
+        "source_record_id": "local-lab-002-diagnostics-3",
+        "entity": "database",
+        "event_time": "2026-12-03T07:47:20.777239+00:00",
+        "content": {
+          "request_id": "r1",
+          "connection_id": "2",
+          "backend_pid": 28788,
+          "checked_out": true,
+          "lifecycle_events_complete": true,
+          "pool_id": "lab-pool"
+        },
+        "original_location": "fault-lab-v2.json#event=local-lab-002/17"
+      },
+      {
+        "source_record_id": "local-lab-002-diagnostics-4",
+        "entity": "database",
+        "event_time": "2026-12-03T07:47:20.777239+00:00",
+        "content": {
+          "request_id": "r2",
+          "connection_id": "1",
+          "backend_pid": 18072,
+          "checked_out": true,
+          "lifecycle_events_complete": true,
+          "pool_id": "lab-pool"
+        },
+        "original_location": "fault-lab-v2.json#event=local-lab-002/18"
+      }
+    ]
+  },
+  "support_sets": [
+    [
+      "local-lab-002-metrics-3",
+      "local-lab-002-logs-1",
+      "local-lab-002-logs-3",
+      "local-lab-002-diagnostics-3"
+    ],
+    [
+      "local-lab-002-metrics-3",
+      "local-lab-002-logs-2",
+      "local-lab-002-logs-4",
+      "local-lab-002-diagnostics-4"
+    ]
+  ],
+  "metrics_identical": true,
+  "logs_identical": true
+}

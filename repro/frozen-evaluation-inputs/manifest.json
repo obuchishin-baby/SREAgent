@@ -1,0 +1,208 @@
+{
+  "format_version": 1,
+  "source_dataset_revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+  "payloads": {
+    "local": {
+      "observations/local-lab-101/diagnostics.jsonl": {
+        "bytes": 692,
+        "sha256": "56bd3e076a6d289bb453e1115953640eed72561fa31673aa73b2fc4b51a13a4a"
+      },
+      "observations/local-lab-101/logs.jsonl": {
+        "bytes": 3863,
+        "sha256": "cae832c9b80afd767d26a56802600dcbb55909e2102d864bda98adbcf72080b8"
+      },
+      "observations/local-lab-101/metrics.jsonl": {
+        "bytes": 1009,
+        "sha256": "c3374b6c25b93e07a00073f41106bac58db39dff8f2f1fd3c4292927152613ca"
+      },
+      "observations/local-lab-102/diagnostics.jsonl": {
+        "bytes": 1384,
+        "sha256": "5fcd5699cb5d00222c217fdaa54d5e0a1a0ad90b547ce1bf2377ad18eefe1354"
+      },
+      "observations/local-lab-102/logs.jsonl": {
+        "bytes": 3863,
+        "sha256": "cae832c9b80afd767d26a56802600dcbb55909e2102d864bda98adbcf72080b8"
+      },
+      "observations/local-lab-102/metrics.jsonl": {
+        "bytes": 1009,
+        "sha256": "c3374b6c25b93e07a00073f41106bac58db39dff8f2f1fd3c4292927152613ca"
+      },
+      "observations/manifest.json": {
+        "bytes": 855,
+        "sha256": "a25bc4c2f7b3a3634d763cabea00502b94fbab14f60a6c7bfe5d0b808f7c0213"
+      },
+      "answers/local-lab-101.json": {
+        "bytes": 117,
+        "sha256": "6c7df7a42cc2607d7c1ee238425d2a3c0337351688e279831ba73e7901c1c314"
+      },
+      "answers/local-lab-102.json": {
+        "bytes": 415,
+        "sha256": "968e5def5526eb7624b0012a463f8142217a394af4fb9f2d4eccd45b61826ad3"
+      },
+      "answers/pair-audit.json": {
+        "bytes": 2008,
+        "sha256": "1d22b86ef9da6f95f22d1d51429982636c52beab9ae33c889c923642ab100da9"
+      },
+      "answers/records/local-lab-101/diagnostics.jsonl": {
+        "bytes": 692,
+        "sha256": "56bd3e076a6d289bb453e1115953640eed72561fa31673aa73b2fc4b51a13a4a"
+      },
+      "answers/records/local-lab-101/logs.jsonl": {
+        "bytes": 3863,
+        "sha256": "cae832c9b80afd767d26a56802600dcbb55909e2102d864bda98adbcf72080b8"
+      },
+      "answers/records/local-lab-101/metrics.jsonl": {
+        "bytes": 1009,
+        "sha256": "c3374b6c25b93e07a00073f41106bac58db39dff8f2f1fd3c4292927152613ca"
+      },
+      "answers/records/local-lab-102/diagnostics.jsonl": {
+        "bytes": 1384,
+        "sha256": "5fcd5699cb5d00222c217fdaa54d5e0a1a0ad90b547ce1bf2377ad18eefe1354"
+      },
+      "answers/records/local-lab-102/logs.jsonl": {
+        "bytes": 3863,
+        "sha256": "cae832c9b80afd767d26a56802600dcbb55909e2102d864bda98adbcf72080b8"
+      },
+      "answers/records/local-lab-102/metrics.jsonl": {
+        "bytes": 1009,
+        "sha256": "c3374b6c25b93e07a00073f41106bac58db39dff8f2f1fd3c4292927152613ca"
+      }
+    },
+    "holdout": {
+      "observations/external-201/logs.jsonl": {
+        "bytes": 60609834,
+        "sha256": "48106ce352e86d850c65301e8d9bdbf33956675b34278689a2445f20efa36f8a"
+      },
+      "observations/external-201/metrics.jsonl": {
+        "bytes": 153394520,
+        "sha256": "c2f1468afc40b3e786ae739ec340eba58b10fa89aa081fc4de9f969d2a6e489c"
+      },
+      "observations/external-201/traces.jsonl": {
+        "bytes": 88729465,
+        "sha256": "9c0388628c6557c32bd9dcb1f642cecca3e1ec58130276c156a428812427fe86"
+      },
+      "observations/external-203/logs.jsonl": {
+        "bytes": 53328851,
+        "sha256": "241159ee18b6c096daeb64d92a9c3190aa4f7025c6bc1c766cd6e262b88ff35f"
+      },
+      "observations/external-203/metrics.jsonl": {
+        "bytes": 151380972,
+        "sha256": "51701b9306fb7c52f2796d3c619afb1626a700cfb4a53fb9aeeed0556088a8c4"
+      },
+      "observations/external-203/traces.jsonl": {
+        "bytes": 71062297,
+        "sha256": "4c321d519ed80385802f7e0b8bff6f944eb7e2ab95dc6767fca29beb807522ee"
+      },
+      "observations/external-204/logs.jsonl": {
+        "bytes": 70583483,
+        "sha256": "4500ef884b06fa6d8322386b9d5f5c3e9952b20d3babf4f2b3a181a1a81528f9"
+      },
+      "observations/external-204/metrics.jsonl": {
+        "bytes": 160726385,
+        "sha256": "fec1d5b259576b41f608d32d49e2a42656fdd5ff92e4ec509de4069bfb37d1e4"
+      },
+      "observations/external-204/traces.jsonl": {
+        "bytes": 131347054,
+        "sha256": "0b85a9572b3c9bed1135b111f568923c0399571d4e779c979969380e7a4c46c8"
+      },
+      "observations/external-205/logs.jsonl": {
+        "bytes": 67119891,
+        "sha256": "daea636caa92143194dcdb33b169de9dde8d93d7b60972c270e58b1ba3985a47"
+      },
+      "observations/external-205/metrics.jsonl": {
+        "bytes": 158219455,
+        "sha256": "d0a13779fbbeacacccf63a501d95070bbc152b33a49c1b0779a9283f72ea232a"
+      },
+      "observations/external-205/traces.jsonl": {
+        "bytes": 125618972,
+        "sha256": "ccd72fad1def32d46f3b81133a107716c79e0ada386a30a1bdb60bedb000bda0"
+      },
+      "observations/manifest.json": {
+        "bytes": 7670,
+        "sha256": "d6142845724a3b729c7a3c341417d41882ea55befa4f0403eff55beebe20cadf"
+      },
+      "answers/external-201.json": {
+        "bytes": 396,
+        "sha256": "1f8968514f3352e45c2f982154979659f46f57a6113fa83e313725dd7f402416"
+      },
+      "answers/external-203.json": {
+        "bytes": 397,
+        "sha256": "8cc0d6f3f37a8fab88fbd3cbbdf59db97ef50f481b9914c1fa95fa6a3209e7be"
+      },
+      "answers/external-204.json": {
+        "bytes": 386,
+        "sha256": "faa32e7b9eef140f0fd298b2b46ddd73e87f52b59dfead786078695a7692c0fe"
+      },
+      "answers/external-205.json": {
+        "bytes": 387,
+        "sha256": "3ae8c03e2c5127c902936401ba59acdead378d4ffe0acd207cd3feb7737eb8f6"
+      },
+      "answers/pair-audit.json": {
+        "bytes": 2885,
+        "sha256": "75f7d99e5fef1f5fb6c4f0b634fad3d6ed816fb618bc5806fd11a657426ded51"
+      },
+      "answers/traces/external-201.jsonl": {
+        "bytes": 88729465,
+        "sha256": "9c0388628c6557c32bd9dcb1f642cecca3e1ec58130276c156a428812427fe86"
+      },
+      "answers/traces/external-203.jsonl": {
+        "bytes": 71062297,
+        "sha256": "4c321d519ed80385802f7e0b8bff6f944eb7e2ab95dc6767fca29beb807522ee"
+      },
+      "answers/traces/external-204.jsonl": {
+        "bytes": 131347054,
+        "sha256": "0b85a9572b3c9bed1135b111f568923c0399571d4e779c979969380e7a4c46c8"
+      },
+      "answers/traces/external-205.jsonl": {
+        "bytes": 125618972,
+        "sha256": "ccd72fad1def32d46f3b81133a107716c79e0ada386a30a1bdb60bedb000bda0"
+      }
+    }
+  },
+  "archives": {
+    "external-201.zip": {
+      "bytes": 26290743,
+      "sha256": "fe6be383ec98e61634e2d8ff97a20f5942661041f50f573516727d6b179759f4",
+      "members": [
+        "answers/external-201.json",
+        "answers/traces/external-201.jsonl",
+        "observations/external-201/logs.jsonl",
+        "observations/external-201/metrics.jsonl",
+        "observations/external-201/traces.jsonl"
+      ]
+    },
+    "external-203.zip": {
+      "bytes": 22999852,
+      "sha256": "b6e4edc5ea068940925cb363aa1222e16f0d2dd6a61e5a97e5b1882207190f06",
+      "members": [
+        "answers/external-203.json",
+        "answers/traces/external-203.jsonl",
+        "observations/external-203/logs.jsonl",
+        "observations/external-203/metrics.jsonl",
+        "observations/external-203/traces.jsonl"
+      ]
+    },
+    "external-204.zip": {
+      "bytes": 35676777,
+      "sha256": "4c7c4918f02ac661dc29aea3a8902548e4249b6ea7711f75dd4baabdb4e169b5",
+      "members": [
+        "answers/external-204.json",
+        "answers/traces/external-204.jsonl",
+        "observations/external-204/logs.jsonl",
+        "observations/external-204/metrics.jsonl",
+        "observations/external-204/traces.jsonl"
+      ]
+    },
+    "external-205.zip": {
+      "bytes": 33849281,
+      "sha256": "e80755f61aaf20e573b70b68c51967f2a7f955ceb4bc97eaaeaef184cec6be72",
+      "members": [
+        "answers/external-205.json",
+        "answers/traces/external-205.jsonl",
+        "observations/external-205/logs.jsonl",
+        "observations/external-205/metrics.jsonl",
+        "observations/external-205/traces.jsonl"
+      ]
+    }
+  }
+}
