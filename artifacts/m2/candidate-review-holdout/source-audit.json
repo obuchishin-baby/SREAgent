@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "case_id": "external-201",
+      "source_case": "ts1-ts-auth-service-response-replace-code-xn6gk2",
+      "root_services": [
+        "ts-auth-service"
+      ],
+      "trace_count": 183721,
+      "independently_valid_support_sets": [
+        {
+          "source": "ts-auth-service",
+          "target": "ts-ui-dashboard",
+          "records": [
+            "normal:traces:3",
+            "normal:traces:4",
+            "abnormal:traces:493",
+            "abnormal:traces:499"
+          ]
+        }
+      ],
+      "runtime_policy_approvals": [
+        true
+      ],
+      "full_eligible": true,
+      "expected_label_edges": [
+        [
+          "ts-auth-service",
+          "ts-ui-dashboard"
+        ]
+      ]
+    },
+    {
+      "case_id": "external-202",
+      "source_case": "ts3-ts-consign-service-exception-9h4vpx",
+      "root_services": [
+        "ts-consign-service"
+      ],
+      "trace_count": 356507,
+      "independently_valid_support_sets": [],
+      "runtime_policy_approvals": [],
+      "full_eligible": false,
+      "expected_label_edges": [
+        [
+          "ts-consign-service",
+          "ts-ui-dashboard"
+        ]
+      ]
+    }
+  ],
+  "qualified_groups": 1,
+  "selected_groups": 2,
+  "model_runs": 0
+}
