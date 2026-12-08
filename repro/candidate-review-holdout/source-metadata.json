@@ -1,0 +1,164 @@
+{
+  "dataset": {
+    "repository": "anon-ops/ops-lite",
+    "revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+    "page": "https://huggingface.co/datasets/anon-ops/ops-lite/tree/581eba39d0bfd2d397eded6cd7cbe3303255521a",
+    "license": "apache-2.0"
+  },
+  "cases": {
+    "external-201": {
+      "source_case": "ts1-ts-auth-service-response-replace-code-xn6gk2",
+      "variant": "full",
+      "root_service": "ts-auth-service"
+    },
+    "external-203": {
+      "source_case": "ts1-ts-auth-service-response-replace-code-xn6gk2",
+      "variant": "removed",
+      "root_service": "ts-auth-service"
+    },
+    "external-204": {
+      "source_case": "ts3-ts-preserve-service-response-replace-code-dtlxgb",
+      "variant": "full",
+      "root_service": "ts-preserve-service"
+    },
+    "external-205": {
+      "source_case": "ts3-ts-preserve-service-response-replace-code-dtlxgb",
+      "variant": "removed",
+      "root_service": "ts-preserve-service"
+    }
+  },
+  "source_files": {
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/label.json": {
+      "sha256": "fca539fd19cba499d8e8189c4ed0b6f1af9c54e44a2e9731bdd784ede05234a8",
+      "bytes": 406,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/label.json"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_logs.parquet": {
+      "sha256": "e7e75a177db6f5e46ca3ed83c2b03378941902abac8ee2ce77ee83a05674f9a9",
+      "bytes": 2232206,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_logs.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_metrics.parquet": {
+      "sha256": "e28b610a067240ba09719e94cf426aa230b851c4fb7b90597f6fed949e604f45",
+      "bytes": 197162,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_metrics.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_metrics_histogram.parquet": {
+      "sha256": "b449f5af22cefe6804864b2b0612933b29ce99feb20e0a1063093f0db119b48a",
+      "bytes": 48032,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_metrics_histogram.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_metrics_sum.parquet": {
+      "sha256": "6001f0feb2a8d1732c96d76724a42816f60e6ed0935f36a9c360dfa2dd8331ce",
+      "bytes": 191667,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_metrics_sum.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_traces.parquet": {
+      "sha256": "8ff5654755e9201d4a0ee1df17483b3208b697f5e0a14f38d1f51dfca40e3603",
+      "bytes": 4380371,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/normal_traces.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_logs.parquet": {
+      "sha256": "d2b69e865271ea7b868707c69ebfc5ca6030e52b75ede50fc03289db686b1b7c",
+      "bytes": 751912,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_logs.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_metrics.parquet": {
+      "sha256": "0903e93282e188f7f2e4133d85574e9c4f2f0e8c08a6adfd0243aa457882d042",
+      "bytes": 177483,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_metrics.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_metrics_histogram.parquet": {
+      "sha256": "3ddec576931b8b622a90dfc212da0239c6450f4577998247059491ff40d89379",
+      "bytes": 21032,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_metrics_histogram.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_metrics_sum.parquet": {
+      "sha256": "1ea21d857450993c2c3bc99ba4c4616a1f04596e4c817a0cf5f41e88d57b4bda",
+      "bytes": 135084,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_metrics_sum.parquet"
+    },
+    "cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_traces.parquet": {
+      "sha256": "2ebaf9e47c4a1d69009b0e0b3449e16ea864f6bb1dd3d7cb8ac152b44c45e847",
+      "bytes": 962844,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts1-ts-auth-service-response-replace-code-xn6gk2/abnormal_traces.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/label.json": {
+      "sha256": "8a3dbadfe7dca47eb10de5ceb48b629d7a2da27022d2ed9335cefd8b4cdd59aa",
+      "bytes": 409,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/label.json"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_logs.parquet": {
+      "sha256": "302e3105a851733e8b7f295e85412ad8e0e45ed3d81e4c80e983b298798c8f5b",
+      "bytes": 1912861,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_logs.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_metrics.parquet": {
+      "sha256": "fb5f773ec315d30267b1cf0074cfdf2971cb63c578fbe8e7a845a30b7d3d235e",
+      "bytes": 197083,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_metrics.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_metrics_histogram.parquet": {
+      "sha256": "679eb17204204708e3a06f05ab399ffe08c76b2c6dbc16228b6696b07f6ea57d",
+      "bytes": 50541,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_metrics_histogram.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_metrics_sum.parquet": {
+      "sha256": "527e754b3147d6be56b19bc52c3b0d6e441c945c0d8a59d0872cf733fb4dc6a7",
+      "bytes": 201258,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_metrics_sum.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_traces.parquet": {
+      "sha256": "ebae4b38bc299cf2c46e83044d0294c1ad5f29e71f9788e9e6d9c8062f466080",
+      "bytes": 3841816,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/normal_traces.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_logs.parquet": {
+      "sha256": "cb74e3ad7522322c1282948a0515a93ce8de9a48c75811a091593bd692d3c211",
+      "bytes": 1176711,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_logs.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_metrics.parquet": {
+      "sha256": "ffff07381c2c1fe34cc9197f16a9145335159425269f73c0ea2715eb02fccd39",
+      "bytes": 194209,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_metrics.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_metrics_histogram.parquet": {
+      "sha256": "e9511e944097c6052b692161af88575deccd8e6e8df9ea3c3acda195dc502ed0",
+      "bytes": 40485,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_metrics_histogram.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_metrics_sum.parquet": {
+      "sha256": "b95346f35f8f912c5b385d9a1fcee52c1ce686d6cea9c78b4b2942bcdb35a0c6",
+      "bytes": 187967,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_metrics_sum.parquet"
+    },
+    "cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_traces.parquet": {
+      "sha256": "bab3c61e4b8c6e1975f61d6f68a99f6323e3e735b59a2bc82cca3b9ab9131c1f",
+      "bytes": 3918134,
+      "url": "https://huggingface.co/datasets/anon-ops/ops-lite/resolve/581eba39d0bfd2d397eded6cd7cbe3303255521a/cases/ts3-ts-preserve-service-response-replace-code-dtlxgb/abnormal_traces.parquet"
+    }
+  },
+  "published_artifacts": {
+    "frozen-runtime-v3.zip": {
+      "bytes": 122353,
+      "sha256": "6249e46a15fad975ff8b724bb998c9c17cebf304cafee81fe06e4bfad0e38967"
+    },
+    "baseline-v3.jsonl": {
+      "bytes": 508184,
+      "sha256": "44bc7472a9227ce78f06b6d9b7ebd8e4f6425cd0cb13a4e2a08d2d5672c042a5"
+    },
+    "feedback-v3.jsonl": {
+      "bytes": 517727,
+      "sha256": "e3891c608ce3f552f27596b58848462e28a92aeda32d51974951379efdf17931"
+    }
+  },
+  "evaluation": {
+    "method": "B2-coverage",
+    "model": "deepseek-flash",
+    "prompt_version": "ops-lite-v2",
+    "baseline_manifest": "evaluation/ops_lite/candidate_review_holdout_baseline_v3.json",
+    "feedback_manifest": "evaluation/ops_lite/candidate_review_holdout_feedback_v3.json",
+    "result_revision": "v3 development replay"
+  }
+}
