@@ -5,12 +5,16 @@ from hashlib import sha256
 from time import monotonic
 
 from sre_agent.domain.models import Candidate, FinalReport, RunContext, RunStatus, TimeWindow, ToolResult, ToolStatus
+from sre_agent.domain.investigation import ClaimRef, ContextBlocked, InvestigationState, ProtectionRequirement
 from sre_agent.domain.ports import GenerationPort, ToolAction
+from sre_agent.storage.evidence import EvidenceLedger
 from sre_agent.tools.registry import ToolRegistry
+from sre_agent.tools.read_evidence import EvidenceReadResult
 
 from .budget import BudgetStop, RunBudget
-from .context import (ContextLimit, build_context, encode, estimate_token_components,
+from .context import (ContextLimit, build_context, build_protected_context, encode, estimate_token_components,
                       estimate_tokens, visible_evidence_ids)
+from .evidence_analysis import POLICY_VERSION, analyze
 from .model import ModelAttempt, ModelError, ModelProtocolError, RepairingModel
 from .strategies import DynamicStrategy, FixedStrategy
 from .trace_followup import trace_followup
@@ -27,6 +31,18 @@ def _has_new_evidence_information(previous: tuple[ToolResult, ...], current: Too
         earlier = [result for result in previous if ref in result.evidence_ids]
         if not earlier:
             return True
+        if isinstance(current, EvidenceReadResult):
+            reads = [result for result in earlier if isinstance(result, EvidenceReadResult)]
+            seen_fields = {path for result in reads for path in result.actual_field_paths}
+            if set(current.actual_field_paths) - seen_fields:
+                return True
+            if current.actual_text_range and not any(
+                result.actual_text_range is not None
+                and result.actual_text_range[0] <= current.actual_text_range[0]
+                and current.actual_text_range[1] <= result.actual_text_range[1]
+                for result in reads
+            ):
+                return True
         if (not current.truncated and all(result.truncated for result in earlier)) or (
                 not current.source_sampled and all(result.source_sampled for result in earlier)):
             return True
@@ -79,6 +95,7 @@ class InvestigationRunner:
     def __init__(
         self, context: RunContext, tools: ToolRegistry, model: GenerationPort, publish: Publisher, *,
         clock=monotonic, on_event=None, reviewer=None, record_model_inputs=False,
+        protected_context=False, evidence_ledger: EvidenceLedger | None = None,
     ):
         self.context = context
         self.tools = tools
@@ -88,6 +105,11 @@ class InvestigationRunner:
         self.on_event = on_event
         self.reviewer = reviewer
         self.record_model_inputs = record_model_inputs
+        self.protected_context = protected_context
+        self.evidence_ledger = evidence_ledger
+        if protected_context and evidence_ledger is None:
+            raise ValueError("protected context requires an evidence ledger")
+        self.pending_deliveries: list[ProtectionRequirement] = []
         self.review_feedback = None
         self.phase: Phase | None = None
         self.budget: RunBudget | None = None
@@ -353,17 +375,39 @@ class InvestigationRunner:
         self._ensure_time()
         assert self.budget is not None
         attempts = self.model.attempts
-        remaining = self.budget.available_model_tokens(attempts)
+        try:
+            remaining = self.budget.available_model_tokens(attempts)
+        except BudgetStop as stop:
+            self._delivery_unsatisfied(str(stop))
+            raise
         if remaining <= 0:
+            self._delivery_unsatisfied("model_token_limit")
             raise BudgetStop("model_token_limit")
         schemas = self.tools.schemas() if allow_tools else []
-        messages = build_context(
-            self.context, self.phase or Phase.PLAN, self.candidates, self.results, schemas,
-            limit=min(self.context.budget.input_tokens, remaining - 1),
-            checked_queries=self._checked_queries(),
-            evidence_review=self.review_feedback,
-        )
-        result = self.model.generate(
+        package = None
+        if self.protected_context:
+            claims = ((ClaimRef(claim_id="runtime-candidate", revision=len(self.candidates),
+                                candidate=self.candidates[-1]),) if self.candidates else ())
+            analysis = analyze(self.context, claims, self.evidence_ledger, policy_version=POLICY_VERSION)
+            state = InvestigationState(scope=self.context,
+                activity="specialist" if claims else "triage", active_claims=claims,
+                pending_deliveries=tuple(self.pending_deliveries), budget_ref=self.context.run_id)
+            package = build_protected_context(state, analysis, self.evidence_ledger,
+                (*analysis.requirements, *self.pending_deliveries), schemas=schemas,
+                limit=min(self.context.budget.input_tokens, remaining - 1))
+            if isinstance(package, ContextBlocked):
+                self._delivery_unsatisfied(package.reason)
+                raise ContextLimit(package.reason)
+            messages = package.messages
+        else:
+            messages = build_context(
+                self.context, self.phase or Phase.PLAN, self.candidates, self.results, schemas,
+                limit=min(self.context.budget.input_tokens, remaining - 1),
+                checked_queries=self._checked_queries(),
+                evidence_review=self.review_feedback,
+            )
+        try:
+            result = self.model.generate(
             messages, schemas, remaining,
             request_slots=self.budget.remaining_requests(attempts) - int(allow_tools),
             authorize=lambda prompt, definitions: self.budget.allow_model(
@@ -380,7 +424,20 @@ class InvestigationRunner:
                     prompt, definitions,
                     propagation=self.context.software_version.startswith("ops-lite-")),
             ))) if self.record_model_inputs else None,
-        )
+            )
+        except BudgetStop as stop:
+            self._delivery_unsatisfied(str(stop))
+            raise
+        if package is not None:
+            def delivered(requirement):
+                return any(item.evidence_id == requirement.evidence_id
+                    and item.atomic_group_id == requirement.atomic_group_id
+                    and item.content_digest == requirement.content_digest
+                    and set(requirement.required_fields) <= set(item.required_fields)
+                    and item.text_range == requirement.text_range
+                    for item in package.manifest.delivered)
+            self.pending_deliveries = [requirement for requirement in self.pending_deliveries
+                                       if not delivered(requirement)]
         self._ensure_time()
         if not allow_tools and isinstance(result.output, ToolAction):
             raise ModelProtocolError("model returned a tool call during candidate-only generation")
@@ -402,10 +459,36 @@ class InvestigationRunner:
             for event in self.events
         )
         self.results.append(result)
+        if self.protected_context and check.name == "read_evidence" and isinstance(result, EvidenceReadResult):
+            self._queue_read_delivery(result)
         self._emit(InvestigationEvent(
             Phase.COLLECT, "check", next_check=check, purpose=purpose, result=result,
         ))
         return repeated_without_evidence
+
+    def _queue_read_delivery(self, result: EvidenceReadResult) -> None:
+        if result.status != ToolStatus.OK or not result.evidence_ids:
+            return
+        ref = result.evidence_ids[0]
+        record = self.evidence_ledger.read(self.context, ref)
+        if record is None or record.content_digest is None:
+            return
+        fields = ("source_record_id", "entity", "event_time" if record.event_time else "validity",
+                  *(path for path in result.actual_field_paths
+                    if result.actual_text_range is None or path not in {"content.message", "content.text"}))
+        identity = encode([ref, fields, result.actual_text_range])
+        requirement = ProtectionRequirement(evidence_id=ref, required_fields=fields,
+            text_range=result.actual_text_range,
+            receipt_refs=tuple(receipt.receipt_id for receipt in self.evidence_ledger.receipts_for(self.context, ref)),
+            atomic_group_id="reread:" + sha256(identity.encode()).hexdigest()[:16],
+            content_digest=record.content_digest)
+        if requirement not in self.pending_deliveries:
+            self.pending_deliveries.append(requirement)
+
+    def _delivery_unsatisfied(self, reason: str) -> None:
+        if self.pending_deliveries:
+            self._emit(InvestigationEvent(self.phase or Phase.VERIFY,
+                "delivery_unsatisfied", stop_reason=reason))
 
     def _checked_queries(self) -> list[dict]:
         fields = {"service", "window_start", "window_end", "signal", "event", "query_id", "trace_id", "span_id",
