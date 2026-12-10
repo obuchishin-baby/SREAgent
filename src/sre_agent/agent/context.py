@@ -413,6 +413,7 @@ def build_protected_context(
         return ContextBlocked(reason="context_limit", unsatisfied_requirements=tuple(planned),
                               suggested_scope=tuple(claim.claim_id for claim in state.active_claims))
     manifest = ContextManifest(analysis_revision=analysis.revision, estimator_version=COUNTER_VERSION,
-        delivered=tuple(delivered), omitted=tuple(dict.fromkeys(omitted)),
+        delivered=tuple(delivered), required=tuple(planned),
+        omitted=tuple(dict.fromkeys(omitted)),
         guides_included=tuple(f"{guide.guide_id}@{guide.version}:{guide.sha256}" for guide in guides))
     return ContextPackage(messages=messages, manifest=manifest, estimated_usage=usage)

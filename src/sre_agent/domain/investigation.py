@@ -114,6 +114,7 @@ class ContextManifest(Contract):
     analysis_revision: AnalysisRevision
     estimator_version: Text
     delivered: tuple[DeliveryRecord, ...] = ()
+    required: tuple[ProtectionRequirement, ...] = ()
     omitted: tuple[OmissionRecord, ...] = ()
     guides_included: tuple[Text, ...] = ()
     request_id: Text | None = None

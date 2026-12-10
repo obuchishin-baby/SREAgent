@@ -101,6 +101,8 @@ def test_worker_and_evaluation_use_same_business_runtime_and_report(tmp_path, mo
                for event in store.events)
     assert any(event["kind"] == "model_input" and event["context_manifest"]["delivered"]
                for event in store.events)
+    assert any(event["kind"] == "model_input" and event["context_manifest"]["required"]
+               for event in store.events)
 
 
 def test_business_settings_are_explicit_and_old_defaults_stay(tmp_path):
