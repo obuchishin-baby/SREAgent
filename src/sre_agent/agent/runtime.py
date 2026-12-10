@@ -34,9 +34,12 @@ class RuntimeConfig(Contract):
     review_policy_version: Text | None = None
     publish_policy_version: Text | None = None
     guide_mode: Literal["off", "reviewed"] | None = None
+    schedule: Literal["workflow", "B2-baseline"] | None = None
 
     @model_validator(mode="after")
     def validate_version(self):
+        if self.schedule is not None and self.version != "business-investigation-v1":
+            raise ValueError("schedule comparison requires business runtime")
         if self.version in {"trace-pairs-v2", "evidence-loop-v1"} and (
                 self.source_version != "ops-lite-telemetry-v1"
                 or self.strategy != "B2-coverage"):
@@ -57,11 +60,14 @@ class RuntimeBundle:
     guide_catalog: GuideCatalog | None = None
     protected_context: bool = False
     estimator_version: str | None = None
+    workflow_enabled: bool = False
 
     def runner_kwargs(self, context, ledger) -> dict:
         options = {"reviewer": self.reviewer, "record_model_inputs": self.record_model_inputs}
         if self.protected_context:
-            options.update(protected_context=True, evidence_ledger=ledger,
+            options.update(protected_context=True, evidence_ledger=ledger)
+        if self.workflow_enabled:
+            options.update(
                 workflow_state=InvestigationState(scope=context, activity="triage",
                     budget_ref=context.run_id), capabilities=self.capabilities,
                 guide_catalog=self.guide_catalog)
@@ -138,11 +144,12 @@ def build_runtime(context, reader, ledger, config: RuntimeConfig, *, runbooks=No
         strategy = FixedStrategy(context.request.alert_service if public else config.fixed_target_service,
                                  public=public)
     else:
-        if business:
+        if business and config.schedule != "B2-baseline":
             initial_check = None
-        if ranked and initial_check is None and not business:
+        if ranked and initial_check is None and (not business or config.schedule == "B2-baseline"):
             initial_check = ToolAction(name="rank_metrics", arguments={})
         strategy = DynamicStrategy(initial_check, followup, dependencies, coverage)
     return RuntimeBundle(tools, publisher, reviewer, strategy, rule_version,
                          new or business, policy, capabilities, guide_catalog,
-                         business, COUNTER_VERSION if business else None)
+                         business, COUNTER_VERSION if business else None,
+                         business and config.schedule != "B2-baseline")

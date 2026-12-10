@@ -1,0 +1,17 @@
+{
+  "version": "workflow-protocol-v1",
+  "status": "draft",
+  "development_groups": [],
+  "acceptance_groups": [],
+  "arms": [],
+  "positions": [],
+  "repeats": 2,
+  "max_cost_usd": null,
+  "input_usd_per_million": null,
+  "output_usd_per_million": null,
+  "failure_policy": "retain_failed_and_missing",
+  "observation_root": null,
+  "labels_root": null,
+  "authorization_ref": null,
+  "execution_authorized": false
+}

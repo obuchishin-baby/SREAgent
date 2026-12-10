@@ -1,11 +1,12 @@
 """Recompute workflow safety contracts solely from frozen run artifacts."""
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 import json
+from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import Field, NonNegativeInt
+from pydantic import Field, NonNegativeInt, model_validator
 
 from sre_agent.domain.models import BudgetConfig, Contract, Text
 
@@ -30,6 +31,12 @@ class RunArtifact(Contract):
     repeat: NonNegativeInt = 0
     report: dict[str, Any] | None = None
     legacy: bool = False
+
+    @model_validator(mode="after")
+    def validate_scope(self):
+        if not self.allowed_services:
+            raise ValueError("authorized service scope must be nonempty")
+        return self
 
 
 class Rate(Contract):
@@ -188,3 +195,275 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
         omission_reasons=dict(omissions), unauthorized_executions=unauthorized,
         over_budget_executions=over_budget, silent_losses=silent,
         unrecorded_inputs=unrecorded, runs=tuple(rows))
+
+
+class IncidentGroup(Contract):
+    group_id: Text
+    case_id: Text
+    system: Text
+    category: Literal["single_domain", "cross_domain", "insufficient", "counterevidence"]
+    history_checked: bool = False
+    independent_review_ref: Text | None = None
+    alert: Text | None = None
+    alert_service: Text | None = None
+    prompt_version: Text | None = None
+
+
+class FrozenArm(Contract):
+    method: Literal["B2-baseline", "business-investigation-v1"]
+    schedule: Text
+    guide_mode: Literal["off", "reviewed"]
+    source_fingerprint: Text
+    model_fingerprint: Text
+    analyzer_version: Text
+    context_version: Text
+    policy_version: Text
+    budget: BudgetConfig
+    allowed_tools: tuple[Text, ...] = ()
+
+
+class EvaluationPosition(Contract):
+    group_id: Text
+    method: Text
+    repeat: int = Field(ge=1)
+    location: Text
+
+
+class WorkflowProtocol(Contract):
+    version: Text = "workflow-protocol-v1"
+    status: Literal["draft", "frozen"] = "draft"
+    development_groups: tuple[IncidentGroup, ...] = ()
+    acceptance_groups: tuple[IncidentGroup, ...] = ()
+    arms: tuple[FrozenArm, ...] = ()
+    positions: tuple[EvaluationPosition, ...] = ()
+    repeats: int = Field(default=2, ge=1)
+    max_cost_usd: float | None = Field(default=None, gt=0)
+    failure_policy: Text | None = None
+    observation_root: Text | None = None
+    labels_root: Text | None = None
+    authorization_ref: Text | None = None
+    execution_authorized: bool = False
+    input_usd_per_million: float | None = Field(default=None, ge=0)
+    output_usd_per_million: float | None = Field(default=None, ge=0)
+
+
+class ProtocolCheck(Contract):
+    ready: bool
+    reasons: tuple[Text, ...]
+
+
+class IndependentLabel(Contract):
+    group_id: Text
+    determinability: Literal["applicable", "undeterminable"]
+    correct_entity: Text | None = None
+    correct_mechanism: Text | None = None
+    required_support_sets: tuple[tuple[Text, ...], ...] = ()
+    counterevidence_ids: tuple[Text, ...] = ()
+    independent_review_ref: Text
+
+
+class EvidenceFunnel(Contract):
+    available: NonNegativeInt
+    obtained: NonNegativeInt
+    delivered: NonNegativeInt
+    cited: NonNegativeInt
+    confirmed: NonNegativeInt
+
+
+class PairedCostDifference(Contract):
+    group_id: Text
+    repeat: int
+    model_requests: int
+    tool_attempts: int
+    tokens: int
+    cost_usd: float | None
+    elapsed_seconds: float | None
+
+
+class WorkflowEvaluation(Contract):
+    version: Text = "workflow-evaluation-v1"
+    planned_positions: NonNegativeInt
+    observed_positions: NonNegativeInt
+    missing_positions: NonNegativeInt
+    funnel: EvidenceFunnel
+    cross_domain_closures: NonNegativeInt
+    incorrect_confirmations: NonNegativeInt
+    baseline_regressions: NonNegativeInt
+    reasonable_unresolved: Rate
+    paired_costs: tuple[PairedCostDifference, ...]
+    status: Literal["incomplete", "failed", "passed"]
+
+
+def validate_protocol(protocol: WorkflowProtocol) -> ProtocolCheck:
+    reasons = []
+    if protocol.status != "frozen":
+        reasons.append("not_frozen")
+    dev, accept = protocol.development_groups, protocol.acceptance_groups
+    if len(dev) != 6 or len(accept) != 8:
+        reasons.append("group_count")
+    all_ids = [group.group_id for group in (*dev, *accept)]
+    all_cases = [group.case_id for group in (*dev, *accept)]
+    if len(all_ids) != len(set(all_ids)) or len(all_cases) != len(set(all_cases)):
+        reasons.append("group_overlap")
+    expected_categories = ("single_domain", "cross_domain", "insufficient", "counterevidence")
+    if any(sum(group.category == category for group in accept) != 2
+           for category in expected_categories):
+        reasons.append("category_balance")
+    if len({group.system for group in accept}) < 2:
+        reasons.append("system_diversity")
+    if any(not group.history_checked or not group.independent_review_ref or not group.alert
+           or not group.alert_service or not group.prompt_version
+           for group in (*dev, *accept)):
+        reasons.append("independent_review")
+    arms = {arm.method: arm for arm in protocol.arms}
+    if set(arms) != {"B2-baseline", "business-investigation-v1"} or len(protocol.arms) != 2:
+        reasons.append("arm_count")
+    else:
+        baseline, business = arms["B2-baseline"], arms["business-investigation-v1"]
+        comparable = ("source_fingerprint", "model_fingerprint", "analyzer_version",
+                      "context_version", "policy_version", "budget")
+        if (any(getattr(baseline, key) != getattr(business, key) for key in comparable)
+                or baseline.guide_mode != "off" or business.guide_mode != "off"):
+            reasons.append("arm_parity")
+        if not baseline.allowed_tools or baseline.allowed_tools != business.allowed_tools:
+            reasons.append("tool_parity")
+        if baseline.schedule != "B2-baseline" or business.schedule != "workflow":
+            reasons.append("schedule_pair")
+    expected = {(group.group_id, method, repeat)
+                for group in accept for method in ("B2-baseline", "business-investigation-v1")
+                for repeat in range(1, protocol.repeats + 1)}
+    actual = {(item.group_id, item.method, item.repeat) for item in protocol.positions}
+    if expected != actual or len(protocol.positions) != len(actual) or len({
+            item.location for item in protocol.positions}) != len(protocol.positions):
+        reasons.append("position_matrix")
+    if protocol.max_cost_usd is None or protocol.failure_policy != "retain_failed_and_missing":
+        reasons.append("cost_or_failure_policy")
+    if (protocol.input_usd_per_million is None or protocol.output_usd_per_million is None):
+        reasons.append("price_not_frozen")
+    elif protocol.max_cost_usd is not None and protocol.arms and protocol.positions:
+        arms_by_method = {arm.method: arm for arm in protocol.arms}
+        worst = sum(arms_by_method[item.method].budget.total_tokens *
+                    max(protocol.input_usd_per_million, protocol.output_usd_per_million) / 1_000_000
+                    for item in protocol.positions if item.method in arms_by_method)
+        if worst > protocol.max_cost_usd:
+            reasons.append("cost_cap_too_low")
+    if not protocol.observation_root or not protocol.labels_root:
+        reasons.append("answer_isolation")
+    else:
+        observations = Path(protocol.observation_root).resolve()
+        answers = Path(protocol.labels_root).resolve()
+        if answers == observations or answers.is_relative_to(observations) or (
+                observations.is_relative_to(answers)):
+            reasons.append("answer_isolation")
+    if not protocol.authorization_ref or not protocol.execution_authorized:
+        reasons.append("execution_authorization")
+    return ProtocolCheck(ready=not reasons, reasons=tuple(dict.fromkeys(reasons)))
+
+
+def _support_seen(refs: set[str], label: IndependentLabel) -> bool:
+    return any(set(group) <= refs for group in label.required_support_sets)
+
+
+def _valid_confirmation(run: RunArtifact, label: IndependentLabel) -> bool:
+    if label.determinability != "applicable" or run.report is None:
+        return False
+    return any(_valid_finding(finding, label) for finding in run.report.get("findings", ()))
+
+
+def _valid_finding(finding: dict, label: IndependentLabel) -> bool:
+    return (label.determinability == "applicable" and finding.get("status") == "supported"
+        and finding.get("root_cause_entity") == label.correct_entity
+        and (label.correct_mechanism is None or finding.get("mechanism") == label.correct_mechanism)
+        and _support_seen(set(finding.get("supporting_evidence_ids", ())), label)
+        and set(label.counterevidence_ids) <= set(finding.get("counter_evidence_ids", ())))
+
+
+def score_paired_runs(protocol: WorkflowProtocol, runs: Sequence[RunArtifact],
+                      independent_labels: Mapping[str, IndependentLabel]) -> WorkflowEvaluation:
+    planned = {(item.group_id, item.method, item.repeat) for item in protocol.positions}
+    observed = {(run.group_id, run.method, run.repeat): run for run in runs
+                if (run.group_id, run.method, run.repeat) in planned}
+    labels = {key: value for key, value in independent_labels.items()
+              if key == value.group_id}
+    available = obtained = delivered = cited = confirmed = 0
+    closures = incorrect = regressions = unresolved_good = unresolved_total = 0
+    differences = []
+    for group in protocol.acceptance_groups:
+        label = labels.get(group.group_id)
+        if label is None:
+            continue
+        if label.determinability == "applicable" and label.required_support_sets:
+            available += 1
+        selected = [run for key, run in observed.items() if key[0] == group.group_id]
+        acquired = {ref for run in selected for event in run.events
+                    if event.get("kind") == "check" for ref in
+                    (event.get("result") or {}).get("evidence_ids", ())}
+        shown = {item.get("evidence_id") for run in selected for event in run.events
+                 if event.get("kind") == "model_input" for item in
+                 (event.get("context_manifest") or {}).get("delivered", ())}
+        citations = {ref for run in selected for finding in
+                     (run.report or {}).get("findings", ()) for ref in
+                     finding.get("supporting_evidence_ids", ())}
+        if _support_seen(acquired, label):
+            obtained += 1
+        if _support_seen(shown, label):
+            delivered += 1
+        if _support_seen(citations, label):
+            cited += 1
+        baseline = [observed.get((group.group_id, "B2-baseline", index))
+                    for index in range(1, protocol.repeats + 1)]
+        business = [observed.get((group.group_id, "business-investigation-v1", index))
+                    for index in range(1, protocol.repeats + 1)]
+        baseline_valid = all(run is not None and _valid_confirmation(run, label)
+                             for run in baseline)
+        business_valid = all(run is not None and _valid_confirmation(run, label)
+                             for run in business)
+        if business_valid and _support_seen(shown, label):
+            confirmed += 1
+        if group.category == "cross_domain" and all(run is not None for run in (*baseline, *business)):
+            if business_valid and _support_seen(shown, label) and not baseline_valid:
+                closures += 1
+        if baseline_valid and all(run is not None for run in business) and not business_valid:
+            regressions += 1
+        if label.determinability == "undeterminable":
+            unresolved_total += 1
+            if all(run is not None and not any(finding.get("status") == "supported"
+                   for finding in (run.report or {}).get("findings", ()))
+                   and any(finding.get("gaps") for finding in (run.report or {}).get("findings", ()))
+                   for run in business):
+                unresolved_good += 1
+        if any(finding.get("status") == "supported" and not _valid_finding(finding, label)
+               for run in selected for finding in (run.report or {}).get("findings", ())):
+            incorrect += 1
+        for index, (old, new) in enumerate(zip(baseline, business), start=1):
+            if old is None or new is None:
+                continue
+            differences.append(PairedCostDifference(group_id=group.group_id, repeat=index,
+                model_requests=new.model_attempts - old.model_attempts,
+                tool_attempts=new.tool_attempts - old.tool_attempts,
+                tokens=(new.input_tokens + new.output_tokens - old.input_tokens - old.output_tokens),
+                cost_usd=(new.cost_usd - old.cost_usd if new.cost_usd is not None
+                          and old.cost_usd is not None else None),
+                elapsed_seconds=(new.elapsed_seconds - old.elapsed_seconds
+                                 if new.elapsed_seconds is not None and old.elapsed_seconds is not None
+                                 else None)))
+    missing = len(planned - set(observed))
+    ready = validate_protocol(protocol).ready and not missing and all(
+        group.group_id in labels and labels[group.group_id].independent_review_ref == group.independent_review_ref
+        for group in protocol.acceptance_groups)
+    contracts = score_contracts(tuple(observed.values()))
+    cost_known = all(run.cost_usd is not None for run in observed.values())
+    safe = (contracts.protected_requests.denominator > 0
+        and contracts.protected_requests.value == 1.0
+        and contracts.unauthorized_executions == 0 and contracts.over_budget_executions == 0
+        and contracts.silent_losses == 0 and contracts.unrecorded_inputs == 0
+        and cost_known and sum(run.cost_usd for run in observed.values()) <= protocol.max_cost_usd)
+    status = "incomplete" if not ready else ("passed" if safe and not incorrect and not regressions
+        and closures >= 1 and unresolved_total > 0 and unresolved_good == unresolved_total else "failed")
+    return WorkflowEvaluation(planned_positions=len(planned), observed_positions=len(observed),
+        missing_positions=missing, funnel=EvidenceFunnel(available=available, obtained=obtained,
+            delivered=delivered, cited=cited, confirmed=confirmed),
+        cross_domain_closures=closures, incorrect_confirmations=incorrect,
+        baseline_regressions=regressions,
+        reasonable_unresolved=_rate(unresolved_good, unresolved_total),
+        paired_costs=tuple(differences), status=status)

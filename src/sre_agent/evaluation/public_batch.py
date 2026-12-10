@@ -77,7 +77,7 @@ def _run_case(manifest, reader, model, budget, case_id, slot, profile, knowledge
         version=version, source_version=reader.source, prompt_version=context.software_version,
         strategy=profile['strategy'], budget=context.budget,
         evidence_review=bool(profile.get('evidence_review')),
-        guide_mode=profile.get('guide_mode', 'off')),
+        guide_mode=profile.get('guide_mode', 'off'), schedule=profile.get('schedule')),
         runbooks=runbooks, initial_check=initial)
     tools, publisher = runtime.tools, runtime.publisher
     outcome = InvestigationRunner(context, tools, model, publisher,
