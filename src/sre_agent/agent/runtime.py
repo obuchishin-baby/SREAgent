@@ -15,7 +15,7 @@ from sre_agent.agent.evidence_analysis import POLICY_VERSION, analyze
 from sre_agent.agent.policy import PolicyBundle, build_policy_bundle, review_with_policy
 from sre_agent.agent.strategies import DynamicStrategy, FixedStrategy
 from sre_agent.domain.models import BudgetConfig, Contract, Text
-from sre_agent.domain.investigation import ClaimRef
+from sre_agent.domain.investigation import CapabilityCatalog, ClaimRef
 from sre_agent.domain.ports import ToolAction
 from sre_agent.tools.registry import ToolRegistry
 
@@ -49,6 +49,7 @@ class RuntimeBundle:
     rule_version: str
     record_model_inputs: bool
     policy: PolicyBundle | None = None
+    capabilities: CapabilityCatalog | None = None
 
 
 def build_runtime(context, reader, ledger, config: RuntimeConfig, *, runbooks=None,
@@ -113,4 +114,6 @@ def build_runtime(context, reader, ledger, config: RuntimeConfig, *, runbooks=No
         if ranked and initial_check is None:
             initial_check = ToolAction(name="rank_metrics", arguments={})
         strategy = DynamicStrategy(initial_check, followup, dependencies, coverage)
-    return RuntimeBundle(tools, publisher, reviewer, strategy, rule_version, new or business, policy)
+    capabilities = CapabilityCatalog.from_runtime(context, tools, reader) if business else None
+    return RuntimeBundle(tools, publisher, reviewer, strategy, rule_version,
+                         new or business, policy, capabilities)

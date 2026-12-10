@@ -173,6 +173,11 @@ class CapabilityCatalog(Contract):
     version: Text
     capabilities: tuple[Capability, ...]
 
+    @classmethod
+    def from_runtime(cls, context: RunContext, tools, reader) -> "CapabilityCatalog":
+        return cls(version="runtime-capabilities-v1",
+                   capabilities=tools.capability_entries(context, reader))
+
 
 class GuideStep(Contract):
     step_id: Text

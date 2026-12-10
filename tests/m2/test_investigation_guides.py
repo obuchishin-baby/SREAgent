@@ -76,8 +76,14 @@ def test_guide_tool_does_not_register_forged_commands_or_knowledge_search(tmp_pa
     class Reader:
         source = "ops-lite-telemetry-v1"
         public_multimodal = True
-        cases = {}
-    tools = ToolRegistry(scope, Reader(), ledger=EvidenceLedger(), guide_catalog=catalog)
+    reader = Reader()
+    reader.cases = {scope.dataset_snapshot_id: {
+        "window": {"start": scope.request.window_start.isoformat(),
+                   "end": scope.request.window_end.isoformat()},
+        "allowed_services": list(scope.allowed_services),
+        "modalities": {"traces": "available"},
+    }}
+    tools = ToolRegistry(scope, reader, ledger=EvidenceLedger(), guide_catalog=catalog)
     names = {item["function"]["name"] for item in tools.schemas()}
     assert "load_investigation_guide" in names and "search_runbooks" not in names
     loaded = tools.dispatch("load_investigation_guide", {"guide_id": "dependency", "version": "v1"})

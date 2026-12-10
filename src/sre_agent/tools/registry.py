@@ -72,6 +72,31 @@ class ToolRegistry:
     def history(self) -> tuple[ToolAttempt, ...]:
         return tuple(self._history)
 
+    def capability_entries(self, context: RunContext, reader) -> tuple:
+        """Describe only modalities exposed by this trusted tool/reader pair."""
+        from sre_agent.domain.investigation import Capability
+        from sre_agent.domain.models import TimeWindow
+
+        if context != self._context or reader is not self._reader:
+            raise ValueError("capability catalog must use the runtime's trusted scope and reader")
+        case = reader.cases.get(context.dataset_snapshot_id)
+        if not isinstance(case, dict):
+            return ()
+        advertised = {item["function"]["name"] for item in self.schemas()}
+        authorized = set(case.get("allowed_services", context.allowed_services)) & context.allowed_services
+        window = TimeWindow.model_validate(case["window"])
+        entries = []
+        for tool_name, (modality, schema, _) in self._definitions.items():
+            if (tool_name not in advertised or case.get("modalities", {}).get(modality) != "available"
+                    or not authorized):
+                continue
+            entries.append(Capability(name=modality, tool_name=tool_name,
+                tool_version=f"{reader.source}:tool-schema-v1", data_source=reader.source,
+                fields=tuple(schema.model_fields), entities=tuple(sorted(authorized)),
+                windows=(window,), limitations=("source_sampled",)
+                if modality in case.get("truncated_modalities", ()) else ()))
+        return tuple(entries)
+
     def schemas(self) -> list[dict]:
         case = getattr(self._reader, 'cases', {}).get(self._context.dataset_snapshot_id)
         modalities = (case.get('modalities') if isinstance(case, dict)
@@ -199,12 +224,8 @@ class ToolRegistry:
                 query = GuideLoadQuery.model_validate(arguments)
             except ValidationError:
                 return self._rejected(name, "invalid tool arguments")
-            from sre_agent.domain.investigation import Capability, CapabilityCatalog
-            modalities = {modality for modality, _, _ in self._definitions.values()}
-            capabilities = CapabilityCatalog(version="runtime-tools-v1", capabilities=tuple(
-                Capability(name=modality, tool_name="runtime", tool_version="v1",
-                           data_source=self._reader.source, entities=tuple(sorted(self._context.allowed_services)))
-                for modality in sorted(modalities)))
+            from sre_agent.domain.investigation import CapabilityCatalog
+            capabilities = CapabilityCatalog.from_runtime(self._context, self, self._reader)
             if query.guide_id not in {guide.guide_id for guide in self._guide_catalog.match(
                     self._context, capabilities)}:
                 return self._rejected(name, "guide not applicable to authorized capabilities")
