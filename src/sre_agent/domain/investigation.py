@@ -100,6 +100,7 @@ class DeliveryRecord(Contract):
     receipt_refs: tuple[Text, ...] = ()
     atomic_group_id: Text
     content_digest: Text
+    field_values: dict[str, JsonValue] = Field(default_factory=dict)
 
 
 class OmissionRecord(Contract):

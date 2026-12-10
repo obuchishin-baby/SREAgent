@@ -1,6 +1,11 @@
 import json
 
 from sre_agent.domain.models import Candidate, RunContext, TimeWindow, ToolResult
+from sre_agent.domain.investigation import (
+    ContextBlocked, ContextManifest, ContextPackage, DeliveryRecord, EvidenceAnalysis,
+    InvestigationState, OmissionRecord, ProtectionRequirement,
+)
+from sre_agent.storage.evidence import EvidenceLedger
 
 
 COUNTER_VERSION = "utf8-envelope-upper-bound-v1"
@@ -260,3 +265,151 @@ def build_context(
     if size(compacted) > limit:
         raise ContextLimit("context_limit")
     return compacted
+
+
+def _protected_fields(record, requirement: ProtectionRequirement) -> dict:
+    raw = record.model_dump(mode="json")
+    fields = {}
+    for path in requirement.required_fields:
+        value = raw
+        for segment in path.split("."):
+            if not isinstance(value, dict) or segment not in value:
+                raise ValueError(f"missing protected field {path}")
+            value = value[segment]
+        fields[path] = value
+    return fields
+
+
+def _text_excerpt(record, requirement: ProtectionRequirement) -> dict | None:
+    if requirement.text_range is None:
+        return None
+    content = record.content
+    value = content.get("message", content.get("text"))
+    if not isinstance(value, str):
+        raise ValueError("protected text range has no text field")
+    start, end = requirement.text_range
+    encoded = value.encode("utf-8")
+    if end > len(encoded):
+        raise ValueError("protected text range exceeds source")
+    try:
+        excerpt = encoded[start:end].decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("protected text range splits UTF-8 character") from exc
+    return {"start": start, "end": end, "text": excerpt}
+
+
+def build_protected_context(
+    state: InvestigationState, analysis: EvidenceAnalysis, evidence_reader: EvidenceLedger,
+    delivery_plan: tuple[ProtectionRequirement, ...], *, schemas: list[dict], limit: int,
+) -> ContextPackage | ContextBlocked:
+    """Project analyzer-selected fields into a bounded, auditable model input."""
+    from sre_agent.agent.evidence_analysis import current_revisions
+
+    scope = state.scope
+    evidence_revision, claim_revision = current_revisions(scope, analysis.claims, evidence_reader)
+    if (analysis.revision.evidence_revision != evidence_revision
+            or analysis.revision.claim_revision != claim_revision):
+        return ContextBlocked(reason="stale_analysis", unsatisfied_requirements=delivery_plan,
+                              suggested_scope=tuple(claim.claim_id for claim in state.active_claims))
+
+    requested = {requirement.atomic_group_id for requirement in delivery_plan}
+    support = [group for group in analysis.groups if group.role == "support" and group.atomic
+               and group.group_id in requested]
+    selected_group_ids = set()
+    families = {}
+    for group in support:
+        families.setdefault(group.equivalent_to or group.group_id, []).append(group)
+    requirement_by_group = {}
+    for requirement in delivery_plan:
+        requirement_by_group.setdefault(requirement.atomic_group_id, []).append(requirement)
+    for options in families.values():
+        def cost(group):
+            size = 0
+            for requirement in requirement_by_group.get(group.group_id, ()):
+                record = evidence_reader.read(scope, requirement.evidence_id)
+                if record is None or record.content_digest != requirement.content_digest:
+                    return float("inf")
+                try:
+                    projected = {"fields": _protected_fields(record, requirement),
+                                 "text_excerpt": _text_excerpt(record, requirement),
+                                 "receipt_refs": requirement.receipt_refs}
+                except ValueError:
+                    return float("inf")
+                size += len(encode(projected).encode("utf-8"))
+            return size
+        selected_group_ids.add(min(options, key=lambda group: (cost(group), group.group_id)).group_id)
+    selected_group_ids.update(group.group_id for group in analysis.groups
+                              if group.role == "rebuttal")
+    selected_group_ids.update(requirement.atomic_group_id for requirement in state.pending_deliveries)
+    selected_group_ids.update(requirement.atomic_group_id for requirement in delivery_plan
+                              if requirement.atomic_group_id not in {group.group_id for group in support})
+    planned = [requirement for requirement in (*delivery_plan, *state.pending_deliveries)
+               if requirement.atomic_group_id in selected_group_ids]
+    rebuttal_ids = {group.group_id for group in analysis.groups if group.role == "rebuttal"}
+    planned.extend(requirement for requirement in analysis.requirements
+                   if requirement.atomic_group_id in rebuttal_ids)
+    unique = {}
+    for requirement in planned:
+        unique.setdefault((requirement.evidence_id, requirement.atomic_group_id), requirement)
+    planned = list(unique.values())
+
+    evidence = []
+    delivered = []
+    omitted = []
+    receipts = {receipt.receipt_id: receipt for receipt in evidence_reader.all_receipts(scope)}
+    used_receipts = {}
+    for requirement in planned:
+        record = evidence_reader.read(scope, requirement.evidence_id)
+        if record is None or record.content_digest != requirement.content_digest:
+            return ContextBlocked(reason="unavailable_evidence",
+                unsatisfied_requirements=(requirement,), suggested_scope=(requirement.evidence_id,))
+        if any(ref not in receipts or requirement.evidence_id not in receipts[ref].evidence_ids
+               for ref in requirement.receipt_refs):
+            return ContextBlocked(reason="unavailable_receipt",
+                unsatisfied_requirements=(requirement,), suggested_scope=(requirement.evidence_id,))
+        try:
+            fields = _protected_fields(record, requirement)
+            excerpt = _text_excerpt(record, requirement)
+        except ValueError:
+            return ContextBlocked(reason="invalid_protection_range",
+                unsatisfied_requirements=(requirement,), suggested_scope=(requirement.evidence_id,))
+        item = {"evidence_id": requirement.evidence_id, "atomic_group_id": requirement.atomic_group_id,
+                "fields": fields, "content_digest": requirement.content_digest,
+                "receipt_refs": list(requirement.receipt_refs)}
+        if excerpt is not None:
+            item["text_excerpt"] = excerpt
+        evidence.append(item)
+        delivered.append(DeliveryRecord(evidence_id=requirement.evidence_id,
+            required_fields=requirement.required_fields, text_range=requirement.text_range,
+            receipt_refs=requirement.receipt_refs, atomic_group_id=requirement.atomic_group_id,
+            content_digest=requirement.content_digest, field_values=fields))
+        for ref in requirement.receipt_refs:
+            receipt = receipts[ref]
+            used_receipts[ref] = receipt.model_dump(mode="json")
+            if receipt.source_sampled:
+                omitted.append(OmissionRecord(evidence_id=requirement.evidence_id,
+                                              reason="source_sampled"))
+            if receipt.truncated:
+                omitted.append(OmissionRecord(evidence_id=requirement.evidence_id,
+                                              reason="tool_truncated"))
+    omitted.extend(OmissionRecord(evidence_id=requirement.evidence_id,
+                                  reason="context_omitted", fields=requirement.required_fields)
+                   for requirement in delivery_plan
+                   if requirement.atomic_group_id not in selected_group_ids)
+    payload = {"activity": state.activity, "alert": scope.request.model_dump(mode="json"),
+               "allowed_services": sorted(scope.allowed_services),
+               "claims": [claim.model_dump(mode="json") for claim in state.active_claims],
+               "analysis_revision": analysis.revision.model_dump(mode="json"),
+               "conditions": [item.model_dump(mode="json") for item in analysis.conditions],
+               "gaps": [item.model_dump(mode="json") for item in analysis.gaps],
+               "evidence": evidence, "receipts": used_receipts}
+    messages = ({"role": "system", "content": SYSTEM_RULES},
+                {"role": "user", "content": encode(payload)})
+    usage = estimate_tokens(messages, schemas,
+                            propagation=scope.software_version.startswith("ops-lite-"))
+    if usage > limit:
+        return ContextBlocked(reason="context_limit", unsatisfied_requirements=tuple(planned),
+                              suggested_scope=tuple(claim.claim_id for claim in state.active_claims))
+    manifest = ContextManifest(analysis_revision=analysis.revision, estimator_version=COUNTER_VERSION,
+        delivered=tuple(delivered), omitted=tuple(dict.fromkeys(omitted)))
+    return ContextPackage(messages=messages, manifest=manifest, estimated_usage=usage)
