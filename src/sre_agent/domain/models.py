@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -222,6 +222,19 @@ class Finding(Candidate):
     rank: PositiveInt
 
 
+class ObservationFact(Contract):
+    evidence_id: Text
+    source_record_id: Text
+    entity: Text
+    source: Text
+    fact: Text
+
+
+class InvestigationLimit(Contract):
+    kind: Literal["capability", "coverage", "budget", "uncompleted_scope"]
+    detail: Text
+
+
 class FinalReport(Contract):
     alert_summary: Text
     checked_services: tuple[Text, ...]
@@ -231,6 +244,9 @@ class FinalReport(Contract):
     follow_up: tuple[Text, ...] = ()
     knowledge_refs: tuple[KnowledgeRef, ...] = ()
     stop_reason: Text
+    workflow_schema_version: Text = "not_recorded"
+    observations: tuple[ObservationFact, ...] | Literal["not_recorded"] = "not_recorded"
+    investigation_limits: tuple[InvestigationLimit, ...] | Literal["not_recorded"] = "not_recorded"
 
     @model_validator(mode="after")
     def validate_findings(self) -> Self:

@@ -52,8 +52,8 @@ class RunBudget:
             return (self.remaining_requests(attempts) > 1
                     and self.execution_left() > self.config.model_timeout_seconds
                     + self.config.tool_timeout_seconds
-                    and self.available_model_tokens(attempts) > self.config.input_tokens
-                    + self.config.output_tokens + 1)
+                    and self.available_model_tokens(attempts) >= 2 * (
+                        self.config.input_tokens + self.config.output_tokens))
         except BudgetStop:
             return False
 
