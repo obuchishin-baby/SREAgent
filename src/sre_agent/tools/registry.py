@@ -9,6 +9,7 @@ from sre_agent.tools.policy import DiagnosticsQuery, LogsQuery, MetricsQuery, re
 from sre_agent.tools.metric_ranking import rank_metrics
 from sre_agent.tools.dependencies import DependencyQuery, get_dependencies
 from sre_agent.tools.read_evidence import EvidenceQuery, read_evidence
+from sre_agent.knowledge.guides import GuideCatalog, GuideLoadQuery, load_investigation_guide
 from sre_agent.tools.runbooks import RunbookQuery, RunbookSearch
 from sre_agent.tools.snapshots import SnapshotReader
 from sre_agent.tools.topology import TopologyQuery
@@ -48,6 +49,7 @@ class ToolRegistry:
         self, context: RunContext, reader: SnapshotReader, *, ledger: EvidenceLedger | None = None,
         runbooks: RunbookSearch | None = None, ranked: bool = False, followup: bool = False,
         semantic_metrics: bool = False, trace_pairs_v2: bool = False,
+        guide_catalog: GuideCatalog | None = None,
     ):
         self._context = context
         self._reader = reader
@@ -58,6 +60,7 @@ class ToolRegistry:
         self._definitions = TOOLS | (PUBLIC_TOOLS if getattr(reader, "public_multimodal", False) is True else {})
         self._ledger = ledger
         self._runbooks = runbooks
+        self._guide_catalog = guide_catalog
         self._attempts = 0
         self._history: list[ToolAttempt] = []
 
@@ -93,6 +96,9 @@ class ToolRegistry:
             definitions.append(("read_evidence", EvidenceQuery, "Re-read evidence from this investigation."))
         if self._runbooks is not None:
             definitions.append(("search_runbooks", RunbookQuery, "Read advisory Runbook knowledge, not incident evidence."))
+        if self._guide_catalog is not None:
+            definitions.append(("load_investigation_guide", GuideLoadQuery,
+                "Load a pinned reviewed investigation guide as advisory data."))
         return [
             {"type": "function", "function": {
                 "name": name, "description": description, "parameters": schema.model_json_schema(),
@@ -188,6 +194,21 @@ class ToolRegistry:
             except ValidationError:
                 return self._rejected(name, "invalid tool arguments")
             return read_evidence(self._ledger, self._context, reference)
+        if name == "load_investigation_guide" and self._guide_catalog is not None:
+            try:
+                query = GuideLoadQuery.model_validate(arguments)
+            except ValidationError:
+                return self._rejected(name, "invalid tool arguments")
+            from sre_agent.domain.investigation import Capability, CapabilityCatalog
+            modalities = {modality for modality, _, _ in self._definitions.values()}
+            capabilities = CapabilityCatalog(version="runtime-tools-v1", capabilities=tuple(
+                Capability(name=modality, tool_name="runtime", tool_version="v1",
+                           data_source=self._reader.source, entities=tuple(sorted(self._context.allowed_services)))
+                for modality in sorted(modalities)))
+            if query.guide_id not in {guide.guide_id for guide in self._guide_catalog.match(
+                    self._context, capabilities)}:
+                return self._rejected(name, "guide not applicable to authorized capabilities")
+            return load_investigation_guide(self._guide_catalog, query)
         definition = self._definitions.get(name)
         if definition is None:
             return self._rejected(name, "unknown tool")
