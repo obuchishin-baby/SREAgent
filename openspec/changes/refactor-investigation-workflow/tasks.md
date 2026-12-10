@@ -4,9 +4,9 @@
 
 ## 1. 冻结现状与接口（P0）
 
-- [ ] 1.1 保存当前源码、工具、提示、规则及预算指纹，登记前序证据闭环变更的依赖与未完成验收，确认 B1/B2 和各旧 profile 可单独复现。
-- [ ] 1.2 盘点 `_trace_core`、`trace_groups`、review、validation 的证据语义，建立正常／异常分组、等效支持、反证和告警关联的差异表，分开纯抽取与规则修正。
-- [ ] 1.3 定义并评审 State、Claim、EvidenceAnalysis、ProtectionRequirement、ContextManifest、CapabilityCatalog、GuideSpec 的版本化类型及失效条件。
+- [x] 1.1 保存当前源码、工具、提示、规则及预算指纹，登记前序证据闭环变更的依赖与未完成验收，确认 B1/B2 和各旧 profile 可单独复现。
+- [x] 1.2 盘点 `_trace_core`、`trace_groups`、review、validation 的证据语义，建立正常／异常分组、等效支持、反证和告警关联的差异表，分开纯抽取与规则修正。
+- [x] 1.3 定义并评审 State、Claim、EvidenceAnalysis、ProtectionRequirement、ContextManifest、CapabilityCatalog、GuideSpec 的版本化类型及失效条件。
 
 ## 2. 提取证据分析（P1）
 
