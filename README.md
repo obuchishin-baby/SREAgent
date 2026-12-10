@@ -40,6 +40,8 @@ $env:SRE_GUIDE_MODE = "reviewed"  # 或 "off"
 
 回退新任务时将 `SRE_RUNTIME_VERSION` 设回 `legacy-v1`，并将 `SRE_GUIDE_MODE` 设为 `off`；已保存任务仍按各自原配置回放。当前能力来自冻结只读快照，生产健康对照窗口、发布变更流及未接入的业务系统不在已验证范围内。独立事故组的真实模型效果尚需另行验收。
 
+单次真实模型联调使用 `scripts/run_workflow_smoke.py --observations <观测目录> --case-id <快照ID> --alert-service <授权服务> --prompt-version <提示版本> --output <新目录> --env-file .env.deepseek --live`。被 Git 忽略的 `.env.deepseek` 可保存 `SRE_MODEL_API_KEY` 和 `SRE_MODEL`；脚本固定最多 2 次模型请求，不保存 Key，也不将联调当作独立效果评测。未配置 Key 或缺少 `--live` 时记录 `not_run`，零调用。
+
 ## 模块
 
 - `src/sre_agent/domain/`：请求、预算、证据和报告契约，以及生成、工具和 Embedding 接口。

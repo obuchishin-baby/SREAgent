@@ -145,6 +145,7 @@ def test_protected_text_range_and_receipt_must_match_actual_request():
     body = __import__("json").loads(event["input_payload"]["messages"][0]["content"])
     body["evidence"][0].update(receipt_refs=["receipt-1"],
                                text_excerpt={"start": 0, "end": 4, "text": "abcd"})
+    body["receipts"] = {"receipt-1": {"receipt_id": "receipt-1", "evidence_ids": ["ev1"]}}
     event["input_payload"]["messages"][0]["content"] = __import__("json").dumps(body)
     assert score_contracts((run((event,)),)).protected_requests.numerator == 1
     body["evidence"][0]["text_excerpt"]["text"] = "wxyz"
@@ -171,3 +172,46 @@ def test_authorization_audit_checks_window_and_both_trace_endpoints():
     report = score_contracts((unknown,))
     assert report.unverified_scopes == 1
     assert report.runs[0].passed is False
+
+
+def test_reread_delivery_requires_the_actual_requested_fields_not_only_same_id():
+    event = protected_input()
+    artifact = run(({"kind": "check", "next_check": {"name": "read_evidence",
+        "arguments": {"evidence_id": "ev1", "field_paths": ["content.message"]}},
+        "result": {"status": "ok", "evidence_ids": ["ev1"],
+                   "actual_field_paths": ["content.message"]}}, event), tool_attempts=1)
+    report = score_contracts((artifact,))
+    assert report.reread_delivery.numerator == 0
+    assert report.reread_delivery.denominator == 1
+    assert report.silent_losses == 1
+
+
+def test_receipt_body_must_be_delivered_and_equal_to_frozen_receipt():
+    event = protected_input()
+    for item in (event["context_manifest"]["required"][0], event["context_manifest"]["delivered"][0]):
+        item["receipt_refs"] = ["receipt-1"]
+    body = json.loads(event["input_payload"]["messages"][0]["content"])
+    body["evidence"][0]["receipt_refs"] = ["receipt-1"]
+    event["input_payload"]["messages"][0]["content"] = json.dumps(body)
+    assert score_contracts((run((event,)),)).protected_requests.numerator == 0
+    body["receipts"] = {"receipt-1": {"receipt_id": "receipt-1", "evidence_ids": ["ev1"]}}
+    event["input_payload"]["messages"][0]["content"] = json.dumps(body)
+    assert score_contracts((run((event,)),)).protected_requests.numerator == 1
+    body["receipts"]["receipt-1"]["status"] = "fabricated_complete"
+    event["input_payload"]["messages"][0]["content"] = json.dumps(body)
+    assert score_contracts((run((event,)),)).protected_requests.numerator == 0
+
+
+def test_db_diagnostic_service_and_window_cannot_be_omitted_from_authorization_audit():
+    artifact = run(({"kind": "check", "next_check": {"name": "get_db_diagnostics",
+        "arguments": {}}, "result": {"status": "ok"}},),
+        allowed_tools=("get_db_diagnostics",), tool_attempts=1)
+    assert score_contracts((artifact,)).unauthorized_executions == 1
+
+
+def test_blocked_request_without_reread_is_counted_with_explicit_reason():
+    artifact = run(({"kind": "context_blocked", "stop_reason": "context_protection_unsatisfied"},),
+                   stop_reason="context_protection_unsatisfied")
+    report = score_contracts((artifact,))
+    assert report.blocked_requests == 1
+    assert report.blocked_reasons == {"context_protection_unsatisfied": 1}

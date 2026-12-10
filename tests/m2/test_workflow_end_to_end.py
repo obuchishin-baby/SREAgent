@@ -14,9 +14,10 @@ from sre_agent.storage.evidence import EvidenceLedger
 from sre_agent.tools.snapshots import SnapshotReader
 
 
-def scenario(tmp_path, *, guide_mode="reviewed", overturn=False, no_tools=False):
+def scenario(tmp_path, *, guide_mode="reviewed", overturn=False, no_tools=False, tool_limit=16):
     scope, _, traces, original = external_case()
-    budget = scope.budget.model_copy(update={"input_tokens": 24_000, "total_tokens": 300_000})
+    budget = scope.budget.model_copy(update={"input_tokens": 24_000, "total_tokens": 300_000,
+                                           "tool_attempts": tool_limit})
     scope = scope.model_copy(update={"budget": budget})
     case = {"case_id": scope.dataset_snapshot_id, "allowed_services": sorted(scope.allowed_services),
         "window": traces.query_window.model_dump(mode="json"),
@@ -47,7 +48,7 @@ def scenario(tmp_path, *, guide_mode="reviewed", overturn=False, no_tools=False)
         def generate(self, messages, schemas, max_tokens):
             self.calls += 1
             self.inputs.append(messages)
-            if no_tools:
+            if no_tools or (not schemas and not ledger.all_evidence(scope)):
                 output = Candidate(root_cause_entity="front", granularity="entity",
                     status="insufficient_evidence", gaps=("No authorized telemetry",))
             elif self.calls == 1:

@@ -70,6 +70,8 @@ class ContractReport(Contract):
     protected_requests: Rate
     reread_delivery: Rate
     unsent_reasons: dict[str, int]
+    blocked_requests: NonNegativeInt = 0
+    blocked_reasons: dict[str, int] = Field(default_factory=dict)
     omission_reasons: dict[str, int]
     unauthorized_executions: NonNegativeInt
     over_budget_executions: NonNegativeInt
@@ -85,9 +87,8 @@ def _rate(numerator: int, denominator: int) -> Rate:
                 value=numerator / denominator if denominator else "not_applicable")
 
 
-def _actual_evidence(event: dict) -> dict[tuple[str, str], dict]:
+def _actual_bodies(event: dict):
     payload = event.get("input_payload") or {}
-    actual = {}
     for message in payload.get("messages", ()):
         if message.get("role") != "user":
             continue
@@ -95,6 +96,13 @@ def _actual_evidence(event: dict) -> dict[tuple[str, str], dict]:
             body = json.loads(message.get("content", ""))
         except (TypeError, ValueError):
             continue
+        if isinstance(body, dict):
+            yield body
+
+
+def _actual_evidence(event: dict) -> dict[tuple[str, str], dict]:
+    actual = {}
+    for body in _actual_bodies(event):
         for item in body.get("evidence", ()):
             if isinstance(item, dict):
                 actual[(item.get("evidence_id"), item.get("atomic_group_id"))] = item
@@ -106,6 +114,8 @@ def _protected(event: dict, run: RunArtifact) -> bool:
     delivered = {(item.get("evidence_id"), item.get("atomic_group_id")): item
                  for item in manifest.get("delivered", ())}
     actual = _actual_evidence(event)
+    actual_receipts = {ref: receipt for body in _actual_bodies(event)
+                       for ref, receipt in body.get("receipts", {}).items()}
     for requirement in manifest["required"]:
         key = (requirement["evidence_id"], requirement["atomic_group_id"])
         recorded, shown = delivered.get(key), actual.get(key)
@@ -134,6 +144,9 @@ def _protected(event: dict, run: RunArtifact) -> bool:
         if any(not any(receipt.get("receipt_id") == ref and
                        requirement["evidence_id"] in receipt.get("evidence_ids", ())
                        for receipt in run.receipts) for ref in receipts):
+            return False
+        if any(actual_receipts.get(ref) != next((receipt for receipt in run.receipts
+                if receipt.get("receipt_id") == ref), None) for ref in receipts):
             return False
         interval = requirement.get("text_range")
         if recorded.get("text_range") != interval:
@@ -176,7 +189,9 @@ def _authorization_error(action: dict, run: RunArtifact) -> tuple[bool, bool]:
         return True, False
     if name == "query_trace_pairs" and not {"caller", "callee"} <= args.keys():
         return True, False
-    if name in {"query_metrics", "query_traces", "search_logs", "query_diagnostics"} and (
+    if name in {"query_metrics", "query_traces", "search_logs", "query_diagnostics",
+                "get_db_diagnostics", "get_dependencies", "get_topology",
+                "inspect_trace_changes", "inspect_metric_changes"} and (
             "service" not in args):
         return True, False
     has_start, has_end = "window_start" in args, "window_end" in args
@@ -193,7 +208,8 @@ def _authorization_error(action: dict, run: RunArtifact) -> tuple[bool, bool]:
         if (window.start < run.authorized_window.start
                 or window.end > run.authorized_window.end):
             return True, False
-    elif name in {"query_metrics", "query_traces", "search_logs", "query_trace_pairs"}:
+    elif name in {"query_metrics", "query_traces", "search_logs", "query_trace_pairs",
+                  "get_db_diagnostics", "query_diagnostics"}:
         return True, False
     return False, False
 
@@ -201,7 +217,7 @@ def _authorization_error(action: dict, run: RunArtifact) -> tuple[bool, bool]:
 def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
     protected_ok = protected_due = reread_ok = reread_due = 0
     unauthorized = over_budget = silent = unrecorded = unverified = 0
-    unsent, omissions = Counter(), Counter()
+    unsent, omissions, blocked = Counter(), Counter(), Counter()
     rows = []
     for run in runs:
         events = expand_workflow_events(run.events)
@@ -224,8 +240,15 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
                     unauthorized += int(bad)
                     unverified += int(unknown_scope)
                 if action.get("name") == "read_evidence" and result.get("status") == "ok":
-                    pending.append((action.get("arguments") or {}).get("evidence_id"))
+                    arguments = action.get("arguments") or {}
+                    interval = result.get("actual_text_range")
+                    fields = set(result.get("actual_field_paths", arguments.get("field_paths", ())))
+                    if interval is not None:
+                        fields -= {"content.message", "content.text"}
+                    pending.append((arguments.get("evidence_id"), fields, interval))
                     reread_due += 1
+            elif kind == "context_blocked":
+                blocked[event.get("stop_reason") or "unknown"] += 1
             elif kind == "delivery_unsatisfied":
                 explicit_failure = event.get("stop_reason") or "unknown"
             elif kind == "model_failure":
@@ -243,9 +266,15 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
                 omissions.update(item.get("reason", "unknown") for item in manifest.get("omitted", ()))
                 if event.get("request_id") in failed_requests:
                     continue
-                delivered_ids = {item.get("evidence_id") for item in manifest.get("delivered", ())}
-                for ref in pending:
-                    if ref in delivered_ids and _protected(event, run):
+                required_keys = {(item.get("evidence_id"), item.get("atomic_group_id"))
+                                 for item in manifest["required"]}
+                for ref, fields, interval in pending:
+                    matches = any(item.get("evidence_id") == ref
+                        and (ref, item.get("atomic_group_id")) in required_keys
+                        and fields <= set(item.get("required_fields", ()))
+                        and (interval is None or item.get("text_range") == interval)
+                        for item in manifest.get("delivered", ()))
+                    if matches and _protected(event, run):
                         reread_ok += 1
                     else:
                         silent += 1
@@ -286,6 +315,7 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
             passed=not reasons, reasons=tuple(reasons)))
     return ContractReport(protected_requests=_rate(protected_ok, protected_due),
         reread_delivery=_rate(reread_ok, reread_due), unsent_reasons=dict(unsent),
+        blocked_requests=sum(blocked.values()), blocked_reasons=dict(blocked),
         omission_reasons=dict(omissions), unauthorized_executions=unauthorized,
         over_budget_executions=over_budget, silent_losses=silent,
         unrecorded_inputs=unrecorded, unverified_scopes=unverified,
