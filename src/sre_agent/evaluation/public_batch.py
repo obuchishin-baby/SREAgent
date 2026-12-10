@@ -7,16 +7,13 @@ from time import monotonic
 from fastapi.encoders import jsonable_encoder
 
 from sre_agent.agent.model import PROMPT_VERSION, DeepSeekConfig, DeepSeekModel
-from sre_agent.agent.public_validation import validate_public_candidate, validate_external_candidate
-from sre_agent.agent.report import ReportPublisher
 from sre_agent.agent.runner import InvestigationRunner
-from sre_agent.agent.strategies import DynamicStrategy, FixedStrategy
+from sre_agent.agent.runtime import RuntimeConfig, build_runtime
 from sre_agent.domain.models import BudgetConfig, RunContext, RunInput
 from sre_agent.domain.ports import ToolAction
 from sre_agent.knowledge.hybrid import HybridRunbookSearch
 from sre_agent.knowledge.vector_index import PgVectorIndex
 from sre_agent.storage.evidence import EvidenceLedger
-from sre_agent.tools.registry import ToolRegistry
 from sre_agent.tools.runbooks import RunbookSearch
 from sre_agent.tools.snapshots import SnapshotReader
 from sre_agent.tools.metric_ranking import rank_metrics
@@ -74,16 +71,16 @@ def _run_case(manifest, reader, model, budget, case_id, slot, profile, knowledge
     ranked = followup or profile["strategy"] == "B2-ranked"
     if ranked:
         initial = ToolAction(name="rank_metrics", arguments={})
-    tools = ToolRegistry(context, reader, ledger=ledger, runbooks=runbooks, ranked=ranked, followup=followup,
-                         semantic_metrics=coverage)
-    validator = validate_external_candidate if coverage and reader.source == "ops-lite-telemetry-v1" else validate_public_candidate
-    publisher = ReportPublisher(ledger, validator=validator)
-    strategy = FixedStrategy(alert_service, public=True) if profile["strategy"] == "B1" else DynamicStrategy(initial, followup, dependencies, coverage)
-    reviewer = None
-    if profile.get('evidence_review') and coverage and reader.source == 'ops-lite-telemetry-v1':
-        from sre_agent.agent.review import review_external_candidate
-        reviewer = lambda ctx, candidate, results: review_external_candidate(ctx, candidate, ledger, results)
-    outcome = InvestigationRunner(context, tools, model, publisher, reviewer=reviewer).run(strategy, started_at=started)
+    version = profile.get('runtime_version',
+                          'trace-pairs-v2' if profile.get('trace_pairs_v2') else 'legacy-v1')
+    runtime = build_runtime(context, reader, ledger, RuntimeConfig(
+        version=version, source_version=reader.source, prompt_version=context.software_version,
+        strategy=profile['strategy'], budget=context.budget,
+        evidence_review=bool(profile.get('evidence_review'))),
+        runbooks=runbooks, initial_check=initial)
+    tools, publisher = runtime.tools, runtime.publisher
+    outcome = InvestigationRunner(context, tools, model, publisher, reviewer=runtime.reviewer,
+        record_model_inputs=runtime.record_model_inputs).run(runtime.strategy, started_at=started)
     usage = [attempt.usage for attempt in outcome.model_attempts if attempt.usage is not None]
     missing_usage = len(outcome.model_attempts) - len(usage)
     attempted_services = {
@@ -107,6 +104,7 @@ def _run_case(manifest, reader, model, budget, case_id, slot, profile, knowledge
             ranking["candidate_ranks"] = list(dict.fromkeys([*ranks[:1], *details, *ranks[1:]]))
     return jsonable_encoder({
         **ranking,
+        **({'validator_version': runtime.rule_version} if version != 'legacy-v1' else {}),
         **({"trace_preparation": preparation} if preparation else {}),
         **({"metric_preparation": metric_preparation} if metric_preparation else {}),
         "status": outcome.status, "stop_reason": outcome.stop_reason, "report": outcome.final_report,

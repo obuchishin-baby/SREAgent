@@ -132,7 +132,8 @@ def rank_metrics(reader, context, *, service_filter=None, semantics=True, prepar
                                      validity=window, original_location="metrics.jsonl", content=content)
                         for _, service, signal, identity, content in details[:context.budget.tool_record_limit])
         return result("ok" if records else "empty", records=records,
-                      truncated=len(records) < len(details) or "metrics" in case.get("truncated_modalities", []))
+                      truncated=len(records) < len(details) or "metrics" in case.get("truncated_modalities", []),
+                      source_sampled="metrics" in case.get("truncated_modalities", []))
     selected = {}
     related = defaultdict(list)
     for _, service, signal, identity, content in sorted(ordered):
@@ -146,4 +147,5 @@ def rank_metrics(reader, context, *, service_filter=None, semantics=True, prepar
     records = tuple(record.model_copy(update={"content": record.content | {"other_changes": related[service]}})
                     for service, record in list(selected.items())[:keep])
     return result("ok" if records else "empty", records=records,
-                  truncated=len(selected) > keep or "metrics" in case.get("truncated_modalities", []))
+                  truncated=len(selected) > keep or "metrics" in case.get("truncated_modalities", []),
+                  source_sampled="metrics" in case.get("truncated_modalities", []))

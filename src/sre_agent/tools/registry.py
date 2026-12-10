@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from time import monotonic
 
 from pydantic import ValidationError
 
@@ -12,7 +13,7 @@ from sre_agent.tools.runbooks import RunbookQuery, RunbookSearch
 from sre_agent.tools.snapshots import SnapshotReader
 from sre_agent.tools.topology import TopologyQuery
 from sre_agent.tools.traces import TraceQuery
-from sre_agent.tools.trace_pairs import inspect_trace_changes
+from sre_agent.tools.trace_pairs import TracePairQuery, inspect_trace_changes
 
 
 @dataclass(frozen=True)
@@ -46,13 +47,14 @@ class ToolRegistry:
     def __init__(
         self, context: RunContext, reader: SnapshotReader, *, ledger: EvidenceLedger | None = None,
         runbooks: RunbookSearch | None = None, ranked: bool = False, followup: bool = False,
-        semantic_metrics: bool = False,
+        semantic_metrics: bool = False, trace_pairs_v2: bool = False,
     ):
         self._context = context
         self._reader = reader
         self._ranked = ranked and reader.public_multimodal
         self._followup = self._ranked and followup
         self._semantic_metrics = semantic_metrics
+        self._trace_pairs_v2 = trace_pairs_v2 and reader.public_multimodal
         self._definitions = TOOLS | (PUBLIC_TOOLS if getattr(reader, "public_multimodal", False) is True else {})
         self._ledger = ledger
         self._runbooks = runbooks
@@ -81,6 +83,12 @@ class ToolRegistry:
         if self._semantic_metrics and self._followup and available('traces'):
             definitions.append(("inspect_trace_changes", DependencyQuery,
                                 "Read linked baseline and incident caller/callee spans, including errors and durations."))
+        if self._trace_pairs_v2 and available('traces'):
+            definitions.append(("query_trace_pairs", TracePairQuery,
+                "Read linked caller and callee spans for one authorized direction and operation. "
+                "Use phase=both for a four-role normal/incident group; partial groups are marked "
+                "truncated with an exact phase or operation continuation in error. "
+                "The window must stay inside the authorized request window."))
         if self._ledger is not None:
             definitions.append(("read_evidence", EvidenceQuery, "Re-read evidence from this investigation."))
         if self._runbooks is not None:
@@ -96,11 +104,36 @@ class ToolRegistry:
         if self._attempts >= self._context.budget.tool_attempts:
             return self._rejected(name, "tool attempt budget exhausted")
         self._attempts += 1
-        result = self._execute(name, arguments)
+        started = monotonic()
+        result = self._execute(name, arguments, started)
+        if (self._ledger is not None and not result.evidence_ids and result.query_window is not None
+                and result.status in {ToolStatus.EMPTY, ToolStatus.UNAVAILABLE, ToolStatus.TIMEOUT, ToolStatus.ERROR}
+                and name != "read_evidence"):
+            self._ledger.record_query(self._context, result, tool_name=name,
+                query_arguments=arguments if isinstance(arguments, dict) else {},
+                duration_seconds=monotonic() - started)
         self._history.append(ToolAttempt(name, result.status, result.error))
         return result
 
-    def _execute(self, name: str, arguments: object) -> ToolResult:
+    def _execute(self, name: str, arguments: object, started: float) -> ToolResult:
+        if name == "query_trace_pairs" and self._trace_pairs_v2:
+            try:
+                query = TracePairQuery.model_validate(arguments)
+            except ValidationError:
+                return self._rejected(name, "invalid tool arguments")
+            if query.caller not in self._context.allowed_services or query.callee not in self._context.allowed_services:
+                return self._rejected(name, "propagation endpoint outside authorized scope")
+            if (query.window_start < self._context.request.window_start
+                    or query.window_end > self._context.request.window_end):
+                return self._rejected(name, "window outside authorized scope")
+            result = inspect_trace_changes(self._reader, self._context, query.caller,
+                callee=query.callee, operation=query.operation, phase=query.phase,
+                scope=query.window(), strict_pairs=True)
+            if self._ledger is not None and result.records:
+                return result.model_copy(update={"evidence_ids": self._ledger.add_result(
+                    self._context, result, tool_name=name, query_arguments=query.model_dump(mode="json"),
+                    duration_seconds=monotonic() - started)})
+            return result
         if name == "inspect_trace_changes" and self._semantic_metrics and self._followup:
             try:
                 query = DependencyQuery.model_validate(arguments)
@@ -110,7 +143,9 @@ class ToolRegistry:
                 return self._rejected(name, "service outside authorized scope")
             result = inspect_trace_changes(self._reader, self._context, query.service)
             if self._ledger is not None and result.records:
-                return result.model_copy(update={"evidence_ids": self._ledger.add_result(self._context, result)})
+                return result.model_copy(update={"evidence_ids": self._ledger.add_result(
+                    self._context, result, tool_name=name, query_arguments=query.model_dump(mode="json"),
+                    duration_seconds=monotonic() - started)})
             return result
         if name == "get_dependencies" and self._followup:
             if (not isinstance(arguments, dict) or set(arguments) != {"service"}
@@ -119,7 +154,9 @@ class ToolRegistry:
                 return self._rejected(name, "invalid or unauthorized service")
             result = get_dependencies(self._reader, self._context, arguments["service"])
             if self._ledger is not None and result.records:
-                return result.model_copy(update={"evidence_ids": self._ledger.add_result(self._context, result)})
+                return result.model_copy(update={"evidence_ids": self._ledger.add_result(
+                    self._context, result, tool_name=name, query_arguments=arguments,
+                    duration_seconds=monotonic() - started)})
             return result
         if (name == "rank_metrics" and self._ranked) or (name == "inspect_metric_changes" and self._followup):
             service = None
@@ -133,7 +170,8 @@ class ToolRegistry:
                 return self._rejected(name, "rank_metrics uses the authorized run scope")
             result = rank_metrics(self._reader, self._context, service_filter=service, semantics=self._semantic_metrics)
             if self._ledger is not None and result.records:
-                ids = self._ledger.add_result(self._context, result)
+                ids = self._ledger.add_result(self._context, result, tool_name=name,
+                    query_arguments=arguments, duration_seconds=monotonic() - started)
                 return result.model_copy(update={"evidence_ids": ids})
             return result
         if name == "search_runbooks" and self._runbooks is not None:
@@ -166,7 +204,8 @@ class ToolRegistry:
         result = limit_records(result, min(self._context.budget.tool_record_limit, 20))
         if self._ledger is None or result.status != ToolStatus.OK or not result.records:
             return result
-        evidence_ids = self._ledger.add_result(self._context, result)
+        evidence_ids = self._ledger.add_result(self._context, result, tool_name=name,
+            query_arguments=query.model_dump(mode="json"), duration_seconds=monotonic() - started)
         if not evidence_ids:
             return self._rejected(name, "tool result outside authorized evidence scope")
         return result.model_copy(update={"evidence_ids": evidence_ids})

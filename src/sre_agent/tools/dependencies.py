@@ -78,4 +78,5 @@ def get_dependencies(reader, context, service):
     ) for target in ordered[:context.budget.tool_record_limit])
     return ToolResult(status="ok" if records else "empty", source=source, query_window=window,
                       records=records, truncated=len(ordered) > len(records)
-                      or "traces" in case.get("truncated_modalities", []))
+                      or "traces" in case.get("truncated_modalities", []),
+                      source_sampled="traces" in case.get("truncated_modalities", []))

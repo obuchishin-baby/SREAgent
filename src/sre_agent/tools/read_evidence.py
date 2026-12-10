@@ -20,4 +20,5 @@ def read_evidence(ledger: EvidenceLedger, context: RunContext, query: EvidenceQu
         status=ToolStatus.OK, source=evidence.source, records=(record,),
         evidence_ids=(evidence.evidence_id,), query_window=evidence.query_window,
         coverage=evidence.coverage, truncated=evidence.truncated,
+        source_sampled=evidence.source_sampled,
     )

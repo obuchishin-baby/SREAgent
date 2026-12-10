@@ -20,6 +20,36 @@ def encode(value) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+def visible_evidence_ids(messages) -> tuple[str, ...]:
+    """Return raw evidence represented in the actual model input, excluding elided samples."""
+    visible = {}
+    for message in messages:
+        if message.get("role") != "user":
+            continue
+        try:
+            state = json.loads(message.get("content", ""))
+        except (TypeError, ValueError):
+            continue
+        if not isinstance(state, dict) or not isinstance(state.get("observations"), list):
+            continue
+        for observation in state["observations"]:
+            if not isinstance(observation, dict):
+                continue
+            refs = observation.get("evidence_ids", ())
+            omitted = set(observation.get("context_omitted_evidence_ids", ()))
+            omitted.update(refs[index] for index in observation.get("context_elided_evidence_indexes", ())
+                           if isinstance(index, int) and 0 <= index < len(refs))
+            if "records" in observation:
+                shown = refs[:len(observation["records"])]
+            else:
+                shown = [sample.get("evidence_id") for key in ("trace_samples", "ranked_metrics")
+                         for sample in observation.get(key, ()) if isinstance(sample, dict)]
+            for ref in shown:
+                if isinstance(ref, str) and ref not in omitted:
+                    visible[ref] = None
+    return tuple(visible)
+
+
 def estimate_tokens(messages, schemas, *, propagation=False) -> int:
     from .model import allowed_services_from_messages, observed_metric_signals_from_messages, protocol_instruction, wire_tools
 
@@ -28,6 +58,33 @@ def estimate_tokens(messages, schemas, *, propagation=False) -> int:
         wire_tools(schemas, propagation=propagation, allowed_services=allowed_services_from_messages(messages),
                    allowed_indicators=observed_metric_signals_from_messages(messages)),
     ]).encode("utf-8"))
+
+
+def estimate_token_components(messages, schemas, *, propagation=False) -> dict[str, int]:
+    """Partition the unchanged v1 envelope estimate for per-request audit."""
+    from .model import allowed_services_from_messages, observed_metric_signals_from_messages, wire_tools
+
+    try:
+        state = json.loads(messages[1]["content"])
+    except (IndexError, KeyError, TypeError, ValueError):
+        state = {}
+    if not isinstance(state, dict):
+        state = {}
+
+    def size(value):
+        return len(encode(value).encode("utf-8"))
+
+    wire = wire_tools(schemas, propagation=propagation,
+                      allowed_services=allowed_services_from_messages(messages),
+                      allowed_indicators=observed_metric_signals_from_messages(messages))
+    parts = {
+        "schema": size(wire) if schemas else 0,
+        "evidence": size(state["observations"]) if "observations" in state else 0,
+        "history": sum(size(state[key]) for key in ("hypotheses", "checked_queries") if key in state),
+        "feedback": size(state["evidence_review"]) if "evidence_review" in state else 0,
+    }
+    parts["other"] = estimate_tokens(messages, schemas, propagation=propagation) - sum(parts.values())
+    return parts
 
 
 def _trace_core(samples, candidates):
@@ -44,11 +101,15 @@ def _trace_core(samples, candidates):
                 continue
             key = parent['service'], child['service'], parent['span_name'], child['span_name']
             groups.setdefault(key, {}).setdefault(phase, (parent['evidence_id'], child['evidence_id']))
-    comparisons = [set((*pair['normal'], *pair['abnormal'])) for pair in groups.values()
+    comparisons = [(key, set((*pair['normal'], *pair['abnormal']))) for key, pair in groups.items()
                    if 'normal' in pair and 'abnormal' in pair]
     support = {ref for candidate in candidates for ref in candidate.supporting_evidence_ids}
-    core = max(comparisons, key=lambda refs: len(refs & support)) if comparisons else {
-        sample['evidence_id'] for sample in [*samples[:2], *samples[-2:]]}
+    edges = {(edge.target, edge.source) for candidate in candidates for edge in candidate.propagation_edges}
+    core = set().union(*(refs for key, refs in comparisons
+                         if refs & support or key[:2] in edges)) if comparisons else set()
+    if not core:
+        core = (max((refs for _, refs in comparisons), key=lambda refs: len(refs & support))
+                if comparisons else {sample['evidence_id'] for sample in [*samples[:2], *samples[-2:]]})
     return core | {ref for candidate in candidates for ref in candidate.counter_evidence_ids}
 
 
@@ -100,6 +161,14 @@ def build_context(
     if size(full) <= limit:
         return full
     state["compacted"] = True
+    if isinstance(state.get('evidence_review'), dict):
+        review = state['evidence_review'].copy()
+        roles = review.get('evidence_roles', ())
+        background = [role for role in roles if role.get('role') == 'background']
+        if background:
+            review['evidence_roles'] = [role for role in roles if role.get('role') != 'background']
+            review['context_omitted_background_roles'] = len(background)
+            state['evidence_review'] = review
     state["hypotheses"] = [
         candidate.model_dump(mode="json", exclude={"rationale"}) for candidate in candidates
     ]
@@ -136,11 +205,13 @@ def build_context(
             omitted = ranked.pop()
             observation.setdefault("context_omitted_evidence_ids", []).append(omitted["evidence_id"])
             compacted = messages()
+    trace_core = _trace_core([sample for observation in state['observations']
+                              for sample in observation.get('trace_samples', [])], candidates)
     for observation in state['observations']:
         samples = observation.get('trace_samples', [])
-        core = _trace_core(samples, candidates)
         while size(compacted) > limit:
-            removable = next((i for i in reversed(range(len(samples))) if samples[i]['evidence_id'] not in core), None)
+            removable = next((i for i in reversed(range(len(samples)))
+                              if samples[i]['evidence_id'] not in trace_core), None)
             if removable is None:
                 break
             omitted = samples.pop(removable)

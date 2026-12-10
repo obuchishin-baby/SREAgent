@@ -140,6 +140,7 @@ class ToolResult(Contract):
     query_window: TimeWindow | None = None
     coverage: Coverage | None = None
     truncated: bool = False
+    source_sampled: bool = False
     error: Text | None = None
 
 
@@ -147,9 +148,26 @@ class Evidence(SourceRecord):
     evidence_id: Text
     run_id: Text
     source: Text
+    content_digest: Text | None = None
     query_window: TimeWindow
     coverage: Coverage | None = None
     truncated: bool = False
+    source_sampled: bool = False
+
+
+class QueryReceipt(Contract):
+    schema_version: int = 2
+    receipt_id: Text
+    tool_name: Text | None = None
+    query_arguments: dict[str, JsonValue] = Field(default_factory=dict)
+    status: ToolStatus = ToolStatus.OK
+    duration_seconds: float | None = Field(default=None, ge=0)
+    source: Text
+    query_window: TimeWindow
+    evidence_ids: tuple[Text, ...]
+    coverage: Coverage | None = None
+    truncated: bool = False
+    source_sampled: bool = False
 
 
 class KnowledgeRef(Contract):

@@ -71,6 +71,20 @@ def test_concurrent_idempotency_preserves_canonical_request_and_first_config(sto
     assert store.get(run_id)["config"] == saved["config"]
 
 
+def test_versioned_runtime_config_stays_bound_to_the_first_idempotent_run(store, run_input):
+    from sre_agent.settings import RunSettings
+
+    new = RunSettings(dataset_snapshot_id="external-999", allowed_services=("checkout", "database"),
+        software_version="ops-lite-v2", strategy="B2-coverage",
+        runtime_version="evidence-loop-v1", evidence_event_version=2).model_dump(mode="json")
+    old = RunSettings(dataset_snapshot_id="external-999", allowed_services=("checkout", "database"),
+        strategy="B2", runtime_version="legacy-v1").model_dump(mode="json")
+    first = store.submit(run_input, new, "runtime-profile-key")
+    retried = store.submit(run_input, old, "runtime-profile-key")
+    assert retried["run_id"] == first["run_id"]
+    assert store.get(first["run_id"])["config"] == new
+
+
 def test_repeat_migration_unkeyed_submissions_and_unknown_reads(store, run_input):
     first = store.submit(run_input, {})
     store.migrate()

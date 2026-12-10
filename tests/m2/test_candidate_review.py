@@ -103,6 +103,8 @@ def test_return_evidence_remains_an_unresolved_conflict():
     returned = returned.model_copy(update={'evidence_ids': ledger.add_result(ctx, returned)})
     feedback = review_api()(ctx, claim(results), ledger, (*results, returned))
     assert 'unresolved_counterevidence' in {i['code'] for i in feedback['issues']}
+    roles = {entry['evidence_id']: entry['role'] for entry in feedback['evidence_roles']}
+    assert roles[returned.evidence_ids[0]] == 'rebuttal'
 
 
 @pytest.mark.parametrize('raw_status,run_status,blocked,abstained', [
@@ -177,7 +179,7 @@ class ReviewingModel:
         return GenerationResponse(output=output, usage=TokenUsage(input_tokens=100, output_tokens=30))
 
 
-def run_review(ctx, ledger, tools, model):
+def run_review(ctx, ledger, tools, model, *, record_model_inputs=False):
     from sre_agent.agent.runner import InvestigationRunner
     from sre_agent.agent.report import ReportPublisher
     from sre_agent.agent.strategies import DynamicStrategy
@@ -185,7 +187,8 @@ def run_review(ctx, ledger, tools, model):
     assert 'reviewer' in inspect.signature(InvestigationRunner).parameters, 'runner review injection is missing'
     review = review_api()
     return InvestigationRunner(ctx, tools, model, ReportPublisher(ledger),
-        reviewer=lambda context, candidate, results: review(context, candidate, ledger, results)).run(DynamicStrategy())
+        reviewer=lambda context, candidate, results: review(context, candidate, ledger, results),
+        record_model_inputs=record_model_inputs).run(DynamicStrategy())
 
 
 def test_feedback_changes_the_model_candidate_before_publication(tmp_path):
@@ -215,12 +218,53 @@ def test_review_is_bounded_and_never_rewrites_a_still_wrong_model_status(tmp_pat
     assert outcome.final_report.status == 'insufficient_evidence'
 
 
+def test_review_stops_after_new_receipt_without_new_evidence(tmp_path):
+    ctx, ledger, tools = runner_case(tmp_path)
+    outcome = run_review(ctx, ledger, tools, ReviewingModel(ctx, 'recheck'))
+    checks = [event for event in outcome.events if event.kind == 'check']
+    assert len(checks) == 4 and checks[-1].result.status == 'empty'
+    assert len(ledger.all_receipts(ctx)) >= 4
+    assert len(outcome.model_attempts) == 6
+    assert [event.purpose for event in outcome.events if event.kind == 'evidence_review'] == [
+        'initial', 'after_check', 'final']
+
+
+def test_review_treats_stronger_coverage_as_information_even_with_same_references():
+    from sre_agent.agent.runner import _has_new_evidence_information
+    from test_external_validation import external_case
+
+    _, _, first, _ = external_case(truncated=True)
+    exact = first.model_copy(update={'truncated': False})
+    assert not _has_new_evidence_information((first,), first)
+    assert _has_new_evidence_information((first,), exact)
+
+
 def test_no_request_budget_preserves_candidate_and_records_skipped_review(tmp_path):
     ctx, ledger, tools = runner_case(tmp_path, requests=4)
     outcome = run_review(ctx, ledger, tools, ReviewingModel(ctx))
     assert len(outcome.model_attempts) == 4 and outcome.raw_candidate.status == 'supported'
     assert outcome.final_report.status == 'insufficient_evidence'
     assert any(e.kind == 'review_skipped' and e.stop_reason == 'model_request_limit' for e in outcome.events)
+
+
+def test_unknown_model_usage_preserves_the_raw_candidate_without_claiming_abstention(tmp_path):
+    from sre_agent.domain.ports import GenerationResponse
+
+    ctx, ledger, tools = runner_case(tmp_path)
+
+    class UnknownUsageModel(ReviewingModel):
+        def generate(self, messages, schemas, tokens):
+            response = super().generate(messages, schemas, tokens)
+            if len(self.states) == 4:
+                return GenerationResponse(output=response.output, usage=None)
+            return response
+
+    outcome = run_review(ctx, ledger, tools, UnknownUsageModel(ctx))
+    assert outcome.stop_reason == 'model_usage_unknown'
+    assert outcome.raw_candidate.status == 'supported'
+    assert outcome.final_report.status == 'insufficient_evidence'
+    assert not any(candidate.status == 'insufficient_evidence' for event in outcome.events
+                   if event.kind == 'hypothesis' for candidate in event.hypotheses[-1:])
 
 
 def test_context_compaction_keeps_feedback_and_its_evidence_ids():
@@ -250,9 +294,12 @@ def test_review_failures_and_protocol_repair_use_the_original_budget(tmp_path, k
                 error = ModelTimeout if kind == 'timeout' else ModelProtocolError
                 raise error('injected model boundary failure', usage=TokenUsage(input_tokens=100, output_tokens=10))
             return super().generate(messages, schemas, tokens)
-    outcome = run_review(ctx, ledger, tools, FailureModel(ctx))
+    outcome = run_review(ctx, ledger, tools, FailureModel(ctx), record_model_inputs=True)
     assert outcome.status == expected and len(outcome.model_attempts) == attempts
     assert tools.attempts == 3
+    inputs = [event for event in outcome.events if event.kind == 'model_input']
+    assert [event.model_attempt_index for event in inputs] == list(range(attempts))
+    assert all(sum(event.input_estimate_components.values()) > 0 for event in inputs)
 
 
 def test_review_is_available_through_the_real_frozen_batch_entry(tmp_path):
@@ -453,6 +500,134 @@ def test_external_review_uses_trace_policy_and_does_not_infer_database_mechanism
         assert 'checked_out' not in json.dumps(feedback)
 
 
+def test_external_review_reports_acquired_normal_pair_missing_from_edge_citations():
+    from sre_agent.agent.review import review_external_candidate
+    from test_external_validation import external_case
+
+    ctx, ledger, result, complete = external_case()
+    edge = complete.propagation_edges[0].model_copy(update={
+        'evidence_ids': tuple(result.evidence_ids[2:]),
+    })
+    candidate = complete.model_copy(update={'propagation_edges': (edge,)})
+
+    feedback = review_external_candidate(ctx, candidate, ledger, (result,))
+
+    assert feedback['status'] == 'unsupported'
+    assert feedback['issues'][0]['code'] == 'citation_gap'
+    assert set(result.evidence_ids[:2]) <= set(feedback['issues'][0]['evidence_ids'])
+    assert feedback.get('next_check') is None
+    conditions = {item['condition']: item for item in feedback['conditions']
+                  if item['claim'] == 'edge:0'}
+    assert conditions['normal_pair']['status'] == 'acquired_not_cited'
+    assert set(result.evidence_ids[:2]) <= set(conditions['normal_pair']['evidence_ids'])
+    assert conditions['incident_pair']['status'] == 'satisfied'
+
+
+def test_external_review_names_missing_incident_pair_per_edge():
+    from sre_agent.agent.review import review_external_candidate
+    from test_external_validation import external_case
+
+    ctx, ledger, result, candidate = external_case(removed=True)
+    feedback = review_external_candidate(ctx, candidate, ledger, (result,))
+    conditions = {item['condition']: item for item in feedback['conditions']
+                  if item['claim'] == 'edge:0'}
+    assert conditions['normal_pair']['status'] == 'satisfied'
+    assert conditions['incident_pair']['status'] == 'missing'
+
+
+def test_directional_external_review_targets_missing_edge_phase_and_operation():
+    from sre_agent.agent.review import review_external_candidate
+    from test_external_validation import external_case
+
+    ctx, ledger, result, candidate = external_case(removed=True)
+    feedback = review_external_candidate(ctx, candidate, ledger, (result,), directional_queries=True)
+    assert feedback['next_check'] == {'name': 'query_trace_pairs', 'arguments': {
+        'caller': 'front', 'callee': 'app', 'operation': 'buy', 'phase': 'incident',
+        'window_start': ctx.request.window_start.isoformat(),
+        'window_end': ctx.request.window_end.isoformat()}}
+
+
+def test_directional_external_review_follows_observed_failing_downstream_edge():
+    from sre_agent.agent.review import review_external_candidate
+    from test_external_validation import external_case
+
+    ctx, ledger, result, candidate = external_case()
+    parent = result.records[-1]
+    child = parent.model_copy(update={'source_record_id': 'db-child', 'entity': 'db',
+        'content': parent.content | {'span_id': 'd', 'parent_span_id': 'c', 'parent_service': 'app'}})
+    expanded = result.model_copy(update={'records': (*result.records, child), 'evidence_ids': ()})
+    expanded = expanded.model_copy(update={'evidence_ids': ledger.add_result(ctx, expanded)})
+    feedback = review_external_candidate(ctx, candidate, ledger, (expanded,), directional_queries=True)
+    assert feedback['status'] == 'unsupported'
+    assert feedback['next_check']['name'] == 'query_trace_pairs'
+    assert feedback['next_check']['arguments']['caller'] == 'app'
+    assert feedback['next_check']['arguments']['callee'] == 'db'
+    assert feedback['next_check']['arguments']['phase'] == 'normal'
+    roles = {entry['evidence_id']: entry['role'] for entry in feedback['evidence_roles']}
+    assert roles[expanded.evidence_ids[-1]] == 'rebuttal'
+
+
+def test_healthy_downstream_span_excludes_that_alternative_without_vetoing_app():
+    from sre_agent.agent.review import review_external_candidate
+    from test_external_validation import external_case
+
+    ctx, ledger, result, candidate = external_case()
+    parent = result.records[-1]
+    child = parent.model_copy(update={'source_record_id': 'healthy-db', 'entity': 'db',
+        'content': parent.content | {'span_id': 'd', 'parent_span_id': 'c',
+                                     'parent_service': 'app', 'status_code': 'Unset'}})
+    unrelated = child.model_copy(update={'source_record_id': 'unrelated-db',
+        'content': child.content | {'trace_id': 'unrelated', 'parent_span_id': 'other'}})
+    expanded = result.model_copy(update={'records': (*result.records, child, unrelated), 'evidence_ids': ()})
+    expanded = expanded.model_copy(update={'evidence_ids': ledger.add_result(ctx, expanded)})
+    feedback = review_external_candidate(ctx, candidate, ledger, (expanded,))
+    assert feedback['status'] == 'supported'
+    roles = {entry['evidence_id']: entry for entry in feedback['evidence_roles']}
+    assert roles[expanded.evidence_ids[-2]]['role'] == 'exclude_alternative'
+    assert roles[expanded.evidence_ids[-2]]['claim'] == 'finding'
+    assert roles[expanded.evidence_ids[-1]]['role'] == 'background'
+    assert roles[expanded.evidence_ids[0]]['role'] == 'support'
+
+
+@pytest.mark.parametrize('status', ['empty', 'unavailable', 'ok'])
+def test_completed_directional_check_is_not_recommended_again(status):
+    from sre_agent.agent.review import refine_review, review_external_candidate
+    from test_external_validation import external_case
+
+    ctx, ledger, result, candidate = external_case(removed=True)
+    feedback = review_external_candidate(ctx, candidate, ledger, (result,), directional_queries=True)
+    check = feedback['next_check']
+    refined = refine_review(ctx, candidate, feedback, [result], [{'check': check, 'status': status}])
+    assert refined.get('next_check') is None
+    assert refined['completed_check_omitted']
+
+
+def test_incomplete_trace_coverage_requests_precise_pair_requery():
+    from sre_agent.agent.review import review_external_candidate
+    from test_external_validation import external_case
+
+    ctx, ledger, result, candidate = external_case(truncated=True)
+    feedback = review_external_candidate(ctx, candidate, ledger, (result,), directional_queries=True)
+    assert feedback['status'] == 'unsupported'
+    assert feedback['next_check']['name'] == 'query_trace_pairs'
+    assert feedback['next_check']['arguments']['caller'] == 'front'
+    assert feedback['next_check']['arguments']['callee'] == 'app'
+    assert feedback['next_check']['arguments']['operation'] == 'buy'
+    assert feedback['next_check']['arguments']['phase'] == 'both'
+
+
+def test_external_review_queries_caller_for_missing_upstream_pair():
+    from sre_agent.agent.review import review_external_candidate
+    from test_external_validation import external_case
+
+    ctx, ledger, result, candidate = external_case(removed=True)
+    feedback = review_external_candidate(ctx, candidate, ledger, (result,))
+
+    assert feedback['issues'][0]['code'] == 'missing_linked_trace_pairs'
+    assert feedback['next_check'] == {'name': 'inspect_trace_changes',
+                                     'arguments': {'service': 'front'}}
+
+
 def test_repeated_external_trace_check_never_falls_back_to_database_diagnostics():
     from sre_agent.agent.review import refine_review
     from test_external_validation import external_case
@@ -478,6 +653,40 @@ def test_external_batch_entry_enables_review_only_for_the_explicit_version(tmp_p
         ScriptedModel([response,response]),BudgetConfig(input_tokens=24000), 'c','review-entry',
         {'strategy':'B2-coverage','knowledge_mode':'off','knowledge_version':None,'evidence_review':True},None)
     assert any(e['kind']=='evidence_review' for e in row['events'])
+
+
+def test_explicit_directional_profile_connects_tool_review_and_v2_publisher(tmp_path):
+    from test_evidence_followup import trace_case
+    from sre_agent.evaluation.public_batch import _run_case
+    from sre_agent.tools.snapshots import SnapshotReader
+    from sre_agent.domain.ports import GenerationResponse, TokenUsage
+    from sre_agent.domain.models import BudgetConfig
+
+    trace_case(tmp_path, 90)
+    manifest_path = tmp_path/'manifest.json'
+    manifest = json.loads(manifest_path.read_text())
+    manifest['source'] = 'ops-lite-telemetry-v1'
+    manifest_path.write_text(json.dumps(manifest))
+
+    class ProbeModel:
+        def __init__(self):
+            self.menus = []
+
+        def generate(self, messages, schemas, max_tokens):
+            self.menus.append({item['function']['name'] for item in schemas})
+            return GenerationResponse(output=Candidate(root_cause_entity='middle',
+                granularity='entity', status='insufficient_evidence',
+                gaps=['linked pairs still needed']), usage=TokenUsage(input_tokens=100, output_tokens=30))
+
+    model = ProbeModel()
+    row = _run_case({'alert_service': 'edge', 'alert': 'errors', 'prompt_version': 'ops-lite-v2'},
+        SnapshotReader(tmp_path), model, BudgetConfig(input_tokens=24000), 'c', 'directional-entry',
+        {'strategy': 'B2-coverage', 'knowledge_mode': 'off', 'knowledge_version': None,
+         'evidence_review': True, 'trace_pairs_v2': True}, None)
+    assert any('query_trace_pairs' in names for names in model.menus)
+    assert any(e['kind'] == 'evidence_review' and 'conditions' in e['review']
+               for e in row['events'])
+    assert row['validator_version'] == 'external-error-path-v2'
 
 
 def test_external_frozen_manifest_enables_the_review_profile(tmp_path):

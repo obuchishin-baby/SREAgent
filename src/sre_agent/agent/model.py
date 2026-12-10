@@ -367,12 +367,12 @@ class RepairingModel:
 
     def generate(
         self, messages: Sequence[Message], tool_schemas: Sequence[Message], remaining_tokens: int,
-        *, request_slots: int = 2, authorize=None,
+        *, request_slots: int = 2, authorize=None, on_dispatch=None,
     ) -> GenerationResponse:
         if request_slots <= 0 or remaining_tokens <= 0:
             raise ModelBudgetExhausted("model request or token budget exhausted")
         try:
-            return self._attempt(messages, tool_schemas, remaining_tokens, authorize)
+            return self._attempt(messages, tool_schemas, remaining_tokens, authorize, on_dispatch)
         except ModelProtocolError as error:
             usage = error.usage
             if self._repaired or request_slots < 2 or usage is None:
@@ -383,10 +383,12 @@ class RepairingModel:
             self._repaired = True
             advice = REPAIR_ADVICE.get(error.issue)
             repair: Message = {"role": "user", "content": f"{REPAIR_MESSAGE} {advice}" if advice else REPAIR_MESSAGE}
-            return self._attempt([*messages, repair], tool_schemas, left, authorize)
+            return self._attempt([*messages, repair], tool_schemas, left, authorize, on_dispatch)
 
-    def _attempt(self, messages, tool_schemas, remaining_tokens, authorize):
+    def _attempt(self, messages, tool_schemas, remaining_tokens, authorize, on_dispatch):
         allowance = authorize(messages, tool_schemas) if authorize else None
+        if on_dispatch is not None:
+            on_dispatch(messages, tool_schemas)
         try:
             if allowance is not None and hasattr(self._model, "generate_bounded"):
                 result = self._model.generate_bounded(

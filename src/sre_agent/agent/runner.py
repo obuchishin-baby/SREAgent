@@ -1,17 +1,42 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from hashlib import sha256
 from time import monotonic
 
-from sre_agent.domain.models import Candidate, FinalReport, RunContext, RunStatus, ToolResult, ToolStatus
+from sre_agent.domain.models import Candidate, FinalReport, RunContext, RunStatus, TimeWindow, ToolResult, ToolStatus
 from sre_agent.domain.ports import GenerationPort, ToolAction
 from sre_agent.tools.registry import ToolRegistry
 
 from .budget import BudgetStop, RunBudget
-from .context import ContextLimit, build_context, encode, estimate_tokens
+from .context import (ContextLimit, build_context, encode, estimate_token_components,
+                      estimate_tokens, visible_evidence_ids)
 from .model import ModelAttempt, ModelError, ModelProtocolError, RepairingModel
 from .strategies import DynamicStrategy, FixedStrategy
 from .trace_followup import trace_followup
+
+
+def _has_new_evidence_information(previous: tuple[ToolResult, ...], current: ToolResult) -> bool:
+    """Ignore receipt identity while retaining a real improvement in scoped coverage."""
+    seen = {ref for result in previous for ref in result.evidence_ids}
+    if set(current.evidence_ids) - seen:
+        return True
+    if current.status != ToolStatus.OK or not current.evidence_ids:
+        return False
+    for ref in current.evidence_ids:
+        earlier = [result for result in previous if ref in result.evidence_ids]
+        if not earlier:
+            return True
+        if (not current.truncated and all(result.truncated for result in earlier)) or (
+                not current.source_sampled and all(result.source_sampled for result in earlier)):
+            return True
+        if current.coverage is not None and current.coverage.window is not None:
+            covered = current.coverage.window
+            if all(result.coverage is None or result.coverage.window is None
+                   or result.coverage.window.start > covered.start
+                   or result.coverage.window.end < covered.end for result in earlier):
+                return True
+    return False
 
 
 class Phase(StrEnum):
@@ -31,6 +56,10 @@ class InvestigationEvent:
     result: ToolResult | None = None
     stop_reason: str | None = None
     review: dict | None = None
+    visible_evidence_ids: tuple[str, ...] = ()
+    input_digest: str | None = None
+    model_attempt_index: int | None = None
+    input_estimate_components: dict[str, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -49,7 +78,7 @@ Publisher = Callable[[RunContext, tuple[Candidate, ...], tuple[ToolResult, ...],
 class InvestigationRunner:
     def __init__(
         self, context: RunContext, tools: ToolRegistry, model: GenerationPort, publish: Publisher, *,
-        clock=monotonic, on_event=None, reviewer=None,
+        clock=monotonic, on_event=None, reviewer=None, record_model_inputs=False,
     ):
         self.context = context
         self.tools = tools
@@ -58,6 +87,7 @@ class InvestigationRunner:
         self.clock = clock
         self.on_event = on_event
         self.reviewer = reviewer
+        self.record_model_inputs = record_model_inputs
         self.review_feedback = None
         self.phase: Phase | None = None
         self.budget: RunBudget | None = None
@@ -160,10 +190,13 @@ class InvestigationRunner:
                       "compare other signals at the leading service against their baselines")
         for record in self.results[-1].records:
             signal = record.content["signal"]
-            if signal != lead.content["signal"] and record.content["change_status"] in {"changed", "rose_from_zero"}:
+            same_series = (signal == lead.content["signal"]
+                           and record.content.get("dimensions", {}) == lead.content.get("dimensions", {}))
+            if not same_series and record.content["change_status"] in {"changed", "rose_from_zero"}:
                 self._collect(ToolAction(name="query_metrics", arguments={
                     "service": lead.entity, "signal": signal, "window_start": midpoint.isoformat(),
                     "window_end": self.context.request.window_end.isoformat(),
+                    **({"dimensions": record.content["dimensions"]} if record.content.get("dimensions") else {}),
                 }), "verify the secondary metric in the incident window")
                 break
 
@@ -192,6 +225,7 @@ class InvestigationRunner:
         check = ToolAction(name="query_metrics", arguments={
             "service": target, "signal": metric.content["signal"],
             "window_start": midpoint.isoformat(), "window_end": request.window_end.isoformat(),
+            **({"dimensions": metric.content["dimensions"]} if metric.content.get("dimensions") else {}),
         })
         if not self._tools_left():
             self._emit(InvestigationEvent(Phase.COLLECT, "pending", next_check=check, purpose=purpose))
@@ -288,10 +322,10 @@ class InvestigationRunner:
                     output = self._generate(allow_tools=False)
                 if isinstance(output, Candidate):
                     break
-                before = {ref for result in self.results for ref in result.evidence_ids}
+                before = tuple(self.results)
                 self._collect(output, 'resolve the decisive evidence review gap')
                 checks += 1
-                if not set(self.results[-1].evidence_ids) - before:
+                if not _has_new_evidence_information(before, self.results[-1]):
                     checks = 3  # An ineffective repeated check cannot start another collection cycle.
                 self._phase(Phase.VERIFY)
                 self.review_feedback = self._candidate_review_feedback()
@@ -335,7 +369,17 @@ class InvestigationRunner:
             authorize=lambda prompt, definitions: self.budget.allow_model(
                 self.model.attempts, input_size=estimate_tokens(prompt, definitions,
                     propagation=self.context.software_version.startswith("ops-lite-")),
+                reserve_final=allow_tools,
             ),
+            on_dispatch=(lambda prompt, definitions: self._emit(InvestigationEvent(
+                self.phase or Phase.PLAN, "model_input",
+                visible_evidence_ids=visible_evidence_ids(prompt),
+                input_digest=sha256(encode([prompt, definitions]).encode()).hexdigest(),
+                model_attempt_index=len(self.model.attempts),
+                input_estimate_components=estimate_token_components(
+                    prompt, definitions,
+                    propagation=self.context.software_version.startswith("ops-lite-")),
+            ))) if self.record_model_inputs else None,
         )
         self._ensure_time()
         if not allow_tools and isinstance(result.output, ToolAction):
@@ -371,9 +415,23 @@ class InvestigationRunner:
             if event.next_check is None or event.result is None:
                 continue
             action = event.next_check
-            arguments = {name: value[:96] for name, value in action.arguments.items()
+            arguments = {name: (value if len(value) <= 96 else
+                         value[:31] + "#" + sha256(value.encode()).hexdigest())
+                         for name, value in action.arguments.items()
                          if name in fields and isinstance(value, str)}
-            entry = {"tool": action.name[:96], "arguments": arguments, "status": event.result.status.value}
+            if action.name == "query_metrics" and isinstance(action.arguments.get("dimensions"), dict):
+                arguments["dimensions"] = action.arguments["dimensions"]
+            if "window_start" in arguments and "window_end" in arguments:
+                try:
+                    window = TimeWindow.model_validate({
+                        "start": arguments["window_start"], "end": arguments["window_end"],
+                    }).model_dump(mode="json")
+                except ValueError:
+                    pass
+                else:
+                    arguments["window_start"], arguments["window_end"] = window["start"], window["end"]
+            entry = {"tool": action.name[:96], "arguments": arguments,
+                     "status": event.result.status.value}
             if event.purpose and (event.purpose.startswith("trace comparison") or "linked child growth" in event.purpose):
                 entry["reason"] = event.purpose
             count = checks.setdefault(encode(entry), entry | {"count": 0})
@@ -390,7 +448,7 @@ class InvestigationRunner:
 
     def _can_recheck(self) -> bool:
         assert self.budget is not None
-        return self._tools_left() and self.budget.remaining_requests(self.model.attempts) > 1
+        return self._tools_left() and self.budget.can_start_action(self.model.attempts)
 
     def _ensure_time(self) -> None:
         assert self.budget is not None

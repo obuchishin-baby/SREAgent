@@ -47,12 +47,31 @@ class RunBudget:
             for attempt in attempts if attempt.usage is not None
         )
 
-    def allow_model(self, attempts: Sequence[ModelAttempt], *, input_size: int) -> ModelAllowance:
+    def can_start_action(self, attempts: Sequence[ModelAttempt]) -> bool:
+        try:
+            return (self.remaining_requests(attempts) > 1
+                    and self.execution_left() > self.config.model_timeout_seconds
+                    + self.config.tool_timeout_seconds
+                    and self.available_model_tokens(attempts) > self.config.input_tokens
+                    + self.config.output_tokens + 1)
+        except BudgetStop:
+            return False
+
+    def allow_model(self, attempts: Sequence[ModelAttempt], *, input_size: int,
+                    reserve_final: bool = False) -> ModelAllowance:
         time = self.execution_left()
         available = self.available_model_tokens(attempts)
         if input_size > self.config.input_tokens:
             raise BudgetStop("context_limit")
+        request_slots = self.remaining_requests(attempts)
+        if reserve_final:
+            if request_slots <= 1 or time <= (self.config.model_timeout_seconds
+                                              + self.config.tool_timeout_seconds):
+                raise BudgetStop("final_reserve")
+            available -= self.config.input_tokens + self.config.output_tokens
+            time -= self.config.model_timeout_seconds + self.config.tool_timeout_seconds
+            request_slots -= 1
         tokens = min(self.config.output_tokens, available - input_size)
         if tokens <= 0:
-            raise BudgetStop("model_token_limit")
-        return ModelAllowance(tokens, min(time, self.config.model_timeout_seconds), self.remaining_requests(attempts))
+            raise BudgetStop("final_reserve" if reserve_final else "model_token_limit")
+        return ModelAllowance(tokens, min(time, self.config.model_timeout_seconds), request_slots)
