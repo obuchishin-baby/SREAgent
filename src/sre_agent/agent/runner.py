@@ -4,7 +4,8 @@ from enum import StrEnum
 from hashlib import sha256
 from time import monotonic
 
-from sre_agent.domain.models import Candidate, FinalReport, RunContext, RunStatus, TimeWindow, ToolResult, ToolStatus
+from sre_agent.domain.models import (Candidate, FinalReport, InvestigationLimit, RunContext, RunStatus,
+                                     TimeWindow, ToolResult, ToolStatus)
 from sre_agent.domain.investigation import (AnalysisGap, CapabilityCatalog, CheckRecord, ClaimRef, ContextBlocked,
                                             EvidenceAnalysis, InvestigationState, ProtectionRequirement)
 from sre_agent.domain.ports import GenerationPort, ToolAction
@@ -190,6 +191,14 @@ class InvestigationRunner:
         if not self.budget.finalization_left():
             return self._outcome(RunStatus.FAILED, "finalization_deadline", None)
         report = self.publish(self.context, tuple(self.candidates), tuple(self.results), reason)
+        if self.workflow_state is not None and self.workflow_state.deferred_claims:
+            detail = "Deferred claims remain uncompleted: " + ", ".join(
+                claim.claim_id for claim in self.workflow_state.deferred_claims)
+            limits = report.investigation_limits
+            report = report.model_copy(update={
+                "investigation_limits": (*(limits if isinstance(limits, tuple) else ()),
+                    InvestigationLimit(kind="uncompleted_scope", detail=detail)),
+                "unresolved_issues": (*report.unresolved_issues, detail)})
         if not self.budget.finalization_left():
             return self._outcome(RunStatus.FAILED, "finalization_deadline", None)
         return self._outcome(RunStatus.COMPLETED, reason, report)
@@ -441,8 +450,9 @@ class InvestigationRunner:
         schemas = self.tools.schemas() if allow_tools else []
         package = None
         if self.protected_context:
-            claims = ((ClaimRef(claim_id="runtime-candidate", revision=len(self.candidates),
-                                candidate=self.candidates[-1]),) if self.candidates else ())
+            claims = (self.workflow_state.active_claims if self.workflow_state is not None else
+                ((ClaimRef(claim_id="runtime-candidate", revision=len(self.candidates),
+                           candidate=self.candidates[-1]),) if self.candidates else ()))
             analysis = analyze(self.context, claims, self.evidence_ledger, policy_version=POLICY_VERSION)
             state = (self.workflow_state.model_copy(update={
                 "active_claims": claims, "pending_deliveries": tuple(self.pending_deliveries)})
@@ -455,9 +465,27 @@ class InvestigationRunner:
             package = build_protected_context(state, analysis, self.evidence_ledger,
                 (*analysis.requirements, *triage_requirements, *self.pending_deliveries), schemas=schemas,
                 limit=min(self.context.budget.input_tokens, remaining - 1), guides=guides)
+            if (isinstance(package, ContextBlocked) and package.reason == "context_limit"
+                    and len(claims) > 1):
+                # Keep the latest judgment in focus. Deferral changes neither evidence nor budget.
+                deferred = (*state.deferred_claims, *claims[:-1])
+                state = state.model_copy(update={"active_claims": claims[-1:],
+                    "deferred_claims": tuple({claim.claim_id: claim for claim in deferred}.values())})
+                self.workflow_state = state
+                self._emit(InvestigationEvent(self.phase or Phase.VERIFY, "context_scope_narrowed",
+                    stop_reason="context_limit", review={
+                        "active_claim_ids": [claim.claim_id for claim in state.active_claims],
+                        "deferred_claim_ids": [claim.claim_id for claim in state.deferred_claims]}))
+                analysis = analyze(self.context, state.active_claims, self.evidence_ledger,
+                                   policy_version=POLICY_VERSION)
+                package = build_protected_context(state, analysis, self.evidence_ledger,
+                    (*analysis.requirements, *self.pending_deliveries), schemas=schemas,
+                    limit=min(self.context.budget.input_tokens, remaining - 1), guides=guides)
             if isinstance(package, ContextBlocked):
-                self._delivery_unsatisfied(package.reason)
-                raise ContextLimit(package.reason)
+                self._emit(InvestigationEvent(self.phase or Phase.VERIFY, "context_blocked",
+                    stop_reason="context_protection_unsatisfied", review=package.model_dump(mode="json")))
+                self._delivery_unsatisfied("context_protection_unsatisfied")
+                raise ContextLimit("context_protection_unsatisfied")
             messages = package.messages
         else:
             messages = build_context(
@@ -754,10 +782,12 @@ class InvestigationRunner:
         assert self.phase is not None
         self.candidates.append(candidate)
         if self.workflow_state is not None:
-            claims = tuple(ClaimRef(claim_id=f"candidate-{index}", revision=index,
-                candidate=item) for index, item in enumerate(self.candidates, start=1))
+            index = len(self.candidates)
+            claims = (*self.workflow_state.active_claims,
+                ClaimRef(claim_id=f"candidate-{index}", revision=index, candidate=candidate))
             self.workflow_state = self.workflow_state.model_copy(update={
-                "active_claims": claims[-3:], "deferred_claims": claims[:-3]})
+                "active_claims": claims[-3:],
+                "deferred_claims": (*self.workflow_state.deferred_claims, *claims[:-3])})
         self._emit(InvestigationEvent(self.phase, "hypothesis", hypotheses=tuple(self.candidates)))
 
     def _tools_left(self) -> bool:
