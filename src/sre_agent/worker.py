@@ -116,6 +116,8 @@ def execute_run(store, row):
             raise LeaseLost
 
     seen_receipts: set[str] = set()
+    from sre_agent.storage.workflow_events import WorkflowEventEncoder
+    event_encoder = WorkflowEventEncoder() if settings.runtime_version == "business-investigation-v1" else None
 
     def on_event(event):
         evidence = []
@@ -125,6 +127,8 @@ def execute_run(store, row):
                 evidence.append(record.model_dump(mode="json", exclude={"content_digest", "source_sampled"}
                     if settings.evidence_event_version == 1 else set()))
         payload, receipt_ids = worker_event_payload(event, context, ledger, seen_receipts, settings)
+        if event_encoder is not None:
+            payload = event_encoder.encode(payload)
         append(payload, evidence)
         seen_receipts.update(receipt_ids)
 

@@ -141,6 +141,7 @@ class InvestigationRunner:
         self.candidates: list[Candidate] = []
         self.results: list[ToolResult] = []
         self.workflow_stop_reason: str | None = None
+        self._last_workflow_state: dict | None = None
 
     def run(self, strategy: FixedStrategy | DynamicStrategy, *, started_at=None) -> InvestigationOutcome:
         if self.budget is not None:
@@ -486,6 +487,8 @@ class InvestigationRunner:
                     stop_reason="context_protection_unsatisfied", review=package.model_dump(mode="json")))
                 self._delivery_unsatisfied("context_protection_unsatisfied")
                 raise ContextLimit("context_protection_unsatisfied")
+            if self.workflow_state is not None:
+                self.workflow_state = state.model_copy(update={"analysis_ref": analysis.revision})
             messages = package.messages
         else:
             messages = build_context(
@@ -565,6 +568,9 @@ class InvestigationRunner:
                     for item in package.manifest.delivered)
             self.pending_deliveries = [requirement for requirement in self.pending_deliveries
                                        if not delivered(requirement)]
+            if self.workflow_state is not None:
+                self.workflow_state = self.workflow_state.model_copy(update={
+                    "pending_deliveries": tuple(self.pending_deliveries)})
         self._ensure_time()
         if not allow_tools and isinstance(result.output, ToolAction):
             raise ModelProtocolError("model returned a tool call during candidate-only generation")
@@ -806,11 +812,22 @@ class InvestigationRunner:
         self.budget.execution_left()
 
     def _phase(self, phase: Phase) -> None:
+        if phase == Phase.REPORT and self.workflow_state is not None:
+            self.workflow_state = self.workflow_state.model_copy(update={"activity": "finalize"})
         if self.phase != phase:
             self.phase = phase
             self._emit(InvestigationEvent(phase, "phase"))
 
     def _emit(self, event: InvestigationEvent) -> None:
+        if self.workflow_state is not None:
+            state = self.workflow_state.model_dump(mode="json")
+            if state != self._last_workflow_state:
+                self._last_workflow_state = state
+                snapshot = InvestigationEvent(event.phase, "workflow_state",
+                    review={"version": "investigation-state-v1", "state": state})
+                if self.on_event is not None:
+                    self.on_event(snapshot)
+                self.events.append(snapshot)
         if self.on_event is not None:
             self.on_event(event)
         self.events.append(event)

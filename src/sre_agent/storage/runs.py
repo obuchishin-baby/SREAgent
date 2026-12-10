@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 
 from sre_agent.domain.models import Evidence, RunInput, RunStatus
 from sre_agent.domain.investigation import ContextManifest
+from sre_agent.storage.workflow_events import expand_workflow_events
 from sre_agent.storage.leases import (
     EXPIRY_BATCH_SIZE,
     claim_run,
@@ -27,6 +28,7 @@ class IdempotencyConflict(Exception):
 
 def rebuild_model_input(events, evidence, request_id: str) -> tuple[list[dict], list[dict], ContextManifest | str]:
     """Return exactly the recorded request; old events remain explicitly unknown."""
+    events = expand_workflow_events(events)
     event = next((item for item in events if item.get("kind") == "model_input"
                   and item.get("request_id") == request_id), None)
     if event is None or not event.get("input_payload") or not event.get("context_manifest"):

@@ -10,6 +10,7 @@ from typing import Any, Literal
 from pydantic import Field, NonNegativeInt, model_validator
 
 from sre_agent.domain.models import BudgetConfig, Contract, SourceRecord, Text, TimeWindow
+from sre_agent.storage.workflow_events import expand_workflow_events
 
 
 class RunArtifact(Contract):
@@ -203,16 +204,17 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
     unsent, omissions = Counter(), Counter()
     rows = []
     for run in runs:
+        events = expand_workflow_events(run.events)
         start_protected, start_required = protected_ok, protected_due
         start_reread, start_due, start_unrecorded = reread_ok, reread_due, unrecorded
         start_unauthorized, start_over_budget, start_silent, start_unverified = (
             unauthorized, over_budget, silent, unverified)
         pending = []
         explicit_failure = None
-        failed_requests = {event.get("request_id") for event in run.events
+        failed_requests = {event.get("request_id") for event in events
                            if event.get("kind") == "model_failure"}
         check_count = 0
-        for event in run.events:
+        for event in events:
             kind = event.get("kind")
             if kind == "check":
                 check_count += 1
@@ -495,12 +497,13 @@ def score_paired_runs(protocol: WorkflowProtocol, runs: Sequence[RunArtifact],
         def support_stages(run: RunArtifact | None) -> tuple[bool, bool, bool]:
             if run is None:
                 return False, False, False
-            acquired = {ref for event in run.events if event.get("kind") == "check"
+            events = expand_workflow_events(run.events)
+            acquired = {ref for event in events if event.get("kind") == "check"
                         for ref in (event.get("result") or {}).get("evidence_ids", ())}
-            failed = {event.get("request_id") for event in run.events
+            failed = {event.get("request_id") for event in events
                       if event.get("kind") == "model_failure"}
             shown = set()
-            for event in run.events:
+            for event in events:
                 if event.get("kind") != "model_input" or event.get("request_id") in failed:
                     continue
                 manifest = event.get("context_manifest") or {}

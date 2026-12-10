@@ -128,7 +128,8 @@ def test_untrusted_tool_or_entity_is_rejected_before_dispatch(tmp_path):
     assert runner._collect(unauthorized, "inspect relevant spans") is True
     assert runner._collect(forged, "inspect relevant spans") is True
     assert tools.attempts == 0
-    assert [event.kind for event in runner.events] == ["check_rejected", "check_rejected"]
+    assert [event.kind for event in runner.events if event.kind != "workflow_state"] == [
+        "check_rejected", "check_rejected"]
 
 
 def test_runner_records_guide_switch_and_check_progress(tmp_path):
@@ -160,8 +161,8 @@ def test_runner_route_next_uses_scheduler_and_records_decision(tmp_path):
     runner.budget = RunBudget(state.scope.budget)
     decision = runner.route_next(analysis, guides, None)
     assert isinstance(decision, ScheduledCheck)
-    assert runner.events[0].kind == "route"
-    assert runner.events[0].next_check == decision.action
+    routed = next(event for event in runner.events if event.kind == "route")
+    assert routed.next_check == decision.action
     assert runner.workflow_state.activity == "specialist"
     assert tools.attempts == 1
 

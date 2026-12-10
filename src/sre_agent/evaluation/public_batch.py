@@ -14,6 +14,7 @@ from sre_agent.domain.ports import ToolAction
 from sre_agent.knowledge.hybrid import HybridRunbookSearch
 from sre_agent.knowledge.vector_index import PgVectorIndex
 from sre_agent.storage.evidence import EvidenceLedger
+from sre_agent.storage.workflow_events import WorkflowEventEncoder
 from sre_agent.tools.runbooks import RunbookSearch
 from sre_agent.tools.snapshots import SnapshotReader
 from sre_agent.tools.metric_ranking import rank_metrics
@@ -103,13 +104,17 @@ def _run_case(manifest, reader, model, budget, case_id, slot, profile, knowledge
             ranks = ranking["candidate_ranks"]
             ranking["initial_ranks"] = ranks.copy()
             ranking["candidate_ranks"] = list(dict.fromkeys([*ranks[:1], *details, *ranks[1:]]))
+    events = jsonable_encoder(outcome.events)
+    if version == "business-investigation-v1":
+        event_encoder = WorkflowEventEncoder()
+        events = [event_encoder.encode(event) for event in events]
     return jsonable_encoder({
         **ranking,
         **({'validator_version': runtime.rule_version} if version != 'legacy-v1' else {}),
         **({"trace_preparation": preparation} if preparation else {}),
         **({"metric_preparation": metric_preparation} if metric_preparation else {}),
         "status": outcome.status, "stop_reason": outcome.stop_reason, "report": outcome.final_report,
-        "raw_candidate": outcome.raw_candidate, "validation": publisher.last_validation, "events": outcome.events,
+        "raw_candidate": outcome.raw_candidate, "validation": publisher.last_validation, "events": events,
         "model_attempts": outcome.model_attempts, "actual_model_attempts": len(outcome.model_attempts),
         "inspected_services": sorted(attempted_services), "tool_attempts": tools.attempts,
         "input_tokens": sum(item.input_tokens for item in usage), "output_tokens": sum(item.output_tokens for item in usage),
