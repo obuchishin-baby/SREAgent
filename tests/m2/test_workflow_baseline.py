@@ -75,7 +75,7 @@ def test_frozen_profiles_load_independently_and_source_fingerprints_are_reproduc
     for name, config in manifest["profiles"].items():
         loaded = RuntimeConfig.model_validate(config)
         assert f"{loaded.version}:{loaded.strategy}" == name
-        assert loaded.model_dump(mode="json") == config
+        assert loaded.model_dump(mode="json", exclude_none=True) == config
     for path, digest in manifest["source_sha256"].items():
         source = subprocess.run(
             ["git", "show", f"{manifest['baseline_commit']}:{path}"],

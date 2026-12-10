@@ -11,9 +11,11 @@ from sre_agent.storage.evidence import EvidenceLedger
 class ReportPublisher:
     """Publish reports from current run evidence and retain the latest publication audit."""
 
-    def __init__(self, ledger: EvidenceLedger, *, validator=validate_candidate):
+    def __init__(self, ledger: EvidenceLedger, *, validator=validate_candidate,
+                 policy_version: str | None = None):
         self._ledger = ledger
         self._validator = validator
+        self.policy_version = policy_version
         self.raw_candidates: tuple[Candidate, ...] = ()
         self.last_validation: tuple[ValidationResult, ...] = ()
         self.last_report: FinalReport | None = None
