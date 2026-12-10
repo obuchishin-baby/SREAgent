@@ -5,11 +5,13 @@ from hashlib import sha256
 from time import monotonic
 
 from sre_agent.domain.models import Candidate, FinalReport, RunContext, RunStatus, TimeWindow, ToolResult, ToolStatus
-from sre_agent.domain.investigation import ClaimRef, ContextBlocked, InvestigationState, ProtectionRequirement
+from sre_agent.domain.investigation import (CapabilityCatalog, CheckRecord, ClaimRef, ContextBlocked,
+                                            EvidenceAnalysis, InvestigationState, ProtectionRequirement)
 from sre_agent.domain.ports import GenerationPort, ToolAction
 from sre_agent.storage.evidence import EvidenceLedger
 from sre_agent.tools.registry import ToolRegistry
 from sre_agent.tools.read_evidence import EvidenceReadResult
+from sre_agent.knowledge.guides import GuideCatalog
 
 from .budget import BudgetStop, RunBudget
 from .context import (ContextLimit, build_context, build_protected_context, encode, estimate_token_components,
@@ -18,6 +20,8 @@ from .evidence_analysis import POLICY_VERSION, analyze
 from .model import ModelAttempt, ModelError, ModelProtocolError, RepairingModel
 from .strategies import DynamicStrategy, FixedStrategy
 from .trace_followup import trace_followup
+from .workflow import (ScheduledCheck, StopDecision, action_scope_error,
+                       propose_next_check, semantic_query_key)
 
 
 def _has_new_evidence_information(previous: tuple[ToolResult, ...], current: ToolResult) -> bool:
@@ -107,6 +111,8 @@ class InvestigationRunner:
         self, context: RunContext, tools: ToolRegistry, model: GenerationPort, publish: Publisher, *,
         clock=monotonic, on_event=None, reviewer=None, record_model_inputs=False,
         protected_context=False, evidence_ledger: EvidenceLedger | None = None,
+        workflow_state: InvestigationState | None = None,
+        capabilities: CapabilityCatalog | None = None,
     ):
         self.context = context
         self.tools = tools
@@ -118,6 +124,10 @@ class InvestigationRunner:
         self.record_model_inputs = record_model_inputs
         self.protected_context = protected_context
         self.evidence_ledger = evidence_ledger
+        self.workflow_state = workflow_state
+        self.capabilities = capabilities
+        if workflow_state is not None and (capabilities is None or workflow_state.scope != context):
+            raise ValueError("workflow requires trusted capabilities for the same run scope")
         if protected_context and evidence_ledger is None:
             raise ValueError("protected context requires an evidence ledger")
         self.pending_deliveries: list[ProtectionRequirement] = []
@@ -483,6 +493,22 @@ class InvestigationRunner:
 
     def _collect(self, check: ToolAction, purpose: str) -> bool:
         self._ensure_time()
+        if self.workflow_state is not None:
+            advertised = {item["function"]["name"] for item in self.tools.schemas()}
+            special = {"read_evidence", "load_investigation_guide"}
+            error = ("tool_unavailable" if check.name not in advertised else
+                     "undeclared_relevance" if not purpose.strip() else
+                     action_scope_error(check, self.context, self.capabilities,
+                                        special_tools=special))
+            if error is None and check.name in self.tools._definitions:
+                try:
+                    self.tools._definitions[check.name][1].model_validate(check.arguments)
+                except ValueError:
+                    error = "invalid_tool_arguments"
+            if error is not None:
+                self._emit(InvestigationEvent(self.phase or Phase.COLLECT, "check_rejected",
+                    next_check=check, purpose=purpose, stop_reason=error))
+                return True
         if check.name == "read_evidence" and any(
             event.next_check == check and event.result is not None and event.result.status == ToolStatus.OK
             for event in self.events
@@ -496,13 +522,69 @@ class InvestigationRunner:
             event.next_check == check and event.result is not None and event.result.status == result.status
             for event in self.events
         )
+        gain = _has_new_evidence_information(tuple(self.results), result)
         self.results.append(result)
+        if self.workflow_state is not None:
+            check_record = CheckRecord(check_key=semantic_query_key(
+                check, self.capabilities.version, self.context), purpose=purpose,
+                status=result.status.value, gain=gain)
+            progress = dict(self.workflow_state.guide_progress)
+            guide = getattr(result, "guide", None)
+            if check.name == "load_investigation_guide" and guide is not None:
+                available = {item.name for item in self.capabilities.capabilities}
+                next_step = "complete"
+                for step in guide.steps:
+                    if set(step.required_capabilities) <= available:
+                        next_step = step.step_id
+                        break
+                    if step.optional:
+                        self._emit(InvestigationEvent(Phase.COLLECT, "guide_step_skipped",
+                            next_check=check, purpose=step.step_id,
+                            stop_reason="capability_unavailable"))
+                        continue
+                    self._emit(InvestigationEvent(Phase.COLLECT, "guide_step_blocked",
+                        next_check=check, purpose=step.step_id,
+                        stop_reason="capability_unavailable"))
+                    next_step = step.step_id
+                    break
+                progress[guide.guide_id] = next_step
+                self._emit(InvestigationEvent(Phase.COLLECT, "guide_switch",
+                    next_check=check, purpose=guide.guide_id))
+            elif check.name == "load_investigation_guide":
+                self._emit(InvestigationEvent(Phase.COLLECT, "guide_skip",
+                    next_check=check, purpose=purpose, stop_reason=result.error))
+            self.workflow_state = self.workflow_state.model_copy(update={
+                "checks": (*self.workflow_state.checks, check_record), "guide_progress": progress})
         if self.protected_context and check.name == "read_evidence" and isinstance(result, EvidenceReadResult):
             self._queue_read_delivery(result)
         self._emit(InvestigationEvent(
             Phase.COLLECT, "check", next_check=check, purpose=purpose, result=result,
         ))
         return repeated_without_evidence
+
+    def route_next(self, analysis: EvidenceAnalysis, guides: GuideCatalog | None,
+                   model_action: ToolAction | None) -> ScheduledCheck | StopDecision:
+        """Apply one scheduler decision with this runner's shared budget and events."""
+        if self.workflow_state is None or self.capabilities is None or self.budget is None:
+            raise RuntimeError("workflow routing requires a started trusted run")
+        decision = propose_next_check(self.workflow_state, analysis, guides,
+                                      self.capabilities, model_action)
+        if isinstance(decision, StopDecision):
+            self._emit(InvestigationEvent(self.phase or Phase.COLLECT, "route_stop",
+                stop_reason=decision.reason))
+            return decision
+        if not self._can_recheck():
+            stopped = StopDecision("final_reserve", tuple(gap.detail for gap in analysis.gaps))
+            self._emit(InvestigationEvent(self.phase or Phase.COLLECT, "route_stop",
+                stop_reason=stopped.reason))
+            return stopped
+        self._emit(InvestigationEvent(self.phase or Phase.COLLECT, "route",
+            next_check=decision.action, purpose=decision.purpose,
+            review={"reason": decision.reason, "activity": decision.activity,
+                    "claim_id": decision.claim_id, "guide_id": decision.guide_id}))
+        self.workflow_state = self.workflow_state.model_copy(update={"activity": decision.activity})
+        self._collect(decision.action, decision.purpose)
+        return decision
 
     def _queue_read_delivery(self, result: EvidenceReadResult) -> None:
         if result.status != ToolStatus.OK or not result.evidence_ids:

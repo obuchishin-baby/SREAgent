@@ -1,7 +1,14 @@
 """Bounded first checks from trusted runtime capabilities."""
 
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+
 from sre_agent.domain.investigation import AnalysisGap, CapabilityCatalog, InvestigationState
+from sre_agent.domain.investigation import EvidenceAnalysis
+from sre_agent.domain.models import RunContext, TimeWindow
 from sre_agent.domain.ports import ToolAction
+from sre_agent.knowledge.guides import GuideCatalog
 
 
 def _available(state: InvestigationState, capabilities: CapabilityCatalog):
@@ -48,3 +55,107 @@ def triage_capability_gaps(state: InvestigationState,
         gaps.append(AnalysisGap(claim_id="triage", kind="capability_unavailable",
             detail="no authorized telemetry capability covers the alert entity and window"))
     return tuple(gaps)
+
+
+@dataclass(frozen=True)
+class ScheduledCheck:
+    action: ToolAction
+    purpose: str
+    activity: str
+    reason: str
+    claim_id: str | None = None
+    guide_id: str | None = None
+
+
+@dataclass(frozen=True)
+class StopDecision:
+    reason: str
+    unresolved: tuple[str, ...] = ()
+
+
+def semantic_query_key(action: ToolAction, capability_version: str, scope: RunContext) -> str:
+    """Identify the complete query semantics within one trusted run scope."""
+    payload = {"tool": action.name, "capability_version": capability_version,
+               "source": scope.dataset_snapshot_id, "environment": scope.software_version,
+               "scope": sorted(scope.allowed_services), "arguments": action.arguments}
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def action_scope_error(action: ToolAction, scope: RunContext,
+                       capabilities: CapabilityCatalog, *, special_tools=()) -> str | None:
+    """Reject proposed actions that trusted capabilities do not cover."""
+    if action.name in special_tools:
+        return None
+    matches = [item for item in capabilities.capabilities if item.tool_name == action.name]
+    if not matches:
+        return "capability_unavailable"
+    arguments = action.arguments
+    service = arguments.get("service")
+    if not isinstance(service, str) or service not in scope.allowed_services:
+        return "entity_outside_scope"
+    if not any(service in item.entities for item in matches):
+        return "entity_outside_capability"
+    start, end = arguments.get("window_start"), arguments.get("window_end")
+    if not isinstance(start, str) or not isinstance(end, str):
+        return "window_missing"
+    try:
+        window = TimeWindow.model_validate({"start": start, "end": end})
+    except ValueError:
+        return "window_invalid"
+    if window.start < scope.request.window_start or window.end > scope.request.window_end:
+        return "window_outside_scope"
+    if not any(any(available.start <= window.start and window.end <= available.end
+                   for available in item.windows) for item in matches):
+        return "window_outside_capability"
+    return None
+
+
+def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
+                       guides: GuideCatalog | None, capabilities: CapabilityCatalog,
+                       model_action: ToolAction | None) -> ScheduledCheck | StopDecision:
+    """Select a relevant, bounded next check from observed gaps and trusted scope."""
+    gaps = analysis.gaps
+    citations = [gap for gap in gaps if gap.kind == "citation_missing" and gap.evidence_refs]
+    if citations:
+        gap = citations[0]
+        return ScheduledCheck(ToolAction(name="read_evidence",
+            arguments={"evidence_id": gap.evidence_refs[0]}), gap.detail,
+            state.activity, "citation_missing", gap.claim_id)
+
+    contradictions = [gap for gap in gaps if gap.kind == "contradiction"]
+    relevant_gap = (contradictions or [gap for gap in gaps if gap.kind not in
+                    {"capability_unavailable", "policy_not_applicable"}])
+    relevant_gap = relevant_gap[0] if relevant_gap else None
+    if model_action is not None:
+        error = action_scope_error(model_action, state.scope, capabilities)
+        if error is not None:
+            return StopDecision(error, tuple(gap.detail for gap in gaps))
+        if relevant_gap is None:
+            return StopDecision("undeclared_relevance")
+        key = semantic_query_key(model_action, capabilities.version, state.scope)
+        consecutive = 0
+        for check in reversed(state.checks):
+            if check.check_key != key or check.gain:
+                break
+            consecutive += 1
+        if consecutive >= 2:
+            return StopDecision("no_gain_branch_limit", tuple(gap.detail for gap in gaps))
+        activity = "cross_domain" if contradictions and state.activity == "specialist" else state.activity
+        return ScheduledCheck(model_action, relevant_gap.detail, activity,
+                              relevant_gap.kind, relevant_gap.claim_id)
+
+    if guides is not None and len(state.guide_progress) < 2:
+        for guide in guides.match(state.scope, capabilities):
+            if guide.guide_id not in state.guide_progress:
+                return ScheduledCheck(ToolAction(name="load_investigation_guide",
+                    arguments={"guide_id": guide.guide_id, "version": guide.version}),
+                    f"load reviewed guide {guide.guide_id}", "specialist",
+                    "guide_match", guide_id=guide.guide_id)
+    if state.activity == "triage":
+        for action in choose_triage_checks(state, capabilities):
+            key = semantic_query_key(action, capabilities.version, state.scope)
+            if not any(check.check_key == key for check in state.checks):
+                return ScheduledCheck(action, "inspect authorized alert telemetry",
+                                      "triage", "triage")
+    return StopDecision("no_relevant_check", tuple(gap.detail for gap in gaps))
