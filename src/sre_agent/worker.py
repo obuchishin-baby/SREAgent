@@ -50,7 +50,10 @@ def check_event_payload(event, context, ledger, seen_receipts: set[str]) -> tupl
 
 def worker_event_payload(event, context, ledger, seen_receipts: set[str], settings) -> tuple[dict, set[str]]:
     if settings.evidence_event_version == 2:
-        return check_event_payload(event, context, ledger, seen_receipts)
+        payload, ids = check_event_payload(event, context, ledger, seen_receipts)
+        if event.kind == "model_input" and event.input_payload is not None:
+            payload["event_schema_version"] = 3
+        return payload, ids
     return jsonable_encoder(event), set()
 
 

@@ -76,6 +76,17 @@ class InvestigationEvent:
     input_digest: str | None = None
     model_attempt_index: int | None = None
     input_estimate_components: dict[str, int] | None = None
+    request_id: str | None = None
+    payload_digest: str | None = None
+    input_payload: dict | None = None
+    context_manifest: dict | None = None
+    analysis_revision: dict | None = None
+    estimator_version: str | None = None
+    provider_usage: dict | None = None
+    usage_source: str | None = None
+    context_omitted: tuple[str, ...] = ()
+    source_sampled: tuple[str, ...] = ()
+    tool_truncated: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -406,6 +417,36 @@ class InvestigationRunner:
                 checked_queries=self._checked_queries(),
                 evidence_review=self.review_feedback,
             )
+        dispatched = []
+        def on_dispatch(prompt, definitions):
+            request_id = f"{self.context.run_id}:model:{len(self.model.attempts) + 1}"
+            dispatched.append(request_id)
+            digest = sha256(encode([prompt, definitions]).encode()).hexdigest()
+            manifest = (package.manifest.model_copy(update={"request_id": request_id,
+                "payload_digest": digest}) if package is not None else None)
+            omitted = manifest.omitted if manifest is not None else ()
+            self._emit(InvestigationEvent(
+                self.phase or Phase.PLAN, "model_input",
+                visible_evidence_ids=(tuple(dict.fromkeys(item.evidence_id for item in manifest.delivered))
+                                      if manifest is not None else visible_evidence_ids(prompt)),
+                input_digest=digest, request_id=request_id if manifest is not None else None,
+                payload_digest=digest if manifest is not None else None,
+                input_payload={"messages": list(prompt), "schemas": list(definitions)} if manifest else None,
+                context_manifest=manifest.model_dump(mode="json") if manifest else None,
+                analysis_revision=manifest.analysis_revision.model_dump(mode="json") if manifest else None,
+                estimator_version=manifest.estimator_version if manifest else None,
+                context_omitted=tuple(item.evidence_id for item in omitted
+                                      if item.reason == "context_omitted"),
+                source_sampled=tuple(item.evidence_id for item in omitted
+                                     if item.reason == "source_sampled"),
+                tool_truncated=tuple(item.evidence_id for item in omitted
+                                     if item.reason == "tool_truncated"),
+                model_attempt_index=len(self.model.attempts),
+                input_estimate_components=estimate_token_components(
+                    prompt, definitions,
+                    propagation=self.context.software_version.startswith("ops-lite-")),
+            ))
+
         try:
             result = self.model.generate(
             messages, schemas, remaining,
@@ -415,19 +456,16 @@ class InvestigationRunner:
                     propagation=self.context.software_version.startswith("ops-lite-")),
                 reserve_final=allow_tools,
             ),
-            on_dispatch=(lambda prompt, definitions: self._emit(InvestigationEvent(
-                self.phase or Phase.PLAN, "model_input",
-                visible_evidence_ids=visible_evidence_ids(prompt),
-                input_digest=sha256(encode([prompt, definitions]).encode()).hexdigest(),
-                model_attempt_index=len(self.model.attempts),
-                input_estimate_components=estimate_token_components(
-                    prompt, definitions,
-                    propagation=self.context.software_version.startswith("ops-lite-")),
-            ))) if self.record_model_inputs else None,
+            on_dispatch=on_dispatch if self.record_model_inputs else None,
             )
         except BudgetStop as stop:
             self._delivery_unsatisfied(str(stop))
             raise
+        if package is not None and dispatched:
+            self._emit(InvestigationEvent(self.phase or Phase.PLAN, "model_usage",
+                request_id=dispatched[-1],
+                provider_usage=result.usage.model_dump(mode="json") if result.usage else None,
+                usage_source=result.usage_source))
         if package is not None:
             def delivered(requirement):
                 return any(item.evidence_id == requirement.evidence_id
