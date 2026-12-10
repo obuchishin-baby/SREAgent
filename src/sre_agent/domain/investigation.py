@@ -58,6 +58,8 @@ class EvidenceGroup(Contract):
     role: Literal["support", "rebuttal", "background"]
     evidence_refs: tuple[Text, ...]
     receipt_refs: tuple[Text, ...] = ()
+    roles: dict[Text, tuple[Text, ...]] = Field(default_factory=dict)
+    receipt_ids: dict[Text, tuple[Text, ...]] = Field(default_factory=dict)
     atomic: bool = True
     equivalent_to: Text | None = None
 
