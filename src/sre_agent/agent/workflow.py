@@ -152,7 +152,7 @@ def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
                     arguments={"guide_id": guide.guide_id, "version": guide.version}),
                     f"load reviewed guide {guide.guide_id}", "specialist",
                     "guide_match", guide_id=guide.guide_id)
-    if state.activity == "triage":
+    if not gaps:
         for action in choose_triage_checks(state, capabilities):
             key = semantic_query_key(action, capabilities.version, state.scope)
             if not any(check.check_key == key for check in state.checks):

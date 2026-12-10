@@ -76,11 +76,12 @@ def _run_case(manifest, reader, model, budget, case_id, slot, profile, knowledge
     runtime = build_runtime(context, reader, ledger, RuntimeConfig(
         version=version, source_version=reader.source, prompt_version=context.software_version,
         strategy=profile['strategy'], budget=context.budget,
-        evidence_review=bool(profile.get('evidence_review'))),
+        evidence_review=bool(profile.get('evidence_review')),
+        guide_mode=profile.get('guide_mode', 'off')),
         runbooks=runbooks, initial_check=initial)
     tools, publisher = runtime.tools, runtime.publisher
-    outcome = InvestigationRunner(context, tools, model, publisher, reviewer=runtime.reviewer,
-        record_model_inputs=runtime.record_model_inputs).run(runtime.strategy, started_at=started)
+    outcome = InvestigationRunner(context, tools, model, publisher,
+        **runtime.runner_kwargs(context, ledger)).run(runtime.strategy, started_at=started)
     usage = [attempt.usage for attempt in outcome.model_attempts if attempt.usage is not None]
     missing_usage = len(outcome.model_attempts) - len(usage)
     attempted_services = {

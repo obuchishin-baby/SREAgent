@@ -5,7 +5,7 @@ from hashlib import sha256
 from time import monotonic
 
 from sre_agent.domain.models import Candidate, FinalReport, RunContext, RunStatus, TimeWindow, ToolResult, ToolStatus
-from sre_agent.domain.investigation import (CapabilityCatalog, CheckRecord, ClaimRef, ContextBlocked,
+from sre_agent.domain.investigation import (AnalysisGap, CapabilityCatalog, CheckRecord, ClaimRef, ContextBlocked,
                                             EvidenceAnalysis, InvestigationState, ProtectionRequirement)
 from sre_agent.domain.ports import GenerationPort, ToolAction
 from sre_agent.storage.evidence import EvidenceLedger
@@ -113,6 +113,7 @@ class InvestigationRunner:
         protected_context=False, evidence_ledger: EvidenceLedger | None = None,
         workflow_state: InvestigationState | None = None,
         capabilities: CapabilityCatalog | None = None,
+        guide_catalog: GuideCatalog | None = None,
     ):
         self.context = context
         self.tools = tools
@@ -126,6 +127,7 @@ class InvestigationRunner:
         self.evidence_ledger = evidence_ledger
         self.workflow_state = workflow_state
         self.capabilities = capabilities
+        self.guide_catalog = guide_catalog
         if workflow_state is not None and (capabilities is None or workflow_state.scope != context):
             raise ValueError("workflow requires trusted capabilities for the same run scope")
         if protected_context and evidence_ledger is None:
@@ -137,6 +139,7 @@ class InvestigationRunner:
         self.events: list[InvestigationEvent] = []
         self.candidates: list[Candidate] = []
         self.results: list[ToolResult] = []
+        self.workflow_stop_reason: str | None = None
 
     def run(self, strategy: FixedStrategy | DynamicStrategy, *, started_at=None) -> InvestigationOutcome:
         if self.budget is not None:
@@ -144,7 +147,9 @@ class InvestigationRunner:
         self.budget = RunBudget(self.context.budget, clock=self.clock, started_at=started_at)
         self._phase(Phase.PLAN)
         try:
-            if isinstance(strategy, FixedStrategy):
+            if self.workflow_state is not None:
+                self._business_dynamic()
+            elif isinstance(strategy, FixedStrategy):
                 self._fixed(strategy)
             else:
                 if strategy.initial_check is not None:
@@ -179,7 +184,7 @@ class InvestigationRunner:
             self._emit(InvestigationEvent(self.phase, "stop", stop_reason=error.status))
             return self._outcome(RunStatus.FAILED, error.status, None)
         else:
-            reason = "candidate_ready"
+            reason = self.workflow_stop_reason or "candidate_ready"
         self._phase(Phase.REPORT)
         self._emit(InvestigationEvent(Phase.REPORT, "stop", stop_reason=reason))
         if not self.budget.finalization_left():
@@ -188,6 +193,19 @@ class InvestigationRunner:
         if not self.budget.finalization_left():
             return self._outcome(RunStatus.FAILED, "finalization_deadline", None)
         return self._outcome(RunStatus.COMPLETED, reason, report)
+
+    def _business_dynamic(self) -> None:
+        """Share one runner and budget across bounded triage and model investigation."""
+        if self.evidence_ledger is None:
+            raise ValueError("business workflow requires an evidence ledger")
+        empty = analyze(self.context, (), self.evidence_ledger, policy_version=POLICY_VERSION)
+        for _ in range(5):  # at most two guides and three telemetry checks
+            decision = self.route_next(empty, self.guide_catalog, None)
+            if isinstance(decision, StopDecision):
+                if decision.reason in {"tool_attempt_limit", "final_reserve"}:
+                    self.workflow_stop_reason = decision.reason
+                break
+        self._dynamic()
 
     def _check_next_candidate(self, ranking, midpoint):
         inspected = {
@@ -292,7 +310,7 @@ class InvestigationRunner:
             if output is None:
                 return
             if isinstance(output, ToolAction):
-                if self._collect(output, "inspect the current incident"):
+                if self._collect_proposed(output, "inspect the current incident"):
                     self._finish_candidate()
                     return
             else:
@@ -311,9 +329,25 @@ class InvestigationRunner:
                 return
             if purpose is None:
                 raise ModelProtocolError("verification tool call needs a gap")
-            if self._collect(output, purpose):
+            if self._collect_proposed(output, purpose):
                 self._finish_candidate()
                 return
+
+    def _collect_proposed(self, action: ToolAction, purpose: str) -> bool:
+        if self.workflow_state is None:
+            return self._collect(action, purpose)
+        claims = self.workflow_state.active_claims
+        analysis = analyze(self.context, claims, self.evidence_ledger,
+                           policy_version=POLICY_VERSION)
+        if not analysis.gaps:
+            service = action.arguments.get("service")
+            observed_entities = {record.entity for result in self.results
+                                 for record in result.records}
+            if service == self.context.request.alert_service or service in observed_entities:
+                gap = AnalysisGap(claim_id=claims[-1].claim_id if claims else "triage",
+                    kind="coverage_unknown", detail=purpose)
+                analysis = analysis.model_copy(update={"gaps": (gap,)})
+        return isinstance(self.route_next(analysis, self.guide_catalog, action), StopDecision)
 
     def _dynamic_output(self, *, allow_tools: bool) -> ToolAction | Candidate | None:
         try:
@@ -366,9 +400,9 @@ class InvestigationRunner:
                 if isinstance(output, Candidate):
                     break
                 before = tuple(self.results)
-                self._collect(output, 'resolve the decisive evidence review gap')
+                stopped = self._collect_proposed(output, 'resolve the decisive evidence review gap')
                 checks += 1
-                if not _has_new_evidence_information(before, self.results[-1]):
+                if stopped or len(self.results) == len(before) or not _has_new_evidence_information(before, self.results[-1]):
                     checks = 3  # An ineffective repeated check cannot start another collection cycle.
                 self._phase(Phase.VERIFY)
                 self.review_feedback = self._candidate_review_feedback()
@@ -410,12 +444,17 @@ class InvestigationRunner:
             claims = ((ClaimRef(claim_id="runtime-candidate", revision=len(self.candidates),
                                 candidate=self.candidates[-1]),) if self.candidates else ())
             analysis = analyze(self.context, claims, self.evidence_ledger, policy_version=POLICY_VERSION)
-            state = InvestigationState(scope=self.context,
-                activity="specialist" if claims else "triage", active_claims=claims,
-                pending_deliveries=tuple(self.pending_deliveries), budget_ref=self.context.run_id)
+            state = (self.workflow_state.model_copy(update={
+                "active_claims": claims, "pending_deliveries": tuple(self.pending_deliveries)})
+                if self.workflow_state is not None else InvestigationState(scope=self.context,
+                    activity="specialist" if claims else "triage", active_claims=claims,
+                    pending_deliveries=tuple(self.pending_deliveries), budget_ref=self.context.run_id))
+            triage_requirements = self._triage_requirements() if self.workflow_state is not None and not claims else ()
+            guides = tuple(result.guide for result in self.results
+                           if getattr(result, "guide", None) is not None)
             package = build_protected_context(state, analysis, self.evidence_ledger,
-                (*analysis.requirements, *self.pending_deliveries), schemas=schemas,
-                limit=min(self.context.budget.input_tokens, remaining - 1))
+                (*analysis.requirements, *triage_requirements, *self.pending_deliveries), schemas=schemas,
+                limit=min(self.context.budget.input_tokens, remaining - 1), guides=guides)
             if isinstance(package, ContextBlocked):
                 self._delivery_unsatisfied(package.reason)
                 raise ContextLimit(package.reason)
@@ -490,6 +529,35 @@ class InvestigationRunner:
         if not allow_tools and isinstance(result.output, ToolAction):
             raise ModelProtocolError("model returned a tool call during candidate-only generation")
         return result.output
+
+    def _triage_requirements(self) -> tuple[ProtectionRequirement, ...]:
+        """Deliver a few cited initial observations before a candidate exists."""
+        requirements = []
+        seen = set()
+        for result in self.results:
+            if result.status != ToolStatus.OK:
+                continue
+            for ref in result.evidence_ids:
+                if ref in seen:
+                    continue
+                seen.add(ref)
+                record = self.evidence_ledger.read(self.context, ref)
+                if record is None or record.content_digest is None:
+                    continue
+                fields = ["source_record_id", "entity",
+                          "event_time" if record.event_time else "validity"]
+                for key in ("signal", "operation", "status", "status_code", "duration_ms"):
+                    if key in record.content:
+                        fields.append(f"content.{key}")
+                receipts = tuple(item.receipt_id for item in
+                                 self.evidence_ledger.receipts_for(self.context, ref))
+                requirements.append(ProtectionRequirement(evidence_id=ref,
+                    required_fields=tuple(fields), receipt_refs=receipts,
+                    atomic_group_id=f"triage:{ref}", content_digest=record.content_digest))
+                break
+            if len(requirements) >= 3:
+                break
+        return tuple(requirements)
 
     def _collect(self, check: ToolAction, purpose: str) -> bool:
         self._ensure_time()
@@ -574,7 +642,8 @@ class InvestigationRunner:
                 stop_reason=decision.reason))
             return decision
         if not self._can_recheck():
-            stopped = StopDecision("final_reserve", tuple(gap.detail for gap in analysis.gaps))
+            reason = "tool_attempt_limit" if not self._tools_left() else "final_reserve"
+            stopped = StopDecision(reason, tuple(gap.detail for gap in analysis.gaps))
             self._emit(InvestigationEvent(self.phase or Phase.COLLECT, "route_stop",
                 stop_reason=stopped.reason))
             return stopped
@@ -644,6 +713,11 @@ class InvestigationRunner:
     def _remember(self, candidate: Candidate) -> None:
         assert self.phase is not None
         self.candidates.append(candidate)
+        if self.workflow_state is not None:
+            claims = tuple(ClaimRef(claim_id=f"candidate-{index}", revision=index,
+                candidate=item) for index, item in enumerate(self.candidates, start=1))
+            self.workflow_state = self.workflow_state.model_copy(update={
+                "active_claims": claims[-3:], "deferred_claims": claims[:-3]})
         self._emit(InvestigationEvent(self.phase, "hypothesis", hypotheses=tuple(self.candidates)))
 
     def _tools_left(self) -> bool:

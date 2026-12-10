@@ -1,6 +1,7 @@
 """Trusted construction of tools, publication rules and review for one run."""
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 from pydantic import model_validator
@@ -13,11 +14,13 @@ from sre_agent.agent.report import ReportPublisher
 from sre_agent.agent.review import review_candidate, review_external_candidate
 from sre_agent.agent.evidence_analysis import POLICY_VERSION, analyze
 from sre_agent.agent.policy import PolicyBundle, build_policy_bundle, review_with_policy
+from sre_agent.agent.context import COUNTER_VERSION
 from sre_agent.agent.strategies import DynamicStrategy, FixedStrategy
 from sre_agent.domain.models import BudgetConfig, Contract, Text
-from sre_agent.domain.investigation import CapabilityCatalog, ClaimRef
+from sre_agent.domain.investigation import CapabilityCatalog, ClaimRef, InvestigationState
 from sre_agent.domain.ports import ToolAction
 from sre_agent.tools.registry import ToolRegistry
+from sre_agent.knowledge.guides import GuideCatalog
 
 
 class RuntimeConfig(Contract):
@@ -30,6 +33,7 @@ class RuntimeConfig(Contract):
     evidence_review: bool = False
     review_policy_version: Text | None = None
     publish_policy_version: Text | None = None
+    guide_mode: Literal["off", "reviewed"] | None = None
 
     @model_validator(mode="after")
     def validate_version(self):
@@ -50,10 +54,23 @@ class RuntimeBundle:
     record_model_inputs: bool
     policy: PolicyBundle | None = None
     capabilities: CapabilityCatalog | None = None
+    guide_catalog: GuideCatalog | None = None
+    protected_context: bool = False
+    estimator_version: str | None = None
+
+    def runner_kwargs(self, context, ledger) -> dict:
+        options = {"reviewer": self.reviewer, "record_model_inputs": self.record_model_inputs}
+        if self.protected_context:
+            options.update(protected_context=True, evidence_ledger=ledger,
+                workflow_state=InvestigationState(scope=context, activity="triage",
+                    budget_ref=context.run_id), capabilities=self.capabilities,
+                guide_catalog=self.guide_catalog)
+        return options
 
 
 def build_runtime(context, reader, ledger, config: RuntimeConfig, *, runbooks=None,
-                  initial_check: ToolAction | None = None) -> RuntimeBundle:
+                  initial_check: ToolAction | None = None,
+                  guide_root: Path | None = None) -> RuntimeBundle:
     if reader.source != config.source_version:
         raise ValueError("runtime source differs from the trusted snapshot")
     if context.software_version != config.prompt_version:
@@ -64,6 +81,14 @@ def build_runtime(context, reader, ledger, config: RuntimeConfig, *, runbooks=No
     public = reader.public_multimodal
     new = config.version == "evidence-loop-v1"
     business = config.version == "business-investigation-v1"
+    if config.guide_mode == "reviewed" and not business:
+        raise ValueError("reviewed guides require the business runtime")
+    guide_catalog = None
+    if business and config.guide_mode == "reviewed":
+        guide_catalog = GuideCatalog(guide_root or Path(__file__).resolve().parents[3]
+                                     / "knowledge/guides")
+        if guide_catalog.version != "business-guides-v1":
+            raise ValueError("business guide version differs from pinned catalog")
     directional = config.version in {"trace-pairs-v2", "evidence-loop-v1"} or (business and external)
     if directional and (not external or not public):
         raise ValueError("new runtime requires an authorized external snapshot")
@@ -73,7 +98,8 @@ def build_runtime(context, reader, ledger, config: RuntimeConfig, *, runbooks=No
     ranked = followup or config.strategy == "B2-ranked"
     tools = ToolRegistry(context, reader, ledger=ledger, runbooks=runbooks,
                          ranked=ranked, followup=followup, semantic_metrics=coverage,
-                         trace_pairs_v2=directional)
+                         trace_pairs_v2=directional, guide_catalog=guide_catalog)
+    capabilities = CapabilityCatalog.from_runtime(context, tools, reader) if business else None
     policy = None
     if business:
         review_version = config.review_policy_version or POLICY_VERSION
@@ -94,7 +120,8 @@ def build_runtime(context, reader, ledger, config: RuntimeConfig, *, runbooks=No
         from sre_agent.agent.validation import validate_candidate
         validator, rule_version = validate_candidate, "local-evidence-v1"
     publisher = ReportPublisher(ledger, validator=validator,
-                                policy_version=policy.version if policy else None)
+                                policy_version=policy.version if policy else None,
+                                workflow=business, capabilities=capabilities)
     reviewer = None
     if business:
         def reviewer(ctx, candidate, results):
@@ -111,9 +138,11 @@ def build_runtime(context, reader, ledger, config: RuntimeConfig, *, runbooks=No
         strategy = FixedStrategy(context.request.alert_service if public else config.fixed_target_service,
                                  public=public)
     else:
-        if ranked and initial_check is None:
+        if business:
+            initial_check = None
+        if ranked and initial_check is None and not business:
             initial_check = ToolAction(name="rank_metrics", arguments={})
         strategy = DynamicStrategy(initial_check, followup, dependencies, coverage)
-    capabilities = CapabilityCatalog.from_runtime(context, tools, reader) if business else None
     return RuntimeBundle(tools, publisher, reviewer, strategy, rule_version,
-                         new or business, policy, capabilities)
+                         new or business, policy, capabilities, guide_catalog,
+                         business, COUNTER_VERSION if business else None)

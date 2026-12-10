@@ -97,13 +97,13 @@ def execute_run(store, row):
         else:
             runbooks = RunbookSearch(root, **options)
     reader = SnapshotReader(observations_root())
-    if settings.runtime_version == "evidence-loop-v1":
+    if settings.runtime_version in {"evidence-loop-v1", "business-investigation-v1"}:
         reader.prepare_traces(settings.dataset_snapshot_id)
     runtime = build_runtime(context, reader, ledger, RuntimeConfig(
         version=settings.runtime_version, source_version=reader.source,
         prompt_version=context.software_version, strategy=settings.strategy,
         budget=context.budget, fixed_target_service=settings.fixed_target_service,
-        evidence_review=settings.evidence_review), runbooks=runbooks,
+        evidence_review=settings.evidence_review, guide_mode=settings.guide_mode), runbooks=runbooks,
         initial_check=ToolAction(name="search_runbooks", arguments={
             "query": context.request.alert[:2000], "service": context.request.alert_service,
         }) if runbooks is not None else None)
@@ -128,9 +128,10 @@ def execute_run(store, row):
         append(payload, evidence)
         seen_receipts.update(receipt_ids)
 
-    outcome = InvestigationRunner(context, tools, model, publisher, reviewer=runtime.reviewer,
-        on_event=on_event, record_model_inputs=settings.evidence_event_version == 2
-        or runtime.record_model_inputs).run(runtime.strategy)
+    runner_options = runtime.runner_kwargs(context, ledger)
+    runner_options["record_model_inputs"] |= settings.evidence_event_version == 2
+    outcome = InvestigationRunner(context, tools, model, publisher, on_event=on_event,
+        **runner_options).run(runtime.strategy)
     for attempt in outcome.model_attempts:
         append({"kind": "model_attempt", **jsonable_encoder(attempt)})
     if publisher.last_validation:

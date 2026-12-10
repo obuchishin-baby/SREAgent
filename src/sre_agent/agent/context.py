@@ -3,7 +3,7 @@ import json
 from sre_agent.domain.models import Candidate, RunContext, TimeWindow, ToolResult
 from sre_agent.domain.investigation import (
     ContextBlocked, ContextManifest, ContextPackage, DeliveryRecord, EvidenceAnalysis,
-    InvestigationState, OmissionRecord, ProtectionRequirement,
+    GuideSpec, InvestigationState, OmissionRecord, ProtectionRequirement,
 )
 from sre_agent.storage.evidence import EvidenceLedger
 
@@ -301,6 +301,7 @@ def _text_excerpt(record, requirement: ProtectionRequirement) -> dict | None:
 def build_protected_context(
     state: InvestigationState, analysis: EvidenceAnalysis, evidence_reader: EvidenceLedger,
     delivery_plan: tuple[ProtectionRequirement, ...], *, schemas: list[dict], limit: int,
+    guides: tuple[GuideSpec, ...] = (),
 ) -> ContextPackage | ContextBlocked:
     """Project analyzer-selected fields into a bounded, auditable model input."""
     from sre_agent.agent.evidence_analysis import current_revisions
@@ -402,7 +403,8 @@ def build_protected_context(
                "analysis_revision": analysis.revision.model_dump(mode="json"),
                "conditions": [item.model_dump(mode="json") for item in analysis.conditions],
                "gaps": [item.model_dump(mode="json") for item in analysis.gaps],
-               "evidence": evidence, "receipts": used_receipts}
+               "evidence": evidence, "receipts": used_receipts,
+               "guides": [guide.model_dump(mode="json") for guide in guides]}
     messages = ({"role": "system", "content": SYSTEM_RULES},
                 {"role": "user", "content": encode(payload)})
     usage = estimate_tokens(messages, schemas,
@@ -411,5 +413,6 @@ def build_protected_context(
         return ContextBlocked(reason="context_limit", unsatisfied_requirements=tuple(planned),
                               suggested_scope=tuple(claim.claim_id for claim in state.active_claims))
     manifest = ContextManifest(analysis_revision=analysis.revision, estimator_version=COUNTER_VERSION,
-        delivered=tuple(delivered), omitted=tuple(dict.fromkeys(omitted)))
+        delivered=tuple(delivered), omitted=tuple(dict.fromkeys(omitted)),
+        guides_included=tuple(f"{guide.guide_id}@{guide.version}:{guide.sha256}" for guide in guides))
     return ContextPackage(messages=messages, manifest=manifest, estimated_usage=usage)

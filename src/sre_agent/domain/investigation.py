@@ -115,6 +115,7 @@ class ContextManifest(Contract):
     estimator_version: Text
     delivered: tuple[DeliveryRecord, ...] = ()
     omitted: tuple[OmissionRecord, ...] = ()
+    guides_included: tuple[Text, ...] = ()
     request_id: Text | None = None
     payload_digest: Text | None = None
 

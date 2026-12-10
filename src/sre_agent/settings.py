@@ -19,7 +19,8 @@ class RunSettings(Contract):
     model: Text = "scripted-m0"
     prompt_version: Text = PROMPT_VERSION
     strategy: Literal["B1", "B2", "B2-coverage"] = "B2"
-    runtime_version: Literal["legacy-v1", "evidence-loop-v1"] = "legacy-v1"
+    runtime_version: Literal["legacy-v1", "evidence-loop-v1", "business-investigation-v1"] = "legacy-v1"
+    guide_mode: Literal["off", "reviewed"] = "off"
     evidence_review: bool = False
     fixed_target_service: Text = "database"
     evidence_event_version: Literal[1, 2] = 1
@@ -27,6 +28,11 @@ class RunSettings(Contract):
 
     @model_validator(mode="after")
     def validate_runtime(self):
+        if self.runtime_version == "business-investigation-v1" and (
+                self.strategy != "B2-coverage" or self.evidence_event_version != 2):
+            raise ValueError("business runtime requires coverage strategy and versioned evidence events")
+        if self.guide_mode != "off" and self.runtime_version != "business-investigation-v1":
+            raise ValueError("reviewed guides require business runtime")
         if self.runtime_version == "evidence-loop-v1" and (
                 self.strategy != "B2-coverage" or self.evidence_event_version != 2
                 or self.software_version != "ops-lite-v2"):
@@ -60,6 +66,7 @@ def trusted_settings() -> dict:
         model=os.getenv("SRE_MODEL", "") if mode == "deepseek" else "scripted-m0",
         strategy=os.getenv("SRE_STRATEGY", "B2"),
         runtime_version=runtime_version,
+        guide_mode=os.getenv("SRE_GUIDE_MODE", "off"),
         software_version=os.getenv("SRE_SOFTWARE_VERSION", "0.1.0"),
         evidence_event_version=int(os.getenv("SRE_EVIDENCE_EVENT_VERSION", "1")),
         knowledge_mode=knowledge_mode,

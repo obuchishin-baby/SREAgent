@@ -22,6 +22,22 @@ uv run --locked python scripts/probe_dependencies.py
 
 探测所需环境变量和数据库、模型结果见 [G0 依赖探测](docs/g0-dependency-probe.md)。默认测试不连接外部服务；只有准备好隔离数据库或模型凭据后，才分别用 `uv run --locked pytest -m integration` 或 `uv run --locked pytest -m live` 运行相应测试。
 
+## 调查工作流试用配置
+
+`business-investigation-v1` 必须显式选择；原有 `legacy-v1` 默认值和历史任务配置保持不变。worker 读取服务端固定的快照、授权服务和预算。对于已准备调用链索引的 `ops-lite-v2` 快照，可在启动 worker 前设置：
+
+```powershell
+$env:SRE_RUNTIME_VERSION = "business-investigation-v1"
+$env:SRE_STRATEGY = "B2-coverage"
+$env:SRE_SOFTWARE_VERSION = "ops-lite-v2"
+$env:SRE_EVIDENCE_EVENT_VERSION = "2"
+$env:SRE_GUIDE_MODE = "reviewed"  # 或 "off"
+```
+
+新配置共用一次运行的工具、模型、时间和最终报告预算；审核指南与普通知识检索分别由 `SRE_GUIDE_MODE` 和 `SRE_KNOWLEDGE_MODE` 控制。指南只提供检查建议，实际工具和范围仍由快照能力目录及授权校验。报告中的观察事实保留证据 ID，未取得的能力、采样或预算限制单列；旧报告缺少这些新字段时解释为 `not_recorded`。
+
+回退新任务时将 `SRE_RUNTIME_VERSION` 设回 `legacy-v1`，并将 `SRE_GUIDE_MODE` 设为 `off`；已保存任务仍按各自原配置回放。当前能力来自冻结只读快照，生产健康对照窗口、发布变更流及未接入的业务系统不在已验证范围内。独立事故组的真实模型效果尚需另行验收。
+
 ## 模块
 
 - `src/sre_agent/domain/`：请求、预算、证据和报告契约，以及生成、工具和 Embedding 接口。
