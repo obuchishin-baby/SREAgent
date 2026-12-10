@@ -226,6 +226,12 @@ class DeepSeekModel:
         self._config = config
         self._transport = transport
 
+    def wire_input(self, messages: Sequence[Message], tool_schemas: Sequence[Message]):
+        return ([protocol_instruction(bool(tool_schemas)), *messages],
+            wire_tools(tool_schemas, propagation=self._config.propagation,
+                allowed_services=allowed_services_from_messages(messages),
+                allowed_indicators=observed_metric_signals_from_messages(messages)))
+
     def generate(
         self, messages: Sequence[Message], tool_schemas: Sequence[Message], remaining_tokens: int,
     ) -> GenerationResponse:
@@ -238,11 +244,11 @@ class DeepSeekModel:
             raise ModelBudgetExhausted("model token budget exhausted")
         allowed_services = allowed_services_from_messages(messages)
         allowed_indicators = observed_metric_signals_from_messages(messages)
+        wire_messages, wire_schemas = self.wire_input(messages, tool_schemas)
         body = {
             "model": self._config.model,
-            "messages": [protocol_instruction(bool(tool_schemas)), *messages],
-            "tools": wire_tools(tool_schemas, propagation=self._config.propagation, allowed_services=allowed_services,
-                                allowed_indicators=allowed_indicators),
+            "messages": wire_messages,
+            "tools": wire_schemas,
             "tool_choice": {
                 "type": "function", "function": {"name": STEP_TOOL if tool_schemas else CANDIDATE_TOOL},
             },
@@ -360,6 +366,10 @@ class RepairingModel:
         self._model = model
         self._repaired = False
         self._attempts: list[ModelAttempt] = []
+
+    def wire_input(self, messages: Sequence[Message], tool_schemas: Sequence[Message]):
+        converter = getattr(self._model, "wire_input", None)
+        return converter(messages, tool_schemas) if converter else (list(messages), list(tool_schemas))
 
     @property
     def attempts(self) -> tuple[ModelAttempt, ...]:

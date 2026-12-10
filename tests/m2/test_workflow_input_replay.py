@@ -1,6 +1,7 @@
 """Model input events can be replayed without running tools or the model."""
 
 from hashlib import sha256
+import json
 
 import pytest
 from fastapi.encoders import jsonable_encoder
@@ -69,3 +70,33 @@ def test_tampered_payload_digest_is_rejected():
                  "claim_revision": "c", "policy_version": "p"}, "estimator_version": "v"}}
     with pytest.raises(ValueError, match="digest"):
         rebuild_model_input([event], [], "r1")
+
+
+def test_deepseek_input_event_replays_actual_wire_messages_and_tools():
+    from sre_agent.agent.model import DeepSeekConfig, DeepSeekModel
+    scope, ledger, ref, _ = _log_case()
+    sent = []
+    def transport(request, timeout):
+        sent.append(json.loads(request.data))
+        return {"choices": [{"message": {"tool_calls": [{"type": "function",
+            "function": {"name": "submit_candidate", "arguments": json.dumps({
+                "root_cause_entity": "app", "status": "insufficient_evidence"})}}]}}]}
+    class Tools:
+        attempts = 0
+        def schemas(self):
+            return []
+        def dispatch(self, name, arguments):
+            self.attempts += 1
+            return read_evidence(ledger, scope, EvidenceQuery.model_validate(arguments))
+    runner = InvestigationRunner(scope, Tools(),
+        DeepSeekModel(DeepSeekConfig("test", "fake"), transport=transport),
+        lambda *args: None, protected_context=True, evidence_ledger=ledger,
+        record_model_inputs=True)
+    runner.budget = RunBudget(scope.budget)
+    runner.phase = Phase.VERIFY
+    runner._collect(ToolAction(name="read_evidence", arguments={"evidence_id": ref,
+        "field_paths": ["content.message"], "max_bytes": 64}), "read excerpt")
+    runner._generate(allow_tools=False)
+    event = next(item for item in runner.events if item.kind == "model_input")
+    assert event.input_payload["messages"] == sent[0]["messages"]
+    assert event.input_payload["schemas"] == sent[0]["tools"]

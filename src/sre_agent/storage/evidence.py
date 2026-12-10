@@ -84,6 +84,10 @@ class EvidenceLedger:
                      and (not receipt.evidence_ids or all(self.read(context, ref) is not None
                                                           for ref in receipt.evidence_ids)))
 
+    def all_evidence(self, context: RunContext) -> tuple[Evidence, ...]:
+        return tuple(record for (run_id, _), record in self._records.items()
+                     if run_id == context.run_id and self.read(context, record.evidence_id) is not None)
+
     @classmethod
     def restore(cls, context: RunContext, records: Iterable[Mapping], events: Iterable[Mapping]):
         ledger = cls()

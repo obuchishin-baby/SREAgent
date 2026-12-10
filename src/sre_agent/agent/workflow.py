@@ -91,11 +91,18 @@ def action_scope_error(action: ToolAction, scope: RunContext,
     if not matches:
         return "capability_unavailable"
     arguments = action.arguments
-    service = arguments.get("service")
-    if not isinstance(service, str) or service not in scope.allowed_services:
+    if action.name == "read_evidence":
+        return None if isinstance(arguments.get("evidence_id"), str) else "invalid_evidence_reference"
+    services = ((arguments.get("caller"), arguments.get("callee"))
+                if action.name == "query_trace_pairs" else (arguments.get("service"),))
+    if any(not isinstance(service, str) or service not in scope.allowed_services
+           for service in services):
         return "entity_outside_scope"
-    if not any(service in item.entities for item in matches):
+    if not any(all(service in item.entities for service in services) for item in matches):
         return "entity_outside_capability"
+    if action.name in {"get_dependencies", "inspect_trace_changes",
+                       "inspect_metric_changes", "search_runbooks"}:
+        return None
     start, end = arguments.get("window_start"), arguments.get("window_end")
     if not isinstance(start, str) or not isinstance(end, str):
         return "window_missing"
@@ -133,6 +140,26 @@ def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
             return StopDecision(error, tuple(gap.detail for gap in gaps))
         if relevant_gap is None:
             return StopDecision("undeclared_relevance")
+        if model_action.name == "read_evidence":
+            referenced = {ref for gap in analysis.gaps for ref in gap.evidence_refs}
+            referenced.update(ref for group in analysis.groups for ref in group.evidence_refs)
+            referenced.update(item.evidence_id for item in analysis.requirements)
+            if model_action.arguments["evidence_id"] not in referenced:
+                return StopDecision("undeclared_relevance", tuple(gap.detail for gap in gaps))
+        related = {state.scope.request.alert_service}
+        for claim in state.active_claims:
+            supported = {ref for group in analysis.groups
+                         if group.claim_id == claim.claim_id and group.role == "support"
+                         for ref in group.evidence_refs}
+            if supported.intersection(claim.candidate.supporting_evidence_ids):
+                related.add(claim.candidate.root_cause_entity)
+            for edge in claim.candidate.propagation_edges:
+                if supported.intersection(edge.evidence_ids):
+                    related.update((edge.source, edge.target))
+        target = model_action.arguments.get("callee") if model_action.name == "query_trace_pairs" \
+                 else model_action.arguments.get("service")
+        if isinstance(target, str) and target not in related:
+            return StopDecision("undeclared_relevance", tuple(gap.detail for gap in gaps))
         key = semantic_query_key(model_action, capabilities.version, state.scope)
         consecutive = 0
         for check in reversed(state.checks):
@@ -141,7 +168,10 @@ def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
             consecutive += 1
         if consecutive >= 2:
             return StopDecision("no_gain_branch_limit", tuple(gap.detail for gap in gaps))
-        activity = "cross_domain" if contradictions and state.activity == "specialist" else state.activity
+        activity = ("cross_domain" if contradictions and
+                    (state.activity == "specialist" or
+                     (state.activity == "triage" and state.active_claims))
+                    else state.activity)
         return ScheduledCheck(model_action, relevant_gap.detail, activity,
                               relevant_gap.kind, relevant_gap.claim_id)
 

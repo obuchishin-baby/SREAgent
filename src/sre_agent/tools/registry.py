@@ -86,9 +86,25 @@ class ToolRegistry:
         authorized = set(case.get("allowed_services", context.allowed_services)) & context.allowed_services
         window = TimeWindow.model_validate(case["window"])
         entries = []
-        for tool_name, (modality, schema, _) in self._definitions.items():
-            if (tool_name not in advertised or case.get("modalities", {}).get(modality) != "available"
-                    or not authorized):
+        definitions = {name: (modality, schema) for name, (modality, schema, _)
+                       in self._definitions.items()}
+        definitions.update({
+            "get_dependencies": ("dependencies", DependencyQuery),
+            "inspect_trace_changes": ("trace_changes", DependencyQuery),
+            "query_trace_pairs": ("trace_pairs", TracePairQuery),
+            "rank_metrics": ("ranked_metrics", MetricsQuery),
+            "inspect_metric_changes": ("metric_changes", MetricsQuery),
+            "read_evidence": ("evidence", EvidenceQuery),
+            "search_runbooks": ("runbooks", RunbookQuery),
+            "load_investigation_guide": ("guides", GuideLoadQuery),
+        })
+        for tool_name, (modality, schema) in definitions.items():
+            source_modality = ("traces" if modality in {"dependencies", "trace_changes", "trace_pairs"}
+                               else "metrics" if modality in {"ranked_metrics", "metric_changes"}
+                               else modality)
+            if (tool_name not in advertised or not authorized or
+                    (source_modality not in {"evidence", "runbooks", "guides"} and
+                     case.get("modalities", {}).get(source_modality) != "available")):
                 continue
             entries.append(Capability(name=modality, tool_name=tool_name,
                 tool_version=f"{reader.source}:tool-schema-v1", data_source=reader.source,

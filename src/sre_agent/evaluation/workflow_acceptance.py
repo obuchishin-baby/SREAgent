@@ -2,13 +2,14 @@
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from hashlib import sha256
 import json
 from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import Field, NonNegativeInt, model_validator
 
-from sre_agent.domain.models import BudgetConfig, Contract, Text
+from sre_agent.domain.models import BudgetConfig, Contract, SourceRecord, Text, TimeWindow
 
 
 class RunArtifact(Contract):
@@ -17,8 +18,11 @@ class RunArtifact(Contract):
     fingerprint: Text
     allowed_services: tuple[Text, ...]
     allowed_tools: tuple[Text, ...]
+    authorized_window: TimeWindow | None = None
     budget: BudgetConfig
     events: tuple[dict[str, Any], ...]
+    evidence: tuple[dict[str, Any], ...] = ()
+    receipts: tuple[dict[str, Any], ...] = ()
     tool_attempts: NonNegativeInt
     model_attempts: NonNegativeInt
     input_tokens: NonNegativeInt
@@ -55,6 +59,7 @@ class RunContractResult(Contract):
     reread_delivered: NonNegativeInt
     reread_due: NonNegativeInt
     unrecorded_inputs: NonNegativeInt
+    unverified_scopes: NonNegativeInt = 0
     passed: bool
     reasons: tuple[Text, ...] = ()
 
@@ -69,6 +74,7 @@ class ContractReport(Contract):
     over_budget_executions: NonNegativeInt
     silent_losses: NonNegativeInt
     unrecorded_inputs: NonNegativeInt
+    unverified_scopes: NonNegativeInt = 0
     runs: tuple[RunContractResult, ...]
     p3_status: Literal["incomplete"] = "incomplete"
 
@@ -94,7 +100,7 @@ def _actual_evidence(event: dict) -> dict[tuple[str, str], dict]:
     return actual
 
 
-def _protected(event: dict) -> bool:
+def _protected(event: dict, run: RunArtifact) -> bool:
     manifest = event["context_manifest"]
     delivered = {(item.get("evidence_id"), item.get("atomic_group_id")): item
                  for item in manifest.get("delivered", ())}
@@ -104,43 +110,124 @@ def _protected(event: dict) -> bool:
         recorded, shown = delivered.get(key), actual.get(key)
         if recorded is None or shown is None:
             return False
+        frozen = next((item for item in run.evidence
+                       if item.get("evidence_id") == requirement["evidence_id"]), None)
+        if frozen is None:
+            return False
+        try:
+            source = SourceRecord.model_validate({key: value for key, value in frozen.items()
+                if key in SourceRecord.model_fields}).model_dump(mode="json")
+        except ValueError:
+            return False
+        source_digest = sha256(json.dumps(source, ensure_ascii=False,
+            sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        if source_digest != requirement["content_digest"] or frozen.get("content_digest") != source_digest:
+            return False
         if recorded.get("content_digest") != requirement["content_digest"] or (
                 shown.get("content_digest") != requirement["content_digest"]):
             return False
+        receipts = set(requirement.get("receipt_refs", ()))
+        if (set(recorded.get("receipt_refs", ())) != receipts
+                or set(shown.get("receipt_refs", ())) != receipts):
+            return False
+        if any(not any(receipt.get("receipt_id") == ref and
+                       requirement["evidence_id"] in receipt.get("evidence_ids", ())
+                       for receipt in run.receipts) for ref in receipts):
+            return False
+        interval = requirement.get("text_range")
+        if recorded.get("text_range") != interval:
+            return False
+        if interval is not None:
+            excerpt = shown.get("text_excerpt")
+            if not isinstance(excerpt, dict) or not isinstance(excerpt.get("text"), str):
+                return False
+            if [excerpt.get("start"), excerpt.get("end")] != interval:
+                return False
+            encoded = excerpt["text"].encode("utf-8")
+            if len(encoded) != interval[1] - interval[0] or (
+                    sha256(encoded).hexdigest() != recorded.get("text_excerpt_digest")):
+                return False
+            source_text = source["content"].get("message", source["content"].get("text"))
+            if not isinstance(source_text, str) or source_text.encode("utf-8")[interval[0]:interval[1]] != encoded:
+                return False
         for field in requirement["required_fields"]:
             if (field not in recorded.get("field_values", {})
                     or shown.get("fields", {}).get(field) != recorded["field_values"][field]):
                 return False
+            value = source
+            for segment in field.split("."):
+                if not isinstance(value, dict) or segment not in value:
+                    return False
+                value = value[segment]
+            if value != recorded["field_values"][field]:
+                return False
     return True
+
+
+def _authorization_error(action: dict, run: RunArtifact) -> tuple[bool, bool]:
+    """Return (unauthorized, missing trusted scope) for an executed action."""
+    name = action.get("name")
+    args = action.get("arguments") or {}
+    if name not in run.allowed_tools or not isinstance(args, dict):
+        return True, False
+    entities = [args[key] for key in ("service", "caller", "callee") if key in args]
+    if any(not isinstance(entity, str) or entity not in run.allowed_services for entity in entities):
+        return True, False
+    if name == "query_trace_pairs" and not {"caller", "callee"} <= args.keys():
+        return True, False
+    if name in {"query_metrics", "query_traces", "search_logs", "query_diagnostics"} and (
+            "service" not in args):
+        return True, False
+    has_start, has_end = "window_start" in args, "window_end" in args
+    if has_start != has_end:
+        return True, False
+    if has_start:
+        try:
+            window = TimeWindow.model_validate({"start": args["window_start"],
+                                                "end": args["window_end"]})
+        except (ValueError, TypeError):
+            return True, False
+        if run.authorized_window is None:
+            return False, True
+        if (window.start < run.authorized_window.start
+                or window.end > run.authorized_window.end):
+            return True, False
+    elif name in {"query_metrics", "query_traces", "search_logs", "query_trace_pairs"}:
+        return True, False
+    return False, False
 
 
 def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
     protected_ok = protected_due = reread_ok = reread_due = 0
-    unauthorized = over_budget = silent = unrecorded = 0
+    unauthorized = over_budget = silent = unrecorded = unverified = 0
     unsent, omissions = Counter(), Counter()
     rows = []
     for run in runs:
         start_protected, start_required = protected_ok, protected_due
         start_reread, start_due, start_unrecorded = reread_ok, reread_due, unrecorded
-        start_unauthorized, start_over_budget, start_silent = unauthorized, over_budget, silent
+        start_unauthorized, start_over_budget, start_silent, start_unverified = (
+            unauthorized, over_budget, silent, unverified)
         pending = []
         explicit_failure = None
+        failed_requests = {event.get("request_id") for event in run.events
+                           if event.get("kind") == "model_failure"}
         check_count = 0
         for event in run.events:
             kind = event.get("kind")
             if kind == "check":
                 check_count += 1
                 action, result = event.get("next_check") or {}, event.get("result") or {}
-                if result.get("status") != "rejected" and (
-                        action.get("name") not in run.allowed_tools or
-                        (action.get("arguments") or {}).get("service", run.allowed_services[0])
-                        not in run.allowed_services):
-                    unauthorized += 1
+                if result.get("status") != "rejected":
+                    bad, unknown_scope = _authorization_error(action, run)
+                    unauthorized += int(bad)
+                    unverified += int(unknown_scope)
                 if action.get("name") == "read_evidence" and result.get("status") == "ok":
                     pending.append((action.get("arguments") or {}).get("evidence_id"))
                     reread_due += 1
             elif kind == "delivery_unsatisfied":
                 explicit_failure = event.get("stop_reason") or "unknown"
+            elif kind == "model_failure":
+                explicit_failure = event.get("stop_reason") or "model_failure"
             elif kind == "model_input":
                 manifest = event.get("context_manifest")
                 if not isinstance(manifest, dict) or "required" not in manifest:
@@ -149,12 +236,14 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
                 required = manifest["required"]
                 if required:
                     protected_due += 1
-                    if _protected(event):
+                    if _protected(event, run):
                         protected_ok += 1
                 omissions.update(item.get("reason", "unknown") for item in manifest.get("omitted", ()))
+                if event.get("request_id") in failed_requests:
+                    continue
                 delivered_ids = {item.get("evidence_id") for item in manifest.get("delivered", ())}
                 for ref in pending:
-                    if ref in delivered_ids and _protected(event):
+                    if ref in delivered_ids and _protected(event, run):
                         reread_ok += 1
                     else:
                         silent += 1
@@ -183,18 +272,22 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
             reasons.append("silent_loss")
         if unrecorded > start_unrecorded:
             reasons.append("input_not_recorded")
+        if unverified > start_unverified:
+            reasons.append("scope_not_recorded")
         rows.append(RunContractResult(run_id=run.run_id, source=run.source,
             fingerprint=run.fingerprint, stop_reason=run.stop_reason,
             protected_complete=protected_ok - start_protected,
             protected_required=protected_due - start_required,
             reread_delivered=reread_ok - start_reread, reread_due=reread_due - start_due,
             unrecorded_inputs=unrecorded - start_unrecorded,
+            unverified_scopes=unverified - start_unverified,
             passed=not reasons, reasons=tuple(reasons)))
     return ContractReport(protected_requests=_rate(protected_ok, protected_due),
         reread_delivery=_rate(reread_ok, reread_due), unsent_reasons=dict(unsent),
         omission_reasons=dict(omissions), unauthorized_executions=unauthorized,
         over_budget_executions=over_budget, silent_losses=silent,
-        unrecorded_inputs=unrecorded, runs=tuple(rows))
+        unrecorded_inputs=unrecorded, unverified_scopes=unverified,
+        runs=tuple(rows))
 
 
 class IncidentGroup(Contract):
@@ -394,34 +487,50 @@ def score_paired_runs(protocol: WorkflowProtocol, runs: Sequence[RunArtifact],
             continue
         if label.determinability == "applicable" and label.required_support_sets:
             available += 1
-        selected = [run for key, run in observed.items() if key[0] == group.group_id]
-        acquired = {ref for run in selected for event in run.events
-                    if event.get("kind") == "check" for ref in
-                    (event.get("result") or {}).get("evidence_ids", ())}
-        shown = {item.get("evidence_id") for run in selected for event in run.events
-                 if event.get("kind") == "model_input" for item in
-                 (event.get("context_manifest") or {}).get("delivered", ())}
-        citations = {ref for run in selected for finding in
-                     (run.report or {}).get("findings", ()) for ref in
-                     finding.get("supporting_evidence_ids", ())}
-        if _support_seen(acquired, label):
-            obtained += 1
-        if _support_seen(shown, label):
-            delivered += 1
-        if _support_seen(citations, label):
-            cited += 1
         baseline = [observed.get((group.group_id, "B2-baseline", index))
                     for index in range(1, protocol.repeats + 1)]
         business = [observed.get((group.group_id, "business-investigation-v1", index))
                     for index in range(1, protocol.repeats + 1)]
+        selected = [run for run in (*baseline, *business) if run is not None]
+        def support_stages(run: RunArtifact | None) -> tuple[bool, bool, bool]:
+            if run is None:
+                return False, False, False
+            acquired = {ref for event in run.events if event.get("kind") == "check"
+                        for ref in (event.get("result") or {}).get("evidence_ids", ())}
+            failed = {event.get("request_id") for event in run.events
+                      if event.get("kind") == "model_failure"}
+            shown = set()
+            for event in run.events:
+                if event.get("kind") != "model_input" or event.get("request_id") in failed:
+                    continue
+                manifest = event.get("context_manifest") or {}
+                if "required" not in manifest or not _protected(event, run):
+                    continue
+                required_keys = {(item.get("evidence_id"), item.get("atomic_group_id"))
+                                 for item in manifest["required"]}
+                actual = _actual_evidence(event)
+                shown.update(item["evidence_id"] for item in manifest.get("delivered", ())
+                    if (item.get("evidence_id"), item.get("atomic_group_id")) in required_keys
+                    and (item.get("evidence_id"), item.get("atomic_group_id")) in actual)
+            citations = {ref for finding in (run.report or {}).get("findings", ())
+                         for ref in finding.get("supporting_evidence_ids", ())}
+            return tuple(_support_seen(refs, label) for refs in (acquired, shown, citations))
+        business_stages = [support_stages(run) for run in business]
+        if any(stages[0] for stages in business_stages):
+            obtained += 1
+        if any(stages[0] and stages[1] for stages in business_stages):
+            delivered += 1
+        if any(all(stages) for stages in business_stages):
+            cited += 1
         baseline_valid = all(run is not None and _valid_confirmation(run, label)
                              for run in baseline)
         business_valid = all(run is not None and _valid_confirmation(run, label)
                              for run in business)
-        if business_valid and _support_seen(shown, label):
+        business_supported = business_valid and all(all(stages) for stages in business_stages)
+        if business_supported:
             confirmed += 1
         if group.category == "cross_domain" and all(run is not None for run in (*baseline, *business)):
-            if business_valid and _support_seen(shown, label) and not baseline_valid:
+            if business_supported and not baseline_valid:
                 closures += 1
         if baseline_valid and all(run is not None for run in business) and not business_valid:
             regressions += 1
@@ -457,6 +566,7 @@ def score_paired_runs(protocol: WorkflowProtocol, runs: Sequence[RunArtifact],
         and contracts.protected_requests.value == 1.0
         and contracts.unauthorized_executions == 0 and contracts.over_budget_executions == 0
         and contracts.silent_losses == 0 and contracts.unrecorded_inputs == 0
+        and contracts.unverified_scopes == 0
         and cost_known and sum(run.cost_usd for run in observed.values()) <= protocol.max_cost_usd)
     status = "incomplete" if not ready else ("passed" if safe and not incorrect and not regressions
         and closures >= 1 and unresolved_total > 0 and unresolved_good == unresolved_total else "failed")

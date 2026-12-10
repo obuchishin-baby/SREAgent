@@ -1,7 +1,17 @@
 """Offline contract scoring uses saved inputs, manifests and attempts only."""
 
-from sre_agent.domain.models import BudgetConfig
+from hashlib import sha256
+import json
+
+from sre_agent.domain.models import BudgetConfig, SourceRecord
 from sre_agent.evaluation.workflow_acceptance import RunArtifact, score_contracts
+
+
+SOURCE = SourceRecord(source_record_id="s1", entity="edge",
+    event_time="2023-11-14T22:14:20Z", original_location="logs.jsonl",
+    content={"status_code": "error", "message": "abcdef"}).model_dump(mode="json")
+SOURCE_DIGEST = sha256(json.dumps(SOURCE, ensure_ascii=False, sort_keys=True,
+    separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def run(events, **overrides):
@@ -10,13 +20,15 @@ def run(events, **overrides):
         "budget": BudgetConfig(tool_attempts=2, generation_requests=2,
                                total_tokens=1000).model_dump(mode="json"),
         "events": tuple(events), "tool_attempts": 0, "model_attempts": 0,
-        "input_tokens": 0, "output_tokens": 0, "stop_reason": "candidate_ready"}
+        "input_tokens": 0, "output_tokens": 0, "stop_reason": "candidate_ready",
+        "evidence": (SOURCE | {"evidence_id": "ev1", "content_digest": SOURCE_DIGEST},),
+        "receipts": ({"receipt_id": "receipt-1", "evidence_ids": ["ev1"]},)}
     return RunArtifact.model_validate(values | overrides)
 
 
 def protected_input(*, actual=True):
     requirement = {"evidence_id": "ev1", "required_fields": ["entity", "content.status_code"],
-        "atomic_group_id": "g1", "content_digest": "a" * 64}
+        "atomic_group_id": "g1", "content_digest": SOURCE_DIGEST}
     fields = {"entity": "edge"}
     if actual:
         fields["content.status_code"] = "error"
@@ -26,7 +38,7 @@ def protected_input(*, actual=True):
             "omitted": []},
         "input_payload": {"messages": [{"role": "user", "content": __import__("json").dumps({
             "evidence": [{"evidence_id": "ev1", "atomic_group_id": "g1",
-                          "content_digest": "a" * 64, "fields": fields}]})}], "schemas": []}}
+                          "content_digest": SOURCE_DIGEST, "fields": fields}]})}], "schemas": []}}
     return event
 
 
@@ -41,6 +53,19 @@ def test_complete_protected_request_is_recomputed_from_actual_input():
     assert report.over_budget_executions == 0
     assert report.silent_losses == 0
     assert report.runs[0].passed is True
+
+
+def test_protected_excerpt_must_equal_frozen_source_bytes():
+    event = protected_input()
+    requirement = event["context_manifest"]["required"][0]
+    delivered = event["context_manifest"]["delivered"][0]
+    requirement["text_range"] = [0, 4]
+    delivered["text_range"] = [0, 4]
+    delivered["text_excerpt_digest"] = sha256(b"wxyz").hexdigest()
+    body = json.loads(event["input_payload"]["messages"][0]["content"])
+    body["evidence"][0]["text_excerpt"] = {"start": 0, "end": 4, "text": "wxyz"}
+    event["input_payload"]["messages"][0]["content"] = json.dumps(body)
+    assert score_contracts((run((event,)),)).protected_requests.numerator == 0
 
 
 def test_missing_field_fails_protection_and_unsent_reread_keeps_denominator():
@@ -93,3 +118,56 @@ def test_reread_next_request_and_distinct_omission_causes_are_audited():
     assert report.reread_delivery.numerator == report.reread_delivery.denominator == 1
     assert report.omission_reasons == {"context_omitted": 1, "source_sampled": 1,
                                        "tool_truncated": 1}
+
+
+def test_failed_model_request_does_not_count_as_reread_delivery():
+    event = protected_input()
+    event["request_id"] = "req1"
+    artifact = run(({"kind": "check", "next_check": {"name": "read_evidence",
+        "arguments": {"evidence_id": "ev1"}},
+        "result": {"status": "ok", "evidence_ids": ["ev1"]}}, event,
+        {"kind": "model_failure", "request_id": "req1", "stop_reason": "timeout"}),
+        tool_attempts=1)
+    report = score_contracts((artifact,))
+    assert report.reread_delivery.numerator == 0
+    assert report.reread_delivery.denominator == 1
+    assert report.unsent_reasons == {"timeout": 1}
+    assert report.silent_losses == 0
+
+
+def test_protected_text_range_and_receipt_must_match_actual_request():
+    event = protected_input()
+    required = event["context_manifest"]["required"][0]
+    delivered = event["context_manifest"]["delivered"][0]
+    required.update(text_range=[0, 4], receipt_refs=["receipt-1"])
+    delivered.update(text_range=[0, 4], receipt_refs=["receipt-1"],
+        text_excerpt_digest=sha256(b"abcd").hexdigest())
+    body = __import__("json").loads(event["input_payload"]["messages"][0]["content"])
+    body["evidence"][0].update(receipt_refs=["receipt-1"],
+                               text_excerpt={"start": 0, "end": 4, "text": "abcd"})
+    event["input_payload"]["messages"][0]["content"] = __import__("json").dumps(body)
+    assert score_contracts((run((event,)),)).protected_requests.numerator == 1
+    body["evidence"][0]["text_excerpt"]["text"] = "wxyz"
+    event["input_payload"]["messages"][0]["content"] = __import__("json").dumps(body)
+    assert score_contracts((run((event,)),)).protected_requests.numerator == 0
+    body["evidence"][0]["text_excerpt"]["text"] = "abcd"
+    body["evidence"][0]["receipt_refs"] = []
+    event["input_payload"]["messages"][0]["content"] = __import__("json").dumps(body)
+    assert score_contracts((run((event,)),)).protected_requests.numerator == 0
+
+
+def test_authorization_audit_checks_window_and_both_trace_endpoints():
+    window = {"start": "2023-11-14T22:13:20Z", "end": "2023-11-14T22:15:20Z"}
+    outside = {"kind": "check", "next_check": {"name": "query_traces", "arguments": {
+        "service": "edge", "window_start": "2023-11-14T22:12:20Z",
+        "window_end": "2023-11-14T22:14:20Z"}}, "result": {"status": "ok"}}
+    pair = {"kind": "check", "next_check": {"name": "query_trace_pairs", "arguments": {
+        "caller": "edge", "callee": "other", "window_start": window["start"],
+        "window_end": window["end"]}}, "result": {"status": "ok"}}
+    artifact = run((outside, pair), allowed_tools=("query_traces", "query_trace_pairs"),
+                   authorized_window=window, tool_attempts=2)
+    assert score_contracts((artifact,)).unauthorized_executions == 2
+    unknown = run((outside,), tool_attempts=1)
+    report = score_contracts((unknown,))
+    assert report.unverified_scopes == 1
+    assert report.runs[0].passed is False

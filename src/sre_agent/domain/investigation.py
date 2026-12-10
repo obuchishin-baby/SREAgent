@@ -101,6 +101,7 @@ class DeliveryRecord(Contract):
     atomic_group_id: Text
     content_digest: Text
     field_values: dict[str, JsonValue] = Field(default_factory=dict)
+    text_excerpt_digest: Text | None = None
 
 
 class OmissionRecord(Contract):

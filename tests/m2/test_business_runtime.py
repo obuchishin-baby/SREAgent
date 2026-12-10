@@ -97,6 +97,10 @@ def test_worker_and_evaluation_use_same_business_runtime_and_report(tmp_path, mo
     assert evaluated["report"]["status"] == store.finished["report"]["status"]
     assert eval_model.calls == worker_model.calls
     assert any(event["kind"] == "route" for event in evaluated["events"])
+    assert evaluated["evidence"] and all(item["content_digest"]
+        for item in evaluated["evidence"])
+    assert evaluated["query_receipts"] and all(item["receipt_id"]
+        for item in evaluated["query_receipts"])
     assert any(event["kind"] == "model_input" and event.get("context_manifest")
                for event in store.events)
     assert any(event["kind"] == "model_input" and event["context_manifest"]["delivered"]

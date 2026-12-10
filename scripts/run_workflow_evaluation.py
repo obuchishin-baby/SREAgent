@@ -11,6 +11,11 @@ from sre_agent.evaluation.workflow_acceptance import (
 )
 
 
+def frozen_run_cost(protocol: WorkflowProtocol, usage: dict) -> float:
+    return ((usage["input_tokens"] * protocol.input_usd_per_million +
+             usage["output_tokens"] * protocol.output_usd_per_million) / 1_000_000)
+
+
 def prepare_evaluation(protocol: WorkflowProtocol, output: Path) -> dict:
     check = validate_protocol(protocol)
     status = {"status": "ready" if check.ready else "not_run", "ready": check.ready,
@@ -52,8 +57,8 @@ def execute_protocol(protocol: WorkflowProtocol, output: Path, run_one) -> dict:
                 raise ValueError("runner returned an artifact for another frozen position")
             charge = artifact.cost_usd
             if charge is None:
-                charge = ((artifact.input_tokens * protocol.input_usd_per_million
-                           + artifact.output_tokens * protocol.output_usd_per_million) / 1_000_000)
+                charge = frozen_run_cost(protocol, {"input_tokens": artifact.input_tokens,
+                    "output_tokens": artifact.output_tokens})
                 artifact = artifact.model_copy(update={"cost_usd": charge})
             spent += charge
             if spent > protocol.max_cost_usd:
@@ -91,7 +96,7 @@ def _live_runner(protocol: WorkflowProtocol):
     """Bind the shared evaluation entry only after the protocol and cost cap pass."""
     from sre_agent.agent.model import DeepSeekConfig, DeepSeekModel
     from sre_agent.agent.runtime import RuntimeConfig, build_runtime
-    from sre_agent.domain.models import RunContext, RunInput
+    from sre_agent.domain.models import RunContext, RunInput, TimeWindow
     from sre_agent.evaluation.public_batch import _run_case
     from sre_agent.storage.evidence import EvidenceLedger
     from sre_agent.tools.snapshots import SnapshotReader
@@ -138,8 +143,10 @@ def _live_runner(protocol: WorkflowProtocol):
             source=reader.source, fingerprint=fingerprint, group_id=group.group_id,
             method=arm.method, repeat=position.repeat,
             allowed_services=tuple(reader.cases[group.case_id]["allowed_services"]),
+            authorized_window=TimeWindow.model_validate(reader.cases[group.case_id]["window"]),
             allowed_tools=arm.allowed_tools, budget=arm.budget,
-            events=tuple(row["events"]), tool_attempts=row["tool_attempts"],
+            events=tuple(row["events"]), evidence=tuple(row["evidence"]),
+            receipts=tuple(row["query_receipts"]), tool_attempts=row["tool_attempts"],
             model_attempts=row["actual_model_attempts"], input_tokens=row["input_tokens"],
             output_tokens=row["output_tokens"], stop_reason=row["stop_reason"],
             elapsed_seconds=monotonic() - started, report=row["report"])

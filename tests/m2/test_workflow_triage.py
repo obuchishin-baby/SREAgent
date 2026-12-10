@@ -81,3 +81,14 @@ def test_business_runtime_carries_same_trusted_catalog_as_tools(tmp_path):
         prompt_version=scope.software_version, strategy="B2-coverage", budget=scope.budget)
     bundle = build_runtime(scope, reader, EvidenceLedger(), config)
     assert bundle.capabilities == CapabilityCatalog.from_runtime(scope, bundle.tools, reader)
+
+
+def test_capability_catalog_includes_advertised_followup_and_evidence_tools(tmp_path):
+    scope, reader = external_runtime(tmp_path)
+    tools = ToolRegistry(scope, reader, ledger=EvidenceLedger(), ranked=True,
+                         followup=True, trace_pairs_v2=True)
+    advertised = {item["function"]["name"] for item in tools.schemas()}
+    catalog = CapabilityCatalog.from_runtime(scope, tools, reader)
+    listed = {item.tool_name for item in catalog.capabilities}
+    assert {"get_dependencies", "query_trace_pairs", "read_evidence"} <= advertised
+    assert {"get_dependencies", "query_trace_pairs", "read_evidence"} <= listed

@@ -470,7 +470,8 @@ class InvestigationRunner:
         def on_dispatch(prompt, definitions):
             request_id = f"{self.context.run_id}:model:{len(self.model.attempts) + 1}"
             dispatched.append(request_id)
-            digest = sha256(encode([prompt, definitions]).encode()).hexdigest()
+            wire_messages, wire_schemas = self.model.wire_input(prompt, definitions)
+            digest = sha256(encode([wire_messages, wire_schemas]).encode()).hexdigest()
             manifest = (package.manifest.model_copy(update={"request_id": request_id,
                 "payload_digest": digest}) if package is not None else None)
             omitted = manifest.omitted if manifest is not None else ()
@@ -480,7 +481,7 @@ class InvestigationRunner:
                                       if manifest is not None else visible_evidence_ids(prompt)),
                 input_digest=digest, request_id=request_id if manifest is not None else None,
                 payload_digest=digest if manifest is not None else None,
-                input_payload={"messages": list(prompt), "schemas": list(definitions)} if manifest else None,
+                input_payload={"messages": list(wire_messages), "schemas": list(wire_schemas)} if manifest else None,
                 context_manifest=manifest.model_dump(mode="json") if manifest else None,
                 analysis_revision=manifest.analysis_revision.model_dump(mode="json") if manifest else None,
                 estimator_version=manifest.estimator_version if manifest else None,
@@ -496,6 +497,12 @@ class InvestigationRunner:
                     propagation=self.context.software_version.startswith("ops-lite-")),
             ))
 
+        def record_failed_requests():
+            for request_id, attempt in zip(dispatched, self.model.attempts[len(attempts):]):
+                if attempt.status != "ok":
+                    self._emit(InvestigationEvent(self.phase or Phase.PLAN, "model_failure",
+                        request_id=request_id, stop_reason=attempt.status))
+
         try:
             result = self.model.generate(
             messages, schemas, remaining,
@@ -510,6 +517,11 @@ class InvestigationRunner:
         except BudgetStop as stop:
             self._delivery_unsatisfied(str(stop))
             raise
+        except ModelError as error:
+            record_failed_requests()
+            self._delivery_unsatisfied(error.status)
+            raise
+        record_failed_requests()
         if package is not None and dispatched:
             self._emit(InvestigationEvent(self.phase or Phase.PLAN, "model_usage",
                 request_id=dispatched[-1],
@@ -621,6 +633,18 @@ class InvestigationRunner:
             elif check.name == "load_investigation_guide":
                 self._emit(InvestigationEvent(Phase.COLLECT, "guide_skip",
                     next_check=check, purpose=purpose, stop_reason=result.error))
+            elif result.status in {ToolStatus.OK, ToolStatus.EMPTY}:
+                for previous in self.results[:-1]:
+                    loaded = getattr(previous, "guide", None)
+                    if loaded is None or loaded.guide_id not in progress:
+                        continue
+                    steps = [step.step_id for step in loaded.steps]
+                    current = progress[loaded.guide_id]
+                    if current in steps:
+                        progress[loaded.guide_id] = (steps[steps.index(current) + 1]
+                            if steps.index(current) + 1 < len(steps) else "complete")
+                        self._emit(InvestigationEvent(Phase.COLLECT, "guide_step_advanced",
+                            next_check=check, purpose=current))
             self.workflow_state = self.workflow_state.model_copy(update={
                 "checks": (*self.workflow_state.checks, check_record), "guide_progress": progress})
         if self.protected_context and check.name == "read_evidence" and isinstance(result, EvidenceReadResult):
@@ -653,6 +677,22 @@ class InvestigationRunner:
                     "claim_id": decision.claim_id, "guide_id": decision.guide_id}))
         self.workflow_state = self.workflow_state.model_copy(update={"activity": decision.activity})
         self._collect(decision.action, decision.purpose)
+        if decision.reason == "contradiction":
+            progress = dict(self.workflow_state.guide_progress)
+            for result in self.results:
+                guide = getattr(result, "guide", None)
+                if guide is None or guide.guide_id not in progress:
+                    continue
+                for branch in guide.branches:
+                    if any(gap.kind == "contradiction" and
+                           (gap.detail.lower() in branch.condition.lower() or
+                            branch.condition.lower() in gap.detail.lower())
+                           for gap in analysis.gaps):
+                        progress[guide.guide_id] = branch.next_step_id
+                        self._emit(InvestigationEvent(self.phase or Phase.COLLECT, "guide_branch",
+                            next_check=decision.action, purpose=branch.next_step_id))
+                        break
+            self.workflow_state = self.workflow_state.model_copy(update={"guide_progress": progress})
         return decision
 
     def _queue_read_delivery(self, result: EvidenceReadResult) -> None:

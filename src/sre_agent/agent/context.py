@@ -1,4 +1,5 @@
 import json
+from hashlib import sha256
 
 from sre_agent.domain.models import Candidate, RunContext, TimeWindow, ToolResult
 from sre_agent.domain.investigation import (
@@ -383,7 +384,9 @@ def build_protected_context(
         delivered.append(DeliveryRecord(evidence_id=requirement.evidence_id,
             required_fields=requirement.required_fields, text_range=requirement.text_range,
             receipt_refs=requirement.receipt_refs, atomic_group_id=requirement.atomic_group_id,
-            content_digest=requirement.content_digest, field_values=fields))
+            content_digest=requirement.content_digest, field_values=fields,
+            text_excerpt_digest=(sha256(excerpt["text"].encode("utf-8")).hexdigest()
+                                 if excerpt is not None else None)))
         for ref in requirement.receipt_refs:
             receipt = receipts[ref]
             used_receipts[ref] = receipt.model_dump(mode="json")

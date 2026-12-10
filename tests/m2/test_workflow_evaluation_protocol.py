@@ -8,8 +8,11 @@ from sre_agent.evaluation.workflow_acceptance import (
     IndependentLabel, RunArtifact, WorkflowProtocol, score_paired_runs,
     validate_protocol,
 )
-from scripts.run_workflow_evaluation import _snapshot_fingerprint, execute_protocol, prepare_evaluation
+from scripts.run_workflow_evaluation import (
+    _snapshot_fingerprint, execute_protocol, prepare_evaluation, frozen_run_cost,
+)
 from test_runtime_profile import external_runtime
+from test_workflow_acceptance import SOURCE, SOURCE_DIGEST, protected_input
 from sre_agent.agent.runtime import RuntimeConfig, build_runtime
 from sre_agent.storage.evidence import EvidenceLedger
 
@@ -190,6 +193,11 @@ def test_draft_scoring_without_runs_is_incomplete_with_zero_denominators():
     assert result.reasonable_unresolved.value == "not_applicable"
 
 
+def test_frozen_run_cost_uses_recorded_usage_and_protocol_prices():
+    protocol = anonymous_protocol()
+    assert frozen_run_cost(protocol, {"input_tokens": 100, "output_tokens": 200}) == 0.00005
+
+
 def test_saved_run_requires_nonempty_authorized_service_scope():
     with pytest.raises(ValueError, match="authorized service"):
         RunArtifact(run_id="empty", source="frozen", fingerprint="sha",
@@ -207,3 +215,100 @@ def test_source_fingerprint_covers_observation_files_as_well_as_manifest(tmp_pat
     first = _snapshot_fingerprint(tmp_path)
     data.write_text('{"value":2}\n')
     assert _snapshot_fingerprint(tmp_path) != first
+
+
+def test_business_closure_cannot_borrow_baseline_delivery():
+    protocol = anonymous_protocol()
+    group = next(item for item in protocol.acceptance_groups if item.category == "cross_domain")
+    label = IndependentLabel(group_id=group.group_id, determinability="applicable",
+        correct_entity="middle", required_support_sets=(("ev1",),),
+        independent_review_ref=group.independent_review_ref)
+    runs = []
+    for method in ("B2-baseline", "business-investigation-v1"):
+        for repeat in (1, 2):
+            delivered = ({"kind": "model_input", "context_manifest": {
+                "required": [], "delivered": [{"evidence_id": "ev1"}]},
+                "input_payload": {"messages": [], "schemas": []}},) if method == "B2-baseline" else ()
+            runs.append(RunArtifact(run_id=f"{method}-{repeat}", source="frozen", fingerprint="sha",
+                group_id=group.group_id, method=method, repeat=repeat,
+                allowed_services=("edge", "middle"), allowed_tools=("query_traces",),
+                budget=BudgetConfig(), events=delivered, tool_attempts=0,
+                model_attempts=1, input_tokens=100, output_tokens=20,
+                stop_reason="candidate_ready", report={"findings": [{
+                    "status": "supported" if method != "B2-baseline" else "insufficient_evidence",
+                    "root_cause_entity": "middle", "supporting_evidence_ids": ["ev1"],
+                    "gaps": [] if method != "B2-baseline" else ["unresolved"]}]}))
+    result = score_paired_runs(protocol, runs, {group.group_id: label})
+    assert result.cross_domain_closures == 0
+    assert result.funnel.confirmed == 0
+
+
+def test_funnel_cannot_join_acquisition_and_delivery_across_repeats():
+    protocol = anonymous_protocol()
+    group = next(item for item in protocol.acceptance_groups if item.category == "cross_domain")
+    label = IndependentLabel(group_id=group.group_id, determinability="applicable",
+        correct_entity="middle", required_support_sets=(("ev1",),),
+        independent_review_ref=group.independent_review_ref)
+    runs = [RunArtifact(run_id=f"new-{repeat}", source="frozen", fingerprint="sha",
+        group_id=group.group_id, method="business-investigation-v1", repeat=repeat,
+        allowed_services=("edge", "middle"), allowed_tools=("query_traces",),
+        budget=BudgetConfig(), events=({"kind": "check", "result": {
+            "status": "ok", "evidence_ids": ["ev1"]}},) if repeat == 1 else
+            ({"kind": "model_input", "context_manifest": {
+                "delivered": [{"evidence_id": "ev1"}]}},),
+        tool_attempts=1, model_attempts=1, input_tokens=100, output_tokens=20,
+        stop_reason="candidate_ready") for repeat in (1, 2)]
+    result = score_paired_runs(protocol, runs, {group.group_id: label})
+    assert result.funnel.obtained == 1
+    assert result.funnel.delivered == 0
+
+
+def test_closure_requires_delivery_in_actual_saved_input():
+    protocol = anonymous_protocol()
+    group = next(item for item in protocol.acceptance_groups if item.category == "cross_domain")
+    label = IndependentLabel(group_id=group.group_id, determinability="applicable",
+        correct_entity="middle", required_support_sets=(("ev1",),),
+        independent_review_ref=group.independent_review_ref)
+    runs = []
+    for method in ("B2-baseline", "business-investigation-v1"):
+        for repeat in (1, 2):
+            runs.append(RunArtifact(run_id=f"{method}-{repeat}", source="frozen",
+                fingerprint="sha", group_id=group.group_id, method=method, repeat=repeat,
+                allowed_services=("edge", "middle"), allowed_tools=("query_traces",),
+                budget=BudgetConfig(), events=({"kind": "check", "result": {
+                    "status": "ok", "evidence_ids": ["ev1"]}},
+                    {"kind": "model_input", "context_manifest": {
+                        "required": [], "delivered": [{"evidence_id": "ev1"}]},
+                     "input_payload": {"messages": [], "schemas": []}}),
+                tool_attempts=1, model_attempts=1, input_tokens=100, output_tokens=20,
+                stop_reason="candidate_ready", report={"findings": [{
+                    "status": "supported" if method != "B2-baseline" else "insufficient_evidence",
+                    "root_cause_entity": "middle", "supporting_evidence_ids": ["ev1"]}]}))
+    result = score_paired_runs(protocol, runs, {group.group_id: label})
+    assert result.funnel.delivered == 0
+    assert result.cross_domain_closures == 0
+
+
+def test_complete_business_repeats_count_one_cross_domain_closure():
+    protocol = anonymous_protocol()
+    group = next(item for item in protocol.acceptance_groups if item.category == "cross_domain")
+    label = IndependentLabel(group_id=group.group_id, determinability="applicable",
+        correct_entity="edge", required_support_sets=(("ev1",),),
+        independent_review_ref=group.independent_review_ref)
+    runs = []
+    for method in ("B2-baseline", "business-investigation-v1"):
+        for repeat in (1, 2):
+            evidence = (SOURCE | {"evidence_id": "ev1", "content_digest": SOURCE_DIGEST},)
+            runs.append(RunArtifact(run_id=f"{method}-{repeat}", source="frozen",
+                fingerprint="sha", group_id=group.group_id, method=method, repeat=repeat,
+                allowed_services=("edge",), allowed_tools=("query_traces",),
+                budget=BudgetConfig(), evidence=evidence,
+                events=({"kind": "check", "result": {"status": "ok",
+                    "evidence_ids": ["ev1"]}}, protected_input()),
+                tool_attempts=1, model_attempts=1, input_tokens=100, output_tokens=20,
+                stop_reason="candidate_ready", report={"findings": [{
+                    "status": "supported" if method != "B2-baseline" else "insufficient_evidence",
+                    "root_cause_entity": "edge", "supporting_evidence_ids": ["ev1"]}]}))
+    result = score_paired_runs(protocol, runs, {group.group_id: label})
+    assert result.cross_domain_closures == 1
+    assert result.funnel.confirmed == 1

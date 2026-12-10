@@ -114,6 +114,9 @@ def _run_case(manifest, reader, model, budget, case_id, slot, profile, knowledge
         "inspected_services": sorted(attempted_services), "tool_attempts": tools.attempts,
         "input_tokens": sum(item.input_tokens for item in usage), "output_tokens": sum(item.output_tokens for item in usage),
         "unknown_usage_attempts": missing_usage,
+        **({"evidence": ledger.all_evidence(context),
+            "query_receipts": ledger.all_receipts(context)}
+           if version == "business-investigation-v1" else {}),
     })
 
 

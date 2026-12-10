@@ -71,7 +71,7 @@ def test_failed_request_keeps_pending_and_next_success_sends_literal_fields():
 
     model = Model()
     runner = InvestigationRunner(scope, Tools(), model, lambda *args: None,
-        protected_context=True, evidence_ledger=ledger)
+        protected_context=True, evidence_ledger=ledger, record_model_inputs=True)
     runner.budget = RunBudget(scope.budget)
     runner.phase = Phase.VERIFY
     check = ToolAction(name="read_evidence", arguments={"evidence_id": ref,
@@ -81,6 +81,8 @@ def test_failed_request_keeps_pending_and_next_success_sends_literal_fields():
     with pytest.raises(ModelError):
         runner._generate(allow_tools=False)
     assert runner.pending_deliveries
+    assert any(event.kind == "model_failure" and event.request_id and
+               event.stop_reason == "transport_error" for event in runner.events)
     runner._generate(allow_tools=False)
     assert not runner.pending_deliveries
     payload = json.loads(model.messages[-1][1]["content"])

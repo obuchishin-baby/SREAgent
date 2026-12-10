@@ -14,9 +14,10 @@ from sre_agent.agent.workflow import (
     ScheduledCheck, StopDecision, propose_next_check, semantic_query_key,
 )
 from sre_agent.domain.investigation import (
-    AnalysisGap, AnalysisRevision, CapabilityCatalog, CheckRecord,
-    EvidenceAnalysis, InvestigationState,
+    AnalysisGap, AnalysisRevision, CapabilityCatalog, CheckRecord, ClaimRef,
+    EvidenceAnalysis, EvidenceGroup, InvestigationState,
 )
+from sre_agent.domain.models import Candidate
 from sre_agent.domain.ports import ToolAction
 from sre_agent.knowledge.guides import GuideCatalog
 from sre_agent.storage.evidence import EvidenceLedger
@@ -146,6 +147,7 @@ def test_runner_records_guide_switch_and_check_progress(tmp_path):
         "window_start": state.scope.request.window_start.isoformat(),
         "window_end": state.scope.request.window_end.isoformat()})
     runner._collect(next_action, "inspect dependency")
+    assert runner.workflow_state.guide_progress == {routed.guide_id: "compare"}
     assert runner.workflow_state.checks[-1].check_key == semantic_query_key(
         next_action, caps.version, state.scope)
     assert runner.workflow_state.checks[-1].status == runner.results[-1].status.value
@@ -193,3 +195,105 @@ def test_optional_guide_step_without_capability_is_skipped_with_reason(tmp_path)
     skipped = [event for event in runner.events if event.kind == "guide_step_skipped"]
     assert len(skipped) == 1 and skipped[0].purpose == "first"
     assert skipped[0].stop_reason == "capability_unavailable"
+
+
+def test_authorized_but_unrelated_service_requires_a_claim_link(tmp_path):
+    state, analysis, _, caps, _, _ = setup(tmp_path, guide=False,
+        gaps=(AnalysisGap(claim_id="c1", kind="coverage_unknown", detail="inspect dependency"),))
+    action = ToolAction(name="query_traces", arguments={"service": "middle",
+        "window_start": state.scope.request.window_start.isoformat(),
+        "window_end": state.scope.request.window_end.isoformat()})
+    assert isinstance(propose_next_check(state, analysis, None, caps, action), StopDecision)
+    claim = ClaimRef(claim_id="c1", revision=1, candidate=Candidate(
+        root_cause_entity="middle", granularity="entity", status="insufficient_evidence",
+        propagation_edges=({"source": "middle", "target": "edge",
+                            "evidence_ids": ("ev1",)},)))
+    linked = state.model_copy(update={"active_claims": (claim,)})
+    assert isinstance(propose_next_check(linked, analysis, None, caps, action), StopDecision)
+    supported = analysis.model_copy(update={"groups": (EvidenceGroup(
+        group_id="g1", claim_id="c1", role="support", evidence_refs=("ev1",)),)})
+    assert isinstance(propose_next_check(linked, supported, None, caps, action), ScheduledCheck)
+
+
+def test_advertised_trace_pair_requires_both_endpoints_in_scope(tmp_path):
+    state, analysis, _, _, _, _ = setup(tmp_path, guide=False,
+        gaps=(AnalysisGap(claim_id="c1", kind="coverage_unknown", detail="compare pair"),))
+    (tmp_path / "second").mkdir()
+    scope, reader = external_runtime(tmp_path / "second")
+    tools = ToolRegistry(scope, reader, ledger=EvidenceLedger(), trace_pairs_v2=True)
+    caps = CapabilityCatalog.from_runtime(scope, tools, reader)
+    claim = ClaimRef(claim_id="c1", revision=1, candidate=Candidate(
+        root_cause_entity="middle", granularity="entity", status="insufficient_evidence",
+        propagation_edges=({"source": "edge", "target": "middle",
+                            "evidence_ids": ("ev1",)},)))
+    state = state.model_copy(update={"scope": scope, "active_claims": (claim,)})
+    analysis = analysis.model_copy(update={"groups": (EvidenceGroup(
+        group_id="g1", claim_id="c1", role="support", evidence_refs=("ev1",)),)})
+    window = {"window_start": scope.request.window_start.isoformat(),
+              "window_end": scope.request.window_end.isoformat()}
+    allowed = ToolAction(name="query_trace_pairs", arguments={
+        "caller": scope.request.alert_service, "callee": "middle", **window})
+    denied = ToolAction(name="query_trace_pairs", arguments={
+        "caller": scope.request.alert_service, "callee": "outside", **window})
+    assert isinstance(propose_next_check(state, analysis, None, caps, allowed), ScheduledCheck)
+    assert isinstance(propose_next_check(state, analysis, None, caps, denied), StopDecision)
+
+
+def test_guide_contradiction_branch_selects_counter_step(tmp_path):
+    state, analysis, guides, caps, tools, ledger = setup(tmp_path)
+    runner = InvestigationRunner(state.scope, tools, ScriptedModel([]), ReportPublisher(ledger),
+        workflow_state=state, capabilities=caps, evidence_ledger=ledger)
+    runner.budget = RunBudget(state.scope.budget)
+    runner._collect(ToolAction(name="load_investigation_guide", arguments={
+        "guide_id": "dependency-propagation", "version": "v1"}), "load guide")
+    contradiction = analysis.model_copy(update={"gaps": (AnalysisGap(
+        claim_id="c1", kind="contradiction", detail="source contradicted"),)})
+    action = ToolAction(name="query_traces", arguments={
+        "service": state.scope.request.alert_service,
+        "window_start": state.scope.request.window_start.isoformat(),
+        "window_end": state.scope.request.window_end.isoformat()})
+    decision = runner.route_next(contradiction, guides, action)
+    assert isinstance(decision, ScheduledCheck)
+    assert runner.workflow_state.guide_progress["dependency-propagation"] == "counter"
+
+
+def test_no_guide_contradiction_can_enter_cross_domain_activity(tmp_path):
+    state, analysis, _, caps, _, _ = setup(tmp_path, guide=False,
+        gaps=(AnalysisGap(claim_id="c1", kind="contradiction", detail="source contradicted"),))
+    claim = ClaimRef(claim_id="c1", revision=1, candidate=Candidate(
+        root_cause_entity="middle", granularity="entity", status="insufficient_evidence"))
+    state = state.model_copy(update={"active_claims": (claim,)})
+    action = ToolAction(name="query_traces", arguments={
+        "service": state.scope.request.alert_service,
+        "window_start": state.scope.request.window_start.isoformat(),
+        "window_end": state.scope.request.window_end.isoformat()})
+    decision = propose_next_check(state, analysis, None, caps, action)
+    assert isinstance(decision, ScheduledCheck)
+    assert decision.activity == "cross_domain"
+
+
+def test_model_can_propose_scoped_evidence_reread(tmp_path):
+    state, analysis, _, caps, _, _ = setup(tmp_path, guide=False,
+        gaps=(AnalysisGap(claim_id="c1", kind="coverage_unknown",
+            detail="inspect original observation", evidence_refs=("ev1",)),))
+    action = ToolAction(name="read_evidence", arguments={"evidence_id": "ev1"})
+    decision = propose_next_check(state, analysis, None, caps, action)
+    assert isinstance(decision, ScheduledCheck)
+    unknown = ToolAction(name="read_evidence", arguments={"evidence_id": "unknown"})
+    assert isinstance(propose_next_check(state, analysis, None, caps, unknown), StopDecision)
+
+
+def test_advertised_windowless_followup_uses_trusted_run_scope(tmp_path):
+    scope, reader = external_runtime(tmp_path)
+    tools = ToolRegistry(scope, reader, ledger=EvidenceLedger(), ranked=True,
+                         followup=True, semantic_metrics=True)
+    caps = CapabilityCatalog.from_runtime(scope, tools, reader)
+    state = InvestigationState(scope=scope, activity="triage", budget_ref="b")
+    analysis = EvidenceAnalysis(revision=AnalysisRevision(evidence_revision="e1",
+        claim_revision="c1", policy_version="business-policy-v1"), claims=(),
+        gaps=(AnalysisGap(claim_id="c1", kind="coverage_unknown", detail="inspect deps"),))
+    action = ToolAction(name="get_dependencies", arguments={"service": scope.request.alert_service})
+    assert isinstance(propose_next_check(state, analysis, None, caps, action), ScheduledCheck)
+    comparison = ToolAction(name="inspect_trace_changes", arguments={
+        "service": scope.request.alert_service})
+    assert isinstance(propose_next_check(state, analysis, None, caps, comparison), ScheduledCheck)
