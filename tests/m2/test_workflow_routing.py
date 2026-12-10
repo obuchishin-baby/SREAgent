@@ -297,3 +297,118 @@ def test_advertised_windowless_followup_uses_trusted_run_scope(tmp_path):
     comparison = ToolAction(name="inspect_trace_changes", arguments={
         "service": scope.request.alert_service})
     assert isinstance(propose_next_check(state, analysis, None, caps, comparison), ScheduledCheck)
+
+
+def test_loaded_guide_schedules_its_current_capability_step(tmp_path):
+    state, analysis, guides, caps, _, _ = setup(tmp_path, alert="latency")
+    state = state.model_copy(update={"activity": "specialist",
+        "guide_progress": {"dependency-propagation": "scope"}})
+    decision = propose_next_check(state, analysis, guides, caps, None)
+    assert isinstance(decision, ScheduledCheck)
+    assert decision.action.name == "query_traces"
+    assert decision.guide_id == "dependency-propagation"
+    assert decision.step_id == "scope"
+
+
+def test_unrelated_check_does_not_advance_loaded_guide(tmp_path):
+    state, _, guides, caps, tools, ledger = setup(tmp_path, alert="latency")
+    runner = InvestigationRunner(state.scope, tools, ScriptedModel([]), ReportPublisher(ledger),
+        workflow_state=state, capabilities=caps, evidence_ledger=ledger, guide_catalog=guides)
+    runner.budget = RunBudget(state.scope.budget)
+    runner._collect(ToolAction(name="load_investigation_guide", arguments={
+        "guide_id": "dependency-propagation", "version": "v1"}), "load guide")
+    runner._collect(ToolAction(name="query_metrics", arguments={
+        "service": state.scope.request.alert_service,
+        "window_start": state.scope.request.window_start.isoformat(),
+        "window_end": state.scope.request.window_end.isoformat()}), "inspect latency")
+    assert runner.workflow_state.guide_progress == {"dependency-propagation": "scope"}
+    assert not any(event.kind == "guide_step_advanced" for event in runner.events)
+
+
+def test_trace_pair_checks_require_relevance_for_both_endpoints(tmp_path):
+    state, analysis, _, caps, tools, ledger = setup(tmp_path, guide=False,
+        gaps=(AnalysisGap(claim_id="c1", kind="coverage_unknown", detail="check linked pair"),))
+    # Add the actually advertised pair tool, with all allowed services in its capability.
+    from sre_agent.domain.investigation import Capability
+    caps = caps.model_copy(update={"capabilities": (*caps.capabilities,
+        Capability(name="trace_pairs", tool_name="query_trace_pairs", tool_version="v1",
+            data_source="frozen", entities=tuple(state.scope.allowed_services),
+            windows=caps.capabilities[0].windows))})
+    action = ToolAction(name="query_trace_pairs", arguments={"caller": "middle", "callee": "edge",
+        "window_start": state.scope.request.window_start.isoformat(),
+        "window_end": state.scope.request.window_end.isoformat()})
+    decision = propose_next_check(state, analysis, None, caps, action)
+    assert isinstance(decision, StopDecision)
+    assert decision.reason == "undeclared_relevance"
+
+
+def test_repeated_check_without_new_information_does_not_advance_guide(tmp_path):
+    state, _, guides, caps, tools, ledger = setup(tmp_path, alert="latency")
+    runner = InvestigationRunner(state.scope, tools, ScriptedModel([]), ReportPublisher(ledger),
+        workflow_state=state, capabilities=caps, evidence_ledger=ledger, guide_catalog=guides)
+    runner.budget = RunBudget(state.scope.budget)
+    runner._collect(ToolAction(name="load_investigation_guide", arguments={
+        "guide_id": "dependency-propagation", "version": "v1"}), "load guide")
+    action = ToolAction(name="query_traces", arguments={"service": state.scope.request.alert_service,
+        "window_start": state.scope.request.window_start.isoformat(),
+        "window_end": state.scope.request.window_end.isoformat()})
+    runner._collect(action, "scope")
+    assert runner.workflow_state.guide_progress["dependency-propagation"] == "compare"
+    runner._collect(action, "repeat")
+    assert runner.workflow_state.guide_progress["dependency-propagation"] == "compare"
+
+
+def test_failed_guide_load_is_not_scheduled_repeatedly(tmp_path):
+    state, analysis, guides, caps, tools, ledger = setup(tmp_path, alert="latency")
+    # The digest mismatch must become an explicit guide skip and generic fallback.
+    entry = guides._entries["dependency-propagation"]
+    entry["sha256"] = "0" * 64
+    runner = InvestigationRunner(state.scope, tools, ScriptedModel([]), ReportPublisher(ledger),
+        workflow_state=state, capabilities=caps, evidence_ledger=ledger, guide_catalog=guides)
+    runner.budget = RunBudget(state.scope.budget)
+    first = runner.route_next(analysis, guides, None)
+    assert first.action.name == "load_investigation_guide"
+    second = propose_next_check(runner.workflow_state, analysis, guides, caps, None)
+    assert not isinstance(second, ScheduledCheck) or second.action.name != "load_investigation_guide"
+    assert any(event.kind == "guide_skip" and event.stop_reason == "digest_mismatch"
+               for event in runner.events)
+
+
+def test_missing_optional_step_after_success_is_skipped_with_reason(tmp_path):
+    state, _, guides, caps, tools, ledger = setup(tmp_path)
+    from sre_agent.knowledge.guides import GuideLoadResult
+    from sre_agent.domain.investigation import GuideStep
+    guide = guides.load("dependency-propagation", "v1").model_copy(update={"steps": (
+        GuideStep(step_id="scope", instruction="Inspect trace", required_capabilities=("traces",)),
+        GuideStep(step_id="missing", instruction="Inspect change", required_capabilities=("changes",),
+                  optional=True),
+        GuideStep(step_id="counter", instruction="Inspect trace", required_capabilities=("traces",)))})
+    state = state.model_copy(update={"guide_progress": {guide.guide_id: "scope"}})
+    runner = InvestigationRunner(state.scope, tools, ScriptedModel([]), ReportPublisher(ledger),
+        workflow_state=state, capabilities=caps, evidence_ledger=ledger)
+    runner.budget = RunBudget(state.scope.budget)
+    runner.results.append(GuideLoadResult(status="ok", guide=guide))
+    runner._collect(ToolAction(name="query_traces", arguments={"service": state.scope.request.alert_service,
+        "window_start": state.scope.request.window_start.isoformat(),
+        "window_end": state.scope.request.window_end.isoformat()}), "inspect traces")
+    assert runner.workflow_state.guide_progress[guide.guide_id] == "counter"
+    assert any(event.kind == "guide_step_skipped" and event.purpose == "missing"
+               and event.stop_reason == "capability_unavailable" for event in runner.events)
+
+
+def test_acquired_dependency_links_allow_relevant_new_service_checks(tmp_path):
+    from sre_agent.agent.evidence_analysis import analyze
+    state, _, _, _, _, ledger = setup(tmp_path, guide=False)
+    from sre_agent.tools.snapshots import SnapshotReader
+    tools = ToolRegistry(state.scope, SnapshotReader(tmp_path), ledger=ledger,
+                         ranked=True, followup=True)
+    caps = CapabilityCatalog.from_runtime(state.scope, tools, tools._reader)
+    found = tools.dispatch("get_dependencies", {"service": "edge"})
+    assert found.records and found.records[0].entity == "middle"
+    analysis = analyze(state.scope, (), ledger, policy_version="business-policy-v1")
+    analysis = analysis.model_copy(update={"gaps": (AnalysisGap(claim_id="triage",
+        kind="coverage_unknown", detail="inspect acquired downstream link"),)})
+    action = ToolAction(name="query_traces", arguments={"service": "middle",
+        "window_start": state.scope.request.window_start.isoformat(),
+        "window_end": state.scope.request.window_end.isoformat()})
+    assert isinstance(propose_next_check(state, analysis, None, caps, action), ScheduledCheck)

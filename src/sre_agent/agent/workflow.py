@@ -8,7 +8,7 @@ from sre_agent.domain.investigation import AnalysisGap, CapabilityCatalog, Inves
 from sre_agent.domain.investigation import EvidenceAnalysis
 from sre_agent.domain.models import RunContext, TimeWindow
 from sre_agent.domain.ports import ToolAction
-from sre_agent.knowledge.guides import GuideCatalog
+from sre_agent.knowledge.guides import GuideCatalog, GuideUnavailable
 
 
 def _available(state: InvestigationState, capabilities: CapabilityCatalog):
@@ -65,6 +65,7 @@ class ScheduledCheck:
     reason: str
     claim_id: str | None = None
     guide_id: str | None = None
+    step_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -146,7 +147,7 @@ def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
             referenced.update(item.evidence_id for item in analysis.requirements)
             if model_action.arguments["evidence_id"] not in referenced:
                 return StopDecision("undeclared_relevance", tuple(gap.detail for gap in gaps))
-        related = {state.scope.request.alert_service}
+        related = {state.scope.request.alert_service, *analysis.related_entities}
         for claim in state.active_claims:
             supported = {ref for group in analysis.groups
                          if group.claim_id == claim.claim_id and group.role == "support"
@@ -156,9 +157,9 @@ def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
             for edge in claim.candidate.propagation_edges:
                 if supported.intersection(edge.evidence_ids):
                     related.update((edge.source, edge.target))
-        target = model_action.arguments.get("callee") if model_action.name == "query_trace_pairs" \
-                 else model_action.arguments.get("service")
-        if isinstance(target, str) and target not in related:
+        targets = ([model_action.arguments.get("caller"), model_action.arguments.get("callee")]
+                   if model_action.name == "query_trace_pairs" else [model_action.arguments.get("service")])
+        if any(isinstance(target, str) and target not in related for target in targets):
             return StopDecision("undeclared_relevance", tuple(gap.detail for gap in gaps))
         key = semantic_query_key(model_action, capabilities.version, state.scope)
         consecutive = 0
@@ -175,6 +176,33 @@ def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
         return ScheduledCheck(model_action, relevant_gap.detail, activity,
                               relevant_gap.kind, relevant_gap.claim_id)
 
+    if guides is not None:
+        # Only structured, reviewed capability metadata selects executable checks.
+        available = {item.name: item for item in _available(state, capabilities)}
+        for guide in guides.match(state.scope, capabilities):
+            current = state.guide_progress.get(guide.guide_id)
+            if current in {None, "complete", "unavailable", "blocked"}:
+                continue
+            try:
+                loaded = guides.load(guide.guide_id, guide.version)
+            except GuideUnavailable:
+                continue
+            step = next((item for item in loaded.steps if item.step_id == current), None)
+            if step is None or not set(step.required_capabilities) <= available.keys():
+                continue
+            for name in step.required_capabilities:
+                capability = available[name]
+                if capability.tool_name not in {"query_metrics", "query_traces", "search_logs", "get_db_diagnostics"}:
+                    continue
+                action = ToolAction(name=capability.tool_name, arguments={
+                    "service": state.scope.request.alert_service,
+                    "window_start": state.scope.request.window_start.isoformat(),
+                    "window_end": state.scope.request.window_end.isoformat()})
+                key = semantic_query_key(action, capabilities.version, state.scope)
+                if any(check.check_key == key for check in state.checks):
+                    continue
+                return ScheduledCheck(action, step.instruction, "specialist", "guide_step",
+                    guide_id=guide.guide_id, step_id=step.step_id)
     if guides is not None and len(state.guide_progress) < 2:
         for guide in guides.match(state.scope, capabilities):
             if guide.guide_id not in state.guide_progress:

@@ -86,6 +86,7 @@ class ProtectionRequirement(Contract):
 class EvidenceAnalysis(Contract):
     revision: AnalysisRevision
     claims: tuple[ClaimRef, ...]
+    related_entities: tuple[Text, ...] = ()
     groups: tuple[EvidenceGroup, ...] = ()
     requirements: tuple[ProtectionRequirement, ...] = ()
     conditions: tuple[ConditionAssessment, ...] = ()

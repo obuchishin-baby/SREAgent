@@ -404,6 +404,7 @@ def build_protected_context(
                "allowed_services": sorted(scope.allowed_services),
                "claims": [claim.model_dump(mode="json") for claim in state.active_claims],
                "deferred_claim_ids": [claim.claim_id for claim in state.deferred_claims],
+               "guide_progress": state.guide_progress,
                "analysis_revision": analysis.revision.model_dump(mode="json"),
                "conditions": [item.model_dump(mode="json") for item in analysis.conditions],
                "gaps": [item.model_dump(mode="json") for item in analysis.gaps],

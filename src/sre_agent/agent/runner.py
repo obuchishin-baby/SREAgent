@@ -574,7 +574,7 @@ class InvestigationRunner:
         """Deliver a few cited initial observations before a candidate exists."""
         requirements = []
         seen = set()
-        for result in self.results:
+        for result in reversed(self.results):
             if result.status != ToolStatus.OK:
                 continue
             for ref in result.evidence_ids:
@@ -586,7 +586,8 @@ class InvestigationRunner:
                     continue
                 fields = ["source_record_id", "entity",
                           "event_time" if record.event_time else "validity"]
-                for key in ("signal", "operation", "status", "status_code", "duration_ms"):
+                for key in ("signal", "operation", "status", "status_code", "duration_ms",
+                            "caller", "callee", "source_record_ids", "before_count", "after_count"):
                     if key in record.content:
                         fields.append(f"content.{key}")
                 receipts = tuple(item.receipt_id for item in
@@ -598,6 +599,18 @@ class InvestigationRunner:
             if len(requirements) >= 3:
                 break
         return tuple(requirements)
+
+    def _guide_cursor(self, guide, start: int, check: ToolAction) -> str:
+        available = {item.name for item in self.capabilities.capabilities}
+        for step in guide.steps[start:]:
+            if set(step.required_capabilities) <= available:
+                return step.step_id
+            self._emit(InvestigationEvent(Phase.COLLECT,
+                "guide_step_skipped" if step.optional else "guide_step_blocked",
+                next_check=check, purpose=step.step_id, stop_reason="capability_unavailable"))
+            if not step.optional:
+                return "blocked"
+        return "complete"
 
     def _collect(self, check: ToolAction, purpose: str) -> bool:
         self._ensure_time()
@@ -639,38 +652,29 @@ class InvestigationRunner:
             progress = dict(self.workflow_state.guide_progress)
             guide = getattr(result, "guide", None)
             if check.name == "load_investigation_guide" and guide is not None:
-                available = {item.name for item in self.capabilities.capabilities}
-                next_step = "complete"
-                for step in guide.steps:
-                    if set(step.required_capabilities) <= available:
-                        next_step = step.step_id
-                        break
-                    if step.optional:
-                        self._emit(InvestigationEvent(Phase.COLLECT, "guide_step_skipped",
-                            next_check=check, purpose=step.step_id,
-                            stop_reason="capability_unavailable"))
-                        continue
-                    self._emit(InvestigationEvent(Phase.COLLECT, "guide_step_blocked",
-                        next_check=check, purpose=step.step_id,
-                        stop_reason="capability_unavailable"))
-                    next_step = step.step_id
-                    break
-                progress[guide.guide_id] = next_step
+                progress[guide.guide_id] = self._guide_cursor(guide, 0, check)
                 self._emit(InvestigationEvent(Phase.COLLECT, "guide_switch",
                     next_check=check, purpose=guide.guide_id))
             elif check.name == "load_investigation_guide":
+                failed_id = check.arguments.get("guide_id")
+                if isinstance(failed_id, str) and (failed_id in progress or len(progress) < 2):
+                    progress[failed_id] = "unavailable"
                 self._emit(InvestigationEvent(Phase.COLLECT, "guide_skip",
                     next_check=check, purpose=purpose, stop_reason=result.error))
-            elif result.status in {ToolStatus.OK, ToolStatus.EMPTY}:
+            elif result.status == ToolStatus.OK and gain:
                 for previous in self.results[:-1]:
                     loaded = getattr(previous, "guide", None)
                     if loaded is None or loaded.guide_id not in progress:
                         continue
                     steps = [step.step_id for step in loaded.steps]
                     current = progress[loaded.guide_id]
-                    if current in steps:
-                        progress[loaded.guide_id] = (steps[steps.index(current) + 1]
-                            if steps.index(current) + 1 < len(steps) else "complete")
+                    step = next((step for step in loaded.steps if step.step_id == current), None)
+                    check_capabilities = {item.name for item in self.capabilities.capabilities
+                                          if item.tool_name == check.name}
+                    if (current in steps and step.required_capabilities
+                            and check_capabilities.intersection(step.required_capabilities)):
+                        progress[loaded.guide_id] = self._guide_cursor(
+                            loaded, steps.index(current) + 1, check)
                         self._emit(InvestigationEvent(Phase.COLLECT, "guide_step_advanced",
                             next_check=check, purpose=current))
             self.workflow_state = self.workflow_state.model_copy(update={

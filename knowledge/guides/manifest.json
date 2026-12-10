@@ -23,13 +23,13 @@
       ],
       "steps": [
         {
-          "step_id": "scope"
+          "step_id": "scope", "required_capabilities": ["metrics"]
         },
         {
-          "step_id": "lifecycle"
+          "step_id": "lifecycle", "required_capabilities": ["logs"]
         },
         {
-          "step_id": "counter"
+          "step_id": "counter", "required_capabilities": ["diagnostics"], "optional": true
         }
       ],
       "branches": [
@@ -69,13 +69,13 @@
       ],
       "steps": [
         {
-          "step_id": "scope"
+          "step_id": "scope", "required_capabilities": ["traces"]
         },
         {
-          "step_id": "compare"
+          "step_id": "compare", "required_capabilities": ["traces"]
         },
         {
-          "step_id": "counter"
+          "step_id": "counter", "required_capabilities": ["traces"]
         }
       ],
       "branches": [

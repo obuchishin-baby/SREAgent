@@ -94,6 +94,25 @@ def analyze(scope: RunContext, claims: tuple[ClaimRef, ...], ledger: EvidenceLed
     complete = len(all_refs) <= MAX_ANALYSIS_RECORDS
     results = _results(scope, ledger, selected)
     observed = observed_evidence(ledger, scope, results)
+    # Discovery is grounded in acquired links, even before there is a candidate.
+    links = set()
+    rows = tuple(observed.values())
+    for record in rows:
+        if record.source.endswith(":dependencies"):
+            caller, callee = record.content.get("caller"), record.content.get("callee")
+            if (caller in scope.allowed_services and callee in scope.allowed_services
+                    and record.entity == callee and record.content.get("source_record_ids")):
+                links.add((caller, callee))
+        if record.source.endswith(":traces"):
+            for child in rows:
+                if child.source.endswith(":traces") and _linked(record, child):
+                    links.add((record.entity, child.entity))
+    related = {scope.request.alert_service}
+    for _ in range(len(scope.allowed_services)):
+        expanded = related | {target for source, target in links if source in related}
+        if expanded == related:
+            break
+        related = expanded
     groups, requirements, conditions, gaps = [], [], [], []
     claim_window = TimeWindow(start=scope.request.window_start, end=scope.request.window_end)
     for claim in claims:
@@ -177,7 +196,8 @@ def analyze(scope: RunContext, claims: tuple[ClaimRef, ...], ledger: EvidenceLed
             conditions.append(_condition(claim.claim_id, "policy_semantics", None))
             gaps.append(AnalysisGap(claim_id=claim.claim_id, kind="coverage_unknown",
                 detail="analysis record limit reached"))
-    return EvidenceAnalysis(revision=revision, claims=claims, groups=tuple(groups),
+    return EvidenceAnalysis(revision=revision, claims=claims, related_entities=tuple(sorted(related)),
+        groups=tuple(groups),
         requirements=tuple(requirements), conditions=tuple(conditions), gaps=tuple(gaps),
         completeness=AnalysisCompleteness(analysis_complete=complete,
             unexamined_scope=(f"{len(all_refs) - MAX_ANALYSIS_RECORDS} acquired records",) if not complete else (),
