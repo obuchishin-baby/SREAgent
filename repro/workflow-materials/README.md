@@ -11,6 +11,9 @@
 | `source-files.json` | 196 个源文件的上游 Git/LFS 摘要、大小及用途，绑定候选清单摘要。 |
 | `acquisition-audit.json` | 14 例、196 文件、40,905,632 字节下载校验记录；模型调用 0。 |
 | `history-review.json` | 后续发现的旧匿名案例映射缺口；候选独立性尚未证明。 |
+| `history-recovery-v2.json`、`history-source-files-v2.json` | 后续用完整trace哈希恢复external-002至006；external-001仍未恢复。 |
+| `view-plan-v1.json`、`view-audit-v1.json` | 8个原事故组的四类审核输入；407/410为307/310的统一指标能力视图，不增加事故组数。 |
+| `independent-review/` | 独立AI原始证据审核、原始行引用与哈希核验；不是人工盲审。 |
 | `export-v1-failure.json` | 首次导出在 external-311 的微秒日志处失败，保留 11 个完成项及部分输出。 |
 | `export-v2-audit.json` | 修复时间单位转换后，14 例匿名导出的文件摘要。 |
 | `structural-audit.json` | 逐记录类型、实体、时间窗、阶段及 ID 唯一性核验；不含效果评分。 |
@@ -30,7 +33,7 @@
 
 初次扫描原工作区的 artifacts/evaluation/docs 及本工作树 repro，共 270 份文本文件、1,713,427,901 字节，找到 3 个明确上游来源，排除了相应故障配置。该扫描没有证明其余材料从未被使用。
 
-随后检查旧 OpenSpec，发现 external-001–006 曾参与开发或模型实验，但目前工作区缺少其完整来源映射。已记录旧规范中能确认的服务与故障信息；尝试用旧选组规则和公开标签恢复映射，未取得与旧冻结答案完全一致的哈希，因此没有把推测写成确定映射。8 个验收候选继续保持待审；`history_checked` 不应设为 true。`selection-v1.json` 保留原始扫描事实，新增发现单列在 `history-review.json`，不覆盖原选择过程。
+随后检查旧 OpenSpec，发现 external-001–006 曾参与开发或模型实验。第一次仅比较LF答案未恢复映射，原记录保留。继续核对Windows CRLF及完整遥测后，已由冻结trace文件哈希恢复002–006，详见 `history-recovery-v2.json`；001仍缺记录。开发候选304与旧005配置重叠，已登记，不用作新验收组。8个验收候选的全部独立性尚未证明，不能仅凭无名称匹配将 `history_checked` 设为true。`selection-v1.json`保留下载前的原选择过程。
 
 ## 离线校验与重新下载
 

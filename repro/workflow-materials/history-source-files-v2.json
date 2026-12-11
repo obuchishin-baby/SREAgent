@@ -1,0 +1,191 @@
+[
+  {
+    "path": "cases/ts0-ts-preserve-service-request-abort-lpql72/abnormal_traces.parquet",
+    "size": 6557556,
+    "hash_type": "sha256",
+    "hash": "3a7018e46c63e927799827e002f0f269dd9bb665478f9a26a6250441447eeb93",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts0-ts-preserve-service-request-abort-lpql72/label.json",
+    "size": 394,
+    "hash_type": "git_sha1",
+    "hash": "8669607224722d7804f9a80abbf98fb3bbbc2e60",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/ts0-ts-preserve-service-request-abort-lpql72/normal_traces.parquet",
+    "size": 4961419,
+    "hash_type": "sha256",
+    "hash": "29b143f56aad33575287f197a6032897359383e13a547d997cc385a44bf27fee",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts0-ts-travel-plan-service-response-replace-code-7ps8tm/abnormal_traces.parquet",
+    "size": 5308149,
+    "hash_type": "sha256",
+    "hash": "bd4e1c7ba5178b7d6edf345080e06250d24f0b2f7434cc5e40a58da9e421d8ba",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts0-ts-travel-plan-service-response-replace-code-7ps8tm/label.json",
+    "size": 427,
+    "hash_type": "git_sha1",
+    "hash": "b4d4754f2f3ce5865f3807cde1a714ee510ca2db",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/ts0-ts-travel-plan-service-response-replace-code-7ps8tm/normal_traces.parquet",
+    "size": 2997165,
+    "hash_type": "sha256",
+    "hash": "03b61eb0b5de406892fa1cca8be1c48d01d9b3f56ba48977a68a52fbedc93a7e",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts1-ts-preserve-service-request-abort-rd9nzw/abnormal_traces.parquet",
+    "size": 1111970,
+    "hash_type": "sha256",
+    "hash": "828427aee44f95f745967cff728862d362adfb99d1c4680f2d03882e98b98165",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts1-ts-preserve-service-request-abort-rd9nzw/label.json",
+    "size": 395,
+    "hash_type": "git_sha1",
+    "hash": "586d8a38a309b0a430db7b1a808e77741b74b57e",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/ts1-ts-preserve-service-request-abort-rd9nzw/normal_traces.parquet",
+    "size": 1284607,
+    "hash_type": "sha256",
+    "hash": "f4486b46e0e3a97577ee6ce119d5f780531600c951f25a0e75e036031139ed7c",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts1-ts-travel-plan-service-response-replace-code-cwn86t/abnormal_traces.parquet",
+    "size": 2168773,
+    "hash_type": "sha256",
+    "hash": "96e3bb3dd8cf309234333e9a513ae91fea0811fbbac89dcfb8a8d51ff2b6e351",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts1-ts-travel-plan-service-response-replace-code-cwn86t/label.json",
+    "size": 422,
+    "hash_type": "git_sha1",
+    "hash": "58929840bc60eb1b1a6f52dbb5e55ffe95efdba6",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/ts1-ts-travel-plan-service-response-replace-code-cwn86t/normal_traces.parquet",
+    "size": 1113418,
+    "hash_type": "sha256",
+    "hash": "9787de7988e1ef66a30b35b4ea6854d81e8f4ce84634c35f285632b76fd88d89",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts2-ts-preserve-service-request-abort-g2z7bt/abnormal_traces.parquet",
+    "size": 2771614,
+    "hash_type": "sha256",
+    "hash": "4533de19b08bab49fcb4ef34713911005e863c989e5293921262efac20d8564e",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts2-ts-preserve-service-request-abort-g2z7bt/label.json",
+    "size": 395,
+    "hash_type": "git_sha1",
+    "hash": "006c506628fe31a235ada4ab55d6ac47396ef957",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/ts2-ts-preserve-service-request-abort-g2z7bt/normal_traces.parquet",
+    "size": 5263845,
+    "hash_type": "sha256",
+    "hash": "8c25710e342f929bd8e34e7471fdc980cbaee6cf76e60bcfc8fb0257f91dd414",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts3-ts-travel-plan-service-response-replace-code-ttzf4x/abnormal_traces.parquet",
+    "size": 4248030,
+    "hash_type": "sha256",
+    "hash": "ee68fa6a6a30d39fc47afe791471c2a4d7d5e335c1cf18675ecc8aba243a9afa",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts3-ts-travel-plan-service-response-replace-code-ttzf4x/label.json",
+    "size": 422,
+    "hash_type": "git_sha1",
+    "hash": "c94bf0c5cfa0821b59b65bd8d89f17a1c753d953",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/ts3-ts-travel-plan-service-response-replace-code-ttzf4x/normal_traces.parquet",
+    "size": 3446784,
+    "hash_type": "sha256",
+    "hash": "105e7ef8f992ea671cca213c90c04014903ee5e5b09d330d795cd1e55c633995",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/hs11-user-pod-failure-x298sg/abnormal_traces.parquet",
+    "size": 317939,
+    "hash_type": "sha256",
+    "hash": "3e74156edb80116c5a12d272a7639e0e800be4c6b6cd5ec12deb3aaa229a6d2e",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/hs11-user-pod-failure-x298sg/label.json",
+    "size": 310,
+    "hash_type": "git_sha1",
+    "hash": "920cec4b0efdc137b60a64ed29a66363b626c082",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/hs11-user-pod-failure-x298sg/normal_traces.parquet",
+    "size": 414256,
+    "hash_type": "sha256",
+    "hash": "82abb22dec8edd6a80b632cd903eec8a6c49de81608424e0fc256b1aa791aa39",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/otel-demo3-payment-pod-kill-7sm7nz/abnormal_traces.parquet",
+    "size": 82355,
+    "hash_type": "sha256",
+    "hash": "b4f552fed7c7f19656a0c4cf75ddaba1137ddaf89209464d2f3d4e53aa9190c0",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/otel-demo3-payment-pod-kill-7sm7nz/label.json",
+    "size": 316,
+    "hash_type": "git_sha1",
+    "hash": "d4cee9e0035d9226f301ae8570d022453d135f18",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/otel-demo3-payment-pod-kill-7sm7nz/normal_traces.parquet",
+    "size": 84317,
+    "hash_type": "sha256",
+    "hash": "2650ef9a6db9766a02156f0a125200e1e8ee1d630a028bea5b1202d27f6dbcc3",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts2-ts-order-other-service-container-kill-48rlds/abnormal_traces.parquet",
+    "size": 930143,
+    "hash_type": "sha256",
+    "hash": "a0849b6d925310193e015ad67509af986fc1e2125192c538adf45f631b468f56",
+    "role": "telemetry"
+  },
+  {
+    "path": "cases/ts2-ts-order-other-service-container-kill-48rlds/label.json",
+    "size": 621,
+    "hash_type": "git_sha1",
+    "hash": "e36a0b30a94c1e43bd63389ac20c922e2c2d5483",
+    "role": "withheld_source_metadata"
+  },
+  {
+    "path": "cases/ts2-ts-order-other-service-container-kill-48rlds/normal_traces.parquet",
+    "size": 1345262,
+    "hash_type": "sha256",
+    "hash": "32c2091777a751e0ad4e8abdbe95e1ea2c9739375253f1e9898404221e6fe8fc",
+    "role": "telemetry"
+  }
+]

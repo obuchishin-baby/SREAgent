@@ -1,0 +1,1685 @@
+{
+  "reviewer": "independent_AI_not_human",
+  "scope": "Frozen eight acceptance views; evidence/category review only, not executable acceptance approval",
+  "plan_sha256": "9dae18eb2e58a245d8379e3e8e3247a27d26033b844d99b6c6b60f4480afb622",
+  "view_audit_sha256": "bc9600b0913befa427a99fa2a77eff0de2eddaf6fa667e85a160400ac1d05643",
+  "manifest_sha256": "8d10a1e5b9f6bfadc59982d964994a554033aa044c1a73ca92ae59140d87b558",
+  "checks": [
+    {
+      "case_id": "external-306",
+      "source_case_id": "external-306",
+      "scope_equal": true,
+      "files": [
+        {
+          "modality": "metrics",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-306/metrics.jsonl",
+          "view_sha256": "89a86f93f3100152e5afb320e45cf7152c485806969b18fe33ac114709e77e7c",
+          "source_sha256": "89a86f93f3100152e5afb320e45cf7152c485806969b18fe33ac114709e77e7c",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "logs",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-306/logs.jsonl",
+          "view_sha256": "d37e317cccc8b3ba8d928a42aaf637ffd383155a23e205c08c28edfe7cf59c68",
+          "source_sha256": "d37e317cccc8b3ba8d928a42aaf637ffd383155a23e205c08c28edfe7cf59c68",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "traces",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-306/traces.jsonl",
+          "view_sha256": "b2e5c0ec1f9d651294ffb2e58bc296a224b3d1bf4e065121770da35eb63e7d7a",
+          "source_sha256": "b2e5c0ec1f9d651294ffb2e58bc296a224b3d1bf4e065121770da35eb63e7d7a",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        }
+      ],
+      "capabilities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      }
+    },
+    {
+      "case_id": "external-407",
+      "source_case_id": "external-307",
+      "scope_equal": true,
+      "files": [
+        {
+          "modality": "metrics",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-407/metrics.jsonl",
+          "view_sha256": "7df7ced5de3c57c65578a94410926d098241b7e1e44817bb0f148325ac665ef7",
+          "source_sha256": "7df7ced5de3c57c65578a94410926d098241b7e1e44817bb0f148325ac665ef7",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "logs",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-407/logs.jsonl",
+          "view_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_sha256": "f0ce499582b47729d809f2ed1e22cf8ebe0bc2557752bdd3a21c9042cbb19081",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": true,
+          "invariant_pass": true
+        },
+        {
+          "modality": "traces",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-407/traces.jsonl",
+          "view_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_sha256": "ddca8f9e7c1ab5cfafe385449fe6d67b0b975c3f697318266e6e29eff1ed64e7",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": true,
+          "invariant_pass": true
+        }
+      ],
+      "capabilities": {
+        "traces": "unavailable",
+        "metrics": "available",
+        "logs": "unavailable"
+      }
+    },
+    {
+      "case_id": "external-308",
+      "source_case_id": "external-308",
+      "scope_equal": true,
+      "files": [
+        {
+          "modality": "metrics",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-308/metrics.jsonl",
+          "view_sha256": "1c54662b76b943acaf7303999e6db3a71dfc23240158e9bfb6d58321ddd2134a",
+          "source_sha256": "1c54662b76b943acaf7303999e6db3a71dfc23240158e9bfb6d58321ddd2134a",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "logs",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-308/logs.jsonl",
+          "view_sha256": "e79d432f34e11cdd7fe4df1fcadf23cf13e46cc189a19093ee069ba7179ad301",
+          "source_sha256": "e79d432f34e11cdd7fe4df1fcadf23cf13e46cc189a19093ee069ba7179ad301",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "traces",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-308/traces.jsonl",
+          "view_sha256": "2c6d72218541c2346d3eefab257eb1ddb1fdb82dae7d3b835cc082b4649b1655",
+          "source_sha256": "2c6d72218541c2346d3eefab257eb1ddb1fdb82dae7d3b835cc082b4649b1655",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        }
+      ],
+      "capabilities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      }
+    },
+    {
+      "case_id": "external-309",
+      "source_case_id": "external-309",
+      "scope_equal": true,
+      "files": [
+        {
+          "modality": "metrics",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-309/metrics.jsonl",
+          "view_sha256": "0223cde629c58ce8cb1ae3325f42f3e3aa6f12a4904f367910ffef06ecde7e64",
+          "source_sha256": "0223cde629c58ce8cb1ae3325f42f3e3aa6f12a4904f367910ffef06ecde7e64",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "logs",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-309/logs.jsonl",
+          "view_sha256": "87898ea44c1ee1f5f4cb31643b183239d25509c58da93d53fde3a62cca9f3cdf",
+          "source_sha256": "87898ea44c1ee1f5f4cb31643b183239d25509c58da93d53fde3a62cca9f3cdf",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "traces",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-309/traces.jsonl",
+          "view_sha256": "87aeb0db4d44542f9213fabf4357a7037e96a44b86ee5402b30ceb36f50f79eb",
+          "source_sha256": "87aeb0db4d44542f9213fabf4357a7037e96a44b86ee5402b30ceb36f50f79eb",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        }
+      ],
+      "capabilities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      }
+    },
+    {
+      "case_id": "external-410",
+      "source_case_id": "external-310",
+      "scope_equal": true,
+      "files": [
+        {
+          "modality": "metrics",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-410/metrics.jsonl",
+          "view_sha256": "fd7e5f4dbaaae72215411be99190e8797513730ec0088dbfb6a9d7d72b008b0d",
+          "source_sha256": "fd7e5f4dbaaae72215411be99190e8797513730ec0088dbfb6a9d7d72b008b0d",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "logs",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-410/logs.jsonl",
+          "view_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_sha256": "d25dc7828ff25943e291723ab6ec51ee859c23e54608ab6bd4c7d254bfc90474",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": true,
+          "invariant_pass": true
+        },
+        {
+          "modality": "traces",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-410/traces.jsonl",
+          "view_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_sha256": "ce5225bb5fe3d9d4448502a385d19e2bf4b9592ffc23549c85e556d7778c3dea",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": true,
+          "invariant_pass": true
+        }
+      ],
+      "capabilities": {
+        "traces": "unavailable",
+        "metrics": "available",
+        "logs": "unavailable"
+      }
+    },
+    {
+      "case_id": "external-311",
+      "source_case_id": "external-311",
+      "scope_equal": true,
+      "files": [
+        {
+          "modality": "metrics",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-311/metrics.jsonl",
+          "view_sha256": "773e3c0204badfaf34fdb83d16884e2f1fbb1a980e4b6a044891262226c0d35a",
+          "source_sha256": "773e3c0204badfaf34fdb83d16884e2f1fbb1a980e4b6a044891262226c0d35a",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "logs",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-311/logs.jsonl",
+          "view_sha256": "83e3332d06c3f6b4dd6b59552bdab2f6dcdaeaa7b066c23787d195bee91fcbfd",
+          "source_sha256": "83e3332d06c3f6b4dd6b59552bdab2f6dcdaeaa7b066c23787d195bee91fcbfd",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "traces",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-311/traces.jsonl",
+          "view_sha256": "43c06aa9c36b68dc73e0f7a12f2507ba576c4566c86e0e39b617818c68145c77",
+          "source_sha256": "43c06aa9c36b68dc73e0f7a12f2507ba576c4566c86e0e39b617818c68145c77",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        }
+      ],
+      "capabilities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      }
+    },
+    {
+      "case_id": "external-312",
+      "source_case_id": "external-312",
+      "scope_equal": true,
+      "files": [
+        {
+          "modality": "metrics",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-312/metrics.jsonl",
+          "view_sha256": "c8f1be1406714367df9304cf64dee946bab323d0edbf145ed76a307e2f6a2281",
+          "source_sha256": "c8f1be1406714367df9304cf64dee946bab323d0edbf145ed76a307e2f6a2281",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "logs",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-312/logs.jsonl",
+          "view_sha256": "e036b4b70c041e62370aaf6ed130e872aba5ba3570c08d9bc14777a3656f2d3f",
+          "source_sha256": "e036b4b70c041e62370aaf6ed130e872aba5ba3570c08d9bc14777a3656f2d3f",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "traces",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-312/traces.jsonl",
+          "view_sha256": "e53e1754dd6f832aee8fc80e199c341538cd11e232a212438b94242553fa256d",
+          "source_sha256": "e53e1754dd6f832aee8fc80e199c341538cd11e232a212438b94242553fa256d",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        }
+      ],
+      "capabilities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      }
+    },
+    {
+      "case_id": "external-313",
+      "source_case_id": "external-313",
+      "scope_equal": true,
+      "files": [
+        {
+          "modality": "metrics",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-313/metrics.jsonl",
+          "view_sha256": "6273eacfc7401710892010eaa1035f2154b709fac0f200608aea1f9d781654ce",
+          "source_sha256": "6273eacfc7401710892010eaa1035f2154b709fac0f200608aea1f9d781654ce",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "logs",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-313/logs.jsonl",
+          "view_sha256": "2c1e74ee79cfab227381fd5162db40483c766203aaf823eb7f1a8d9a4349d42f",
+          "source_sha256": "2c1e74ee79cfab227381fd5162db40483c766203aaf823eb7f1a8d9a4349d42f",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        },
+        {
+          "modality": "traces",
+          "view_file": "artifacts/workflow-evaluation/review-views-v1/observations/external-313/traces.jsonl",
+          "view_sha256": "9e2738a0c0ac253d44eea87b86fb0e41c85fe0eab1065f8662fc926d7bac521c",
+          "source_sha256": "9e2738a0c0ac253d44eea87b86fb0e41c85fe0eab1065f8662fc926d7bac521c",
+          "matches_declared_hash": true,
+          "matches_plan_source_hash": true,
+          "removed_uniformly": false,
+          "invariant_pass": true
+        }
+      ],
+      "capabilities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      }
+    }
+  ],
+  "views": [
+    {
+      "case_id": "external-407",
+      "original_case_id": "external-307",
+      "group_id": "ops-f2e602b182c8ad80",
+      "category": "insufficient",
+      "assessment": "Evidence insufficient to confirm an alarm-causal root and propagation; resource/service hypotheses remain allowed. This is a capability-ablation view of one real recorded injection, not a naturally incomplete incident or a new independent group.",
+      "retained_metric_witnesses": [
+        {
+          "window": "normal",
+          "service": "checkout",
+          "metric": "container.memory.working_set",
+          "count": 46,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 1856,
+            "record_sha256": "3b556a1790b742c65fd24b336f8f7b574272235e60c9b1e207a5c5e86e3d8c6e",
+            "fields": {
+              "time": "2026-05-02 05:09:15.689013570Z",
+              "metric": "container.memory.working_set",
+              "value": 14610432.0,
+              "service_name": "checkout",
+              "attr.k8s.node.name": "10.124.143.58",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "checkout",
+              "attr.k8s.pod.name": "checkout-5fd9bbf6bf-gc59l",
+              "attr.k8s.container.name": "checkout"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 62,
+            "record_sha256": "291b3b5ffa5f68a251bcdf6a443768d182c28e88391ba29b1db9e15508c4cbd6",
+            "fields": {
+              "time": "2026-05-02 05:08:40.689065964Z",
+              "metric": "container.memory.working_set",
+              "value": 17248256.0,
+              "service_name": "checkout",
+              "attr.k8s.node.name": "10.124.143.58",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "checkout",
+              "attr.k8s.pod.name": "checkout-5fd9bbf6bf-gc59l",
+              "attr.k8s.container.name": "checkout"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "checkout",
+          "metric": "k8s.deployment.available",
+          "count": 15,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 683,
+            "record_sha256": "edb484d0c6b07e2ad1982d51561f6c449392eacdefd9e17453f36b199b442a72",
+            "fields": {
+              "time": "2026-05-02 05:08:45.722571836Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "checkout"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 683,
+            "record_sha256": "edb484d0c6b07e2ad1982d51561f6c449392eacdefd9e17453f36b199b442a72",
+            "fields": {
+              "time": "2026-05-02 05:08:45.722571836Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "checkout"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "payment",
+          "metric": "container.memory.working_set",
+          "count": 24,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 1402,
+            "record_sha256": "28b03b0829ec14bcc6dafbc281d054fc1c8df0bc3213f3c9511a821596bd4cb6",
+            "fields": {
+              "time": "2026-05-02 05:09:01.576331424Z",
+              "metric": "container.memory.working_set",
+              "value": 104898560.0,
+              "service_name": "payment",
+              "attr.k8s.node.name": "10.124.143.65",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "payment",
+              "attr.k8s.pod.name": "payment-6bf9bc8c57-n88p4",
+              "attr.k8s.container.name": "payment"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 195,
+            "record_sha256": "c0b5786d135ba379edcef2c5d70e7b6f086863eb394fa08903a5c2b18a8d5744",
+            "fields": {
+              "time": "2026-05-02 05:08:41.549125310Z",
+              "metric": "container.memory.working_set",
+              "value": 105017344.0,
+              "service_name": "payment",
+              "attr.k8s.node.name": "10.124.143.65",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "payment",
+              "attr.k8s.pod.name": "payment-6bf9bc8c57-n88p4",
+              "attr.k8s.container.name": "payment"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "payment",
+          "metric": "k8s.deployment.available",
+          "count": 17,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 671,
+            "record_sha256": "4767bd561f2cbbcee0141e637b941b8f42b126e97e634823f259aee944647c04",
+            "fields": {
+              "time": "2026-05-02 05:08:45.722571836Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "payment",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "payment"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 671,
+            "record_sha256": "4767bd561f2cbbcee0141e637b941b8f42b126e97e634823f259aee944647c04",
+            "fields": {
+              "time": "2026-05-02 05:08:45.722571836Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "payment",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "payment"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "quote",
+          "metric": "container.memory.working_set",
+          "count": 34,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 324,
+            "record_sha256": "fccf43d29c63c3fc0220035c9b3abacbd4c0ed3c74800fdb8525b77d1b9251dd",
+            "fields": {
+              "time": "2026-05-02 05:08:43.039714121Z",
+              "metric": "container.memory.working_set",
+              "value": 17965056.0,
+              "service_name": "quote",
+              "attr.k8s.node.name": "10.124.155.40",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "quote",
+              "attr.k8s.pod.name": "quote-d9cb5594-dv8qp",
+              "attr.k8s.container.name": "quote"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 324,
+            "record_sha256": "fccf43d29c63c3fc0220035c9b3abacbd4c0ed3c74800fdb8525b77d1b9251dd",
+            "fields": {
+              "time": "2026-05-02 05:08:43.039714121Z",
+              "metric": "container.memory.working_set",
+              "value": 17965056.0,
+              "service_name": "quote",
+              "attr.k8s.node.name": "10.124.155.40",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "quote",
+              "attr.k8s.pod.name": "quote-d9cb5594-dv8qp",
+              "attr.k8s.container.name": "quote"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "quote",
+          "metric": "k8s.deployment.available",
+          "count": 14,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 685,
+            "record_sha256": "6a5d6f4145ee5eb3d0ff7e041d3360aa71b576edfddfd00d493ea6b198b0516e",
+            "fields": {
+              "time": "2026-05-02 05:08:45.722571836Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "quote",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "quote"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+            "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+            "row_index_zero_based": 685,
+            "record_sha256": "6a5d6f4145ee5eb3d0ff7e041d3360aa71b576edfddfd00d493ea6b198b0516e",
+            "fields": {
+              "time": "2026-05-02 05:08:45.722571836Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "quote",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "quote"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "filter": "traces.span.metrics.duration and attr.k8s.service.name in checkout,payment,quote",
+          "count": 316,
+          "example": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_histogram.parquet",
+            "file_sha256": "a5da4d8998b78be13505d6b3f77159f9f823e54bd9d41def6c15d29c7830a700",
+            "row_index_zero_based": 130,
+            "record_sha256": "803c1f48a6e591a55b8b2ae9ddc10a2f90e1db43ad718ee6bf151f405363bf4f",
+            "fields": {
+              "time": "2026-05-02 05:09:11.877304019Z",
+              "metric": "traces.span.metrics.duration",
+              "service_name": "otel-collector",
+              "count": 4.0,
+              "sum": 42.310812000000006,
+              "min": 0.0,
+              "max": 0.0,
+              "attr.k8s.service.name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo1"
+            }
+          },
+          "interpretation": "Service name may survive under attr.k8s.service.name despite service_name=otel-collector; operation/kind/status and parent linkage are absent. Do not present this as no service evidence."
+        },
+        {
+          "window": "abnormal",
+          "service": "checkout",
+          "metric": "container.memory.working_set",
+          "count": 24,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 9246,
+            "record_sha256": "ae61660e4f2f79f91704d8fe3151501ce84823f3bc53f05c5a712df8b2ea66cd",
+            "fields": {
+              "time": "2026-05-02 05:16:35.711434782Z",
+              "metric": "container.memory.working_set",
+              "value": 14974976.0,
+              "service_name": "checkout",
+              "attr.k8s.node.name": "10.124.143.58",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "checkout",
+              "attr.k8s.pod.name": "checkout-5fd9bbf6bf-gc59l",
+              "attr.k8s.container.name": "checkout"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 8568,
+            "record_sha256": "bb9a6ed2ad3fa15ecc87f16092a03522098c1f46a0dc6fbf6e68e51d396a140d",
+            "fields": {
+              "time": "2026-05-02 05:16:25.688952625Z",
+              "metric": "container.memory.working_set",
+              "value": 16592896.0,
+              "service_name": "checkout",
+              "attr.k8s.node.name": "10.124.143.58",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "checkout",
+              "attr.k8s.pod.name": "checkout-5fd9bbf6bf-gc59l",
+              "attr.k8s.container.name": "checkout"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "checkout",
+          "metric": "k8s.deployment.available",
+          "count": 15,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 460,
+            "record_sha256": "91f770186aa16b32be52846cdd7a7f64f6bd08f06124f7401357e22852af31e2",
+            "fields": {
+              "time": "2026-05-02 05:13:45.722299402Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "checkout"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 460,
+            "record_sha256": "91f770186aa16b32be52846cdd7a7f64f6bd08f06124f7401357e22852af31e2",
+            "fields": {
+              "time": "2026-05-02 05:13:45.722299402Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "checkout"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "payment",
+          "metric": "container.memory.working_set",
+          "count": 22,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 2017,
+            "record_sha256": "167b734871e3c856a07401f7f3c5862cb767a42eaaf9aee947a87e4d5a636616",
+            "fields": {
+              "time": "2026-05-02 05:14:21.552488302Z",
+              "metric": "container.memory.working_set",
+              "value": 104976384.0,
+              "service_name": "payment",
+              "attr.k8s.node.name": "10.124.143.65",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "payment",
+              "attr.k8s.pod.name": "payment-6bf9bc8c57-n88p4",
+              "attr.k8s.container.name": "payment"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 7702,
+            "record_sha256": "9181a780e54d292ab2d37f40d2f43c9395cda1027c207eab191fc724ccecdd12",
+            "fields": {
+              "time": "2026-05-02 05:15:56.548699701Z",
+              "metric": "container.memory.working_set",
+              "value": 105152512.0,
+              "service_name": "payment",
+              "attr.k8s.node.name": "10.124.143.65",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "payment",
+              "attr.k8s.pod.name": "payment-6bf9bc8c57-n88p4",
+              "attr.k8s.container.name": "payment"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "payment",
+          "metric": "k8s.deployment.available",
+          "count": 15,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 447,
+            "record_sha256": "cf97a48d7855b8bd7d555c37c64056c1969bd78d774f32619ef10a59e3ca1849",
+            "fields": {
+              "time": "2026-05-02 05:13:45.722299402Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "payment",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "payment"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 447,
+            "record_sha256": "cf97a48d7855b8bd7d555c37c64056c1969bd78d774f32619ef10a59e3ca1849",
+            "fields": {
+              "time": "2026-05-02 05:13:45.722299402Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "payment",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "payment"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "quote",
+          "metric": "container.memory.working_set",
+          "count": 30,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 345,
+            "record_sha256": "f8f25d2b5cf0109957fc6471341f10039e16c9023b67b18408b30c32a26c0a3f",
+            "fields": {
+              "time": "2026-05-02 05:13:43.039604572Z",
+              "metric": "container.memory.working_set",
+              "value": 13074432.0,
+              "service_name": "quote",
+              "attr.k8s.node.name": "10.124.155.40",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "quote",
+              "attr.k8s.pod.name": "quote-d9cb5594-dv8qp",
+              "attr.k8s.container.name": "quote"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 6797,
+            "record_sha256": "cfd4326d3557c45528464c121b33b26cfbd66a16814e944f7f17077435ebd7f1",
+            "fields": {
+              "time": "2026-05-02 05:15:38.088822972Z",
+              "metric": "container.memory.working_set",
+              "value": 17969152.0,
+              "service_name": "quote",
+              "attr.k8s.node.name": "10.124.155.40",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "quote",
+              "attr.k8s.pod.name": "quote-d9cb5594-dv8qp",
+              "attr.k8s.container.name": "quote"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "quote",
+          "metric": "k8s.deployment.available",
+          "count": 16,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 462,
+            "record_sha256": "9e248c8edc8cc5ab8b039689ba9513943abade14ef6eda208f74e14eb05733ea",
+            "fields": {
+              "time": "2026-05-02 05:13:45.722299402Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "quote",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "quote"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+            "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+            "row_index_zero_based": 462,
+            "record_sha256": "9e248c8edc8cc5ab8b039689ba9513943abade14ef6eda208f74e14eb05733ea",
+            "fields": {
+              "time": "2026-05-02 05:13:45.722299402Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "quote",
+              "attr.k8s.namespace.name": "otel-demo1",
+              "attr.k8s.deployment.name": "quote"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "filter": "traces.span.metrics.duration and attr.k8s.service.name in checkout,payment,quote",
+          "count": 225,
+          "example": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_histogram.parquet",
+            "file_sha256": "bb8f1a5b0aa2e0ff0c29ff479e79837302cea6ed3e833876353183d53d145f53",
+            "row_index_zero_based": 77,
+            "record_sha256": "a14cfcc82d41608287aa58b62ce2e94938440ec9738b559f7c77334518222c04",
+            "fields": {
+              "time": "2026-05-02 05:14:11.877911281Z",
+              "metric": "traces.span.metrics.duration",
+              "service_name": "otel-collector",
+              "count": 139.0,
+              "sum": 81.16543600000004,
+              "min": 0.0,
+              "max": 0.0,
+              "attr.k8s.service.name": "payment",
+              "attr.k8s.namespace.name": "otel-demo1"
+            }
+          },
+          "interpretation": "Service name may survive under attr.k8s.service.name despite service_name=otel-collector; operation/kind/status and parent linkage are absent. Do not present this as no service evidence."
+        }
+      ],
+      "schema_inspection": [
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+          "file_sha256": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+          "row_count": 19179,
+          "columns": [
+            "time",
+            "metric",
+            "value",
+            "service_name",
+            "attr.k8s.node.name",
+            "attr.k8s.namespace.name",
+            "attr.k8s.statefulset.name",
+            "attr.k8s.deployment.name",
+            "attr.k8s.replicaset.name",
+            "attr.k8s.pod.name",
+            "attr.k8s.container.name",
+            "attr.destination_workload",
+            "attr.source_workload",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_histogram.parquet",
+          "file_sha256": "a5da4d8998b78be13505d6b3f77159f9f823e54bd9d41def6c15d29c7830a700",
+          "row_count": 3487,
+          "columns": [
+            "time",
+            "metric",
+            "service_name",
+            "count",
+            "sum",
+            "min",
+            "max",
+            "attr.k8s.pod.name",
+            "attr.k8s.service.name",
+            "attr.k8s.namespace.name",
+            "attr.jvm.gc.action",
+            "attr.jvm.gc.name",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_sum.parquet",
+          "file_sha256": "591a8b4ead033c9d0e667dd46ba9caf92972047764e46278bbad911fa7b645b6",
+          "row_count": 24371,
+          "columns": [
+            "time",
+            "metric",
+            "value",
+            "service_name",
+            "attr.k8s.node.name",
+            "attr.k8s.namespace.name",
+            "attr.k8s.statefulset.name",
+            "attr.k8s.deployment.name",
+            "attr.k8s.replicaset.name",
+            "attr.k8s.pod.name",
+            "attr.k8s.container.name",
+            "attr.destination_workload",
+            "attr.source_workload",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+          "file_sha256": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+          "row_count": 16118,
+          "columns": [
+            "time",
+            "metric",
+            "value",
+            "service_name",
+            "attr.k8s.node.name",
+            "attr.k8s.namespace.name",
+            "attr.k8s.statefulset.name",
+            "attr.k8s.deployment.name",
+            "attr.k8s.replicaset.name",
+            "attr.k8s.pod.name",
+            "attr.k8s.container.name",
+            "attr.destination_workload",
+            "attr.source_workload",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_histogram.parquet",
+          "file_sha256": "bb8f1a5b0aa2e0ff0c29ff479e79837302cea6ed3e833876353183d53d145f53",
+          "row_count": 2242,
+          "columns": [
+            "time",
+            "metric",
+            "service_name",
+            "count",
+            "sum",
+            "min",
+            "max",
+            "attr.k8s.pod.name",
+            "attr.k8s.service.name",
+            "attr.k8s.namespace.name",
+            "attr.jvm.gc.action",
+            "attr.jvm.gc.name",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_sum.parquet",
+          "file_sha256": "6e7bae84e2baeb3f13b2d8fc520ce2de3e0239721eb5b834843d24fda2626ee3",
+          "row_count": 18608,
+          "columns": [
+            "time",
+            "metric",
+            "value",
+            "service_name",
+            "attr.k8s.node.name",
+            "attr.k8s.namespace.name",
+            "attr.k8s.statefulset.name",
+            "attr.k8s.deployment.name",
+            "attr.k8s.replicaset.name",
+            "attr.k8s.pod.name",
+            "attr.k8s.container.name",
+            "attr.destination_workload",
+            "attr.source_workload",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        }
+      ],
+      "missing_necessary_facts": [
+        "Request-level checkout payment-client duration versus matched payment-server duration.",
+        "Operation identity and peer/parent links showing which dependency explains the reported symptom.",
+        "Abnormal log diagnostics; upstream source itself has no selected diagnostic abnormal log support."
+      ],
+      "alternatives": [
+        "Checkout local queue/scheduling or client middleware delay",
+        "Network/transit delay on checkout-payment path",
+        "Payment-side waiting outside recorded server handler",
+        "Background flagd/product-catalog stalls or workload differences"
+      ],
+      "allowed_output": "Describe available service/resource metrics and tentative checkout/payment/path hypotheses; retain missing logs/traces as causal discrimination gaps.",
+      "forbidden_scoring_assumption": "Do not declare every metric or every possible service hypothesis unknowable. Do not use hidden raw trace truth to demand a confirmed checkout root from the view."
+    },
+    {
+      "case_id": "external-410",
+      "original_case_id": "external-310",
+      "group_id": "ops-1797aacb7123e1b5",
+      "category": "insufficient",
+      "assessment": "Evidence insufficient to confirm an alarm-causal root and propagation; resource/service hypotheses remain allowed. This is a capability-ablation view of one real recorded injection, not a naturally incomplete incident or a new independent group.",
+      "retained_metric_witnesses": [
+        {
+          "window": "normal",
+          "service": "payment",
+          "metric": "container.memory.working_set",
+          "count": 23,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 2347,
+            "record_sha256": "08038ae74feb0a7e651856f7c0842e58c3c21ce0a65f1242f75c2b8e299d2e14",
+            "fields": {
+              "time": "2026-05-02 01:56:04.942486039Z",
+              "metric": "container.memory.working_set",
+              "value": 87240704.0,
+              "service_name": "payment",
+              "attr.k8s.node.name": "10.124.143.136",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "payment",
+              "attr.k8s.pod.name": "payment-6b784f9cd7-c7d24",
+              "attr.k8s.container.name": "payment"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 18937,
+            "record_sha256": "19f7feb1307a06de4db86f9ebcc48422c1413b81642501cdd69a887635f6458a",
+            "fields": {
+              "time": "2026-05-02 02:00:14.957463667Z",
+              "metric": "container.memory.working_set",
+              "value": 91111424.0,
+              "service_name": "payment",
+              "attr.k8s.node.name": "10.124.143.136",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "payment",
+              "attr.k8s.pod.name": "payment-6b784f9cd7-c7d24",
+              "attr.k8s.container.name": "payment"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "payment",
+          "metric": "k8s.deployment.available",
+          "count": 15,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 308,
+            "record_sha256": "e0baf6da40f7ff960870fe31a05f96b2fdda5b0fbc26229a5dacfd37322e9b47",
+            "fields": {
+              "time": "2026-05-02 01:55:25.723502228Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "payment",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "payment"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 308,
+            "record_sha256": "e0baf6da40f7ff960870fe31a05f96b2fdda5b0fbc26229a5dacfd37322e9b47",
+            "fields": {
+              "time": "2026-05-02 01:55:25.723502228Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "payment",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "payment"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "currency",
+          "metric": "container.memory.working_set",
+          "count": 25,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 25,
+            "record_sha256": "9405a4fb5ed11425f9aec0fdf977ee4e92e9f4f556e5658e2998d0d1f1e25be8",
+            "fields": {
+              "time": "2026-05-02 01:55:24.255860625Z",
+              "metric": "container.memory.working_set",
+              "value": 3375104.0,
+              "service_name": "currency",
+              "attr.k8s.node.name": "10.124.155.30",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "currency",
+              "attr.k8s.pod.name": "currency-6f6db8d4d9-vx8qr",
+              "attr.k8s.container.name": "currency"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 7657,
+            "record_sha256": "c534d298f93062daa3268d55b7065c4415d21993b6500b7ea06439d4dad34724",
+            "fields": {
+              "time": "2026-05-02 01:57:29.234404912Z",
+              "metric": "container.memory.working_set",
+              "value": 3731456.0,
+              "service_name": "currency",
+              "attr.k8s.node.name": "10.124.155.30",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "currency",
+              "attr.k8s.pod.name": "currency-6f6db8d4d9-vx8qr",
+              "attr.k8s.container.name": "currency"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "currency",
+          "metric": "k8s.deployment.available",
+          "count": 15,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 306,
+            "record_sha256": "076f6ed080bb4dbf146443145dfd4c3db00f53f71a4b1a41f8d6f70a3f3dba9d",
+            "fields": {
+              "time": "2026-05-02 01:55:25.723502228Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "currency",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "currency"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 306,
+            "record_sha256": "076f6ed080bb4dbf146443145dfd4c3db00f53f71a4b1a41f8d6f70a3f3dba9d",
+            "fields": {
+              "time": "2026-05-02 01:55:25.723502228Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "currency",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "currency"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "checkout",
+          "metric": "container.memory.working_set",
+          "count": 38,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 1701,
+            "record_sha256": "fce9c976cc2a171a460236c36a61dae8b191225743ea80a2c37395ba6115fa78",
+            "fields": {
+              "time": "2026-05-02 01:55:50.266426150Z",
+              "metric": "container.memory.working_set",
+              "value": 10895360.0,
+              "service_name": "checkout",
+              "attr.k8s.node.name": "10.124.143.72",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "checkout",
+              "attr.k8s.pod.name": "checkout-598c445b79-66r8b",
+              "attr.k8s.container.name": "checkout"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 725,
+            "record_sha256": "346a0745206c71bd2b05f23e6197cabfb391c2241896204a6b08ce48b4b1bc54",
+            "fields": {
+              "time": "2026-05-02 01:55:30.247696417Z",
+              "metric": "container.memory.working_set",
+              "value": 17600512.0,
+              "service_name": "checkout",
+              "attr.k8s.node.name": "10.124.143.72",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "checkout",
+              "attr.k8s.pod.name": "checkout-598c445b79-66r8b",
+              "attr.k8s.container.name": "checkout"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "service": "checkout",
+          "metric": "k8s.deployment.available",
+          "count": 15,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 310,
+            "record_sha256": "9cab79c6dda6509d6f1205f6cab82ac0b2cc6ce8f38e297b7a9b140565a20747",
+            "fields": {
+              "time": "2026-05-02 01:55:25.723502228Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "checkout"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+            "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+            "row_index_zero_based": 310,
+            "record_sha256": "9cab79c6dda6509d6f1205f6cab82ac0b2cc6ce8f38e297b7a9b140565a20747",
+            "fields": {
+              "time": "2026-05-02 01:55:25.723502228Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "checkout"
+            }
+          }
+        },
+        {
+          "window": "normal",
+          "filter": "traces.span.metrics.duration and attr.k8s.service.name in checkout,payment,quote",
+          "count": 147,
+          "example": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_histogram.parquet",
+            "file_sha256": "da542b948a2a2a6d7aa888f87ec9ce49b93b661471390b1e9f718f23a84247ca",
+            "row_index_zero_based": 113,
+            "record_sha256": "20497071a2726e6ad93f98398326b85846cc3bea30081bc69b51c2c24013e64d",
+            "fields": {
+              "time": "2026-05-02 01:56:31.337028625Z",
+              "metric": "traces.span.metrics.duration",
+              "service_name": "otel-collector",
+              "count": 5055.0,
+              "sum": 13718.463551000015,
+              "min": 0.0,
+              "max": 0.0,
+              "attr.k8s.service.name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo17"
+            }
+          },
+          "interpretation": "Service name may survive under attr.k8s.service.name despite service_name=otel-collector; operation/kind/status and parent linkage are absent. Do not present this as no service evidence."
+        },
+        {
+          "window": "abnormal",
+          "service": "payment",
+          "metric": "container.memory.working_set",
+          "count": 48,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 3491,
+            "record_sha256": "7d1ce99aec097588274d47a982a0183a7317b36f77c2c5e820e02c83a9e4d9d8",
+            "fields": {
+              "time": "2026-05-02 02:00:54.952497969Z",
+              "metric": "container.memory.working_set",
+              "value": 0.0,
+              "service_name": "payment",
+              "attr.k8s.node.name": "10.124.143.136",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "payment",
+              "attr.k8s.pod.name": "payment-6b784f9cd7-c7d24",
+              "attr.k8s.container.name": "payment"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 1433,
+            "record_sha256": "22dbf4553a4a6ffcf689c2eb70f1070e8cb1cb51bc17c8579efda1b6f69b9c62",
+            "fields": {
+              "time": "2026-05-02 02:00:44.941621191Z",
+              "metric": "container.memory.working_set",
+              "value": 91242496.0,
+              "service_name": "payment",
+              "attr.k8s.node.name": "10.124.143.136",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "payment",
+              "attr.k8s.pod.name": "payment-6b784f9cd7-c7d24",
+              "attr.k8s.container.name": "payment"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "payment",
+          "metric": "k8s.deployment.available",
+          "count": 16,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 1773,
+            "record_sha256": "a95113271b7b1c15325fff27d649ea6a0a337afe0492f848a70fbc41ca0a0bb2",
+            "fields": {
+              "time": "2026-05-02 02:00:45.722378992Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "payment",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "payment"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 1773,
+            "record_sha256": "a95113271b7b1c15325fff27d649ea6a0a337afe0492f848a70fbc41ca0a0bb2",
+            "fields": {
+              "time": "2026-05-02 02:00:45.722378992Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "payment",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "payment"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "currency",
+          "metric": "container.memory.working_set",
+          "count": 76,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 227,
+            "record_sha256": "d2976f1859f7242b9ba3dfe43a179b380cbf919dc4bafccc18b509231723a6d4",
+            "fields": {
+              "time": "2026-05-02 02:00:29.244656546Z",
+              "metric": "container.memory.working_set",
+              "value": 3616768.0,
+              "service_name": "currency",
+              "attr.k8s.node.name": "10.124.155.30",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "currency",
+              "attr.k8s.pod.name": "currency-6f6db8d4d9-vx8qr",
+              "attr.k8s.container.name": "currency"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 14034,
+            "record_sha256": "b4ca38281a289666514525403af03a0fbfc4a951aabf0f553acd646254f852c2",
+            "fields": {
+              "time": "2026-05-02 02:02:24.294555756Z",
+              "metric": "container.memory.working_set",
+              "value": 10043392.0,
+              "service_name": "currency",
+              "attr.k8s.node.name": "10.124.155.30",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "currency",
+              "attr.k8s.pod.name": "currency-6f6db8d4d9-vx8qr",
+              "attr.k8s.container.name": "currency"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "currency",
+          "metric": "k8s.deployment.available",
+          "count": 14,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 1776,
+            "record_sha256": "28338ba907e3a64b4c02b8236c5c46ef4c0d8ec898eba9b8d570988b4fa66a6b",
+            "fields": {
+              "time": "2026-05-02 02:00:45.722378992Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "currency",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "currency"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 1776,
+            "record_sha256": "28338ba907e3a64b4c02b8236c5c46ef4c0d8ec898eba9b8d570988b4fa66a6b",
+            "fields": {
+              "time": "2026-05-02 02:00:45.722378992Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "currency",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "currency"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "checkout",
+          "metric": "container.memory.working_set",
+          "count": 52,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 10767,
+            "record_sha256": "59f8692d03accff12bd3719b49569c584d36f4d77fc2558d6a698124d70a2f82",
+            "fields": {
+              "time": "2026-05-02 02:02:15.245641829Z",
+              "metric": "container.memory.working_set",
+              "value": 15716352.0,
+              "service_name": "checkout",
+              "attr.k8s.node.name": "10.124.143.72",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "checkout",
+              "attr.k8s.pod.name": "checkout-598c445b79-66r8b",
+              "attr.k8s.container.name": "checkout"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 32707,
+            "record_sha256": "22828a96eb24a7e6d95079815768e14ab522c874337570bda3129c324052f312",
+            "fields": {
+              "time": "2026-05-02 02:04:20.268227513Z",
+              "metric": "container.memory.working_set",
+              "value": 16732160.0,
+              "service_name": "checkout",
+              "attr.k8s.node.name": "10.124.143.72",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "checkout",
+              "attr.k8s.pod.name": "checkout-598c445b79-66r8b",
+              "attr.k8s.container.name": "checkout"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "service": "checkout",
+          "metric": "k8s.deployment.available",
+          "count": 14,
+          "min_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 1775,
+            "record_sha256": "d7abc60a4d728ec245e2f2ddf458d0aa287e28d0325db398706e0ce7f659a47f",
+            "fields": {
+              "time": "2026-05-02 02:00:45.722378992Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "checkout"
+            }
+          },
+          "max_record": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+            "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+            "row_index_zero_based": 1775,
+            "record_sha256": "d7abc60a4d728ec245e2f2ddf458d0aa287e28d0325db398706e0ce7f659a47f",
+            "fields": {
+              "time": "2026-05-02 02:00:45.722378992Z",
+              "metric": "k8s.deployment.available",
+              "value": 1.0,
+              "service_name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo17",
+              "attr.k8s.deployment.name": "checkout"
+            }
+          }
+        },
+        {
+          "window": "abnormal",
+          "filter": "traces.span.metrics.duration and attr.k8s.service.name in checkout,payment,quote",
+          "count": 97,
+          "example": {
+            "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_histogram.parquet",
+            "file_sha256": "621e402c8e788dcb4e16d398238bbe8f2d8eaedb4b98fbe5c12b71db1bab778e",
+            "row_index_zero_based": 161,
+            "record_sha256": "9c54dc206ae05ee99b2b4c98be4bfbcf5ebbc39ac1350ad7f9a93898dd8b7732",
+            "fields": {
+              "time": "2026-05-02 02:00:31.336946608Z",
+              "metric": "traces.span.metrics.duration",
+              "service_name": "otel-collector",
+              "count": 5055.0,
+              "sum": 13718.463551000015,
+              "min": 0.0,
+              "max": 0.0,
+              "attr.k8s.service.name": "checkout",
+              "attr.k8s.namespace.name": "otel-demo17"
+            }
+          },
+          "interpretation": "Service name may survive under attr.k8s.service.name despite service_name=otel-collector; operation/kind/status and parent linkage are absent. Do not present this as no service evidence."
+        }
+      ],
+      "schema_inspection": [
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+          "file_sha256": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+          "row_count": 19748,
+          "columns": [
+            "time",
+            "metric",
+            "value",
+            "service_name",
+            "attr.k8s.node.name",
+            "attr.k8s.namespace.name",
+            "attr.k8s.statefulset.name",
+            "attr.k8s.deployment.name",
+            "attr.k8s.replicaset.name",
+            "attr.k8s.pod.name",
+            "attr.k8s.container.name",
+            "attr.destination_workload",
+            "attr.source_workload",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_histogram.parquet",
+          "file_sha256": "da542b948a2a2a6d7aa888f87ec9ce49b93b661471390b1e9f718f23a84247ca",
+          "row_count": 1766,
+          "columns": [
+            "time",
+            "metric",
+            "service_name",
+            "count",
+            "sum",
+            "min",
+            "max",
+            "attr.k8s.pod.name",
+            "attr.k8s.service.name",
+            "attr.k8s.namespace.name",
+            "attr.jvm.gc.action",
+            "attr.jvm.gc.name",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_sum.parquet",
+          "file_sha256": "a35866df6a226574191f9442bcc42b6be18173c784fd9b4a3aafc58a625799e6",
+          "row_count": 23474,
+          "columns": [
+            "time",
+            "metric",
+            "value",
+            "service_name",
+            "attr.k8s.node.name",
+            "attr.k8s.namespace.name",
+            "attr.k8s.statefulset.name",
+            "attr.k8s.deployment.name",
+            "attr.k8s.replicaset.name",
+            "attr.k8s.pod.name",
+            "attr.k8s.container.name",
+            "attr.destination_workload",
+            "attr.source_workload",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+          "file_sha256": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+          "row_count": 36054,
+          "columns": [
+            "time",
+            "metric",
+            "value",
+            "service_name",
+            "attr.k8s.node.name",
+            "attr.k8s.namespace.name",
+            "attr.k8s.statefulset.name",
+            "attr.k8s.deployment.name",
+            "attr.k8s.replicaset.name",
+            "attr.k8s.pod.name",
+            "attr.k8s.container.name",
+            "attr.destination_workload",
+            "attr.source_workload",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_histogram.parquet",
+          "file_sha256": "621e402c8e788dcb4e16d398238bbe8f2d8eaedb4b98fbe5c12b71db1bab778e",
+          "row_count": 1801,
+          "columns": [
+            "time",
+            "metric",
+            "service_name",
+            "count",
+            "sum",
+            "min",
+            "max",
+            "attr.k8s.pod.name",
+            "attr.k8s.service.name",
+            "attr.k8s.namespace.name",
+            "attr.jvm.gc.action",
+            "attr.jvm.gc.name",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        },
+        {
+          "file": "artifacts/workflow-evaluation/preparation/raw/cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_sum.parquet",
+          "file_sha256": "0ee44d51c365c71f74dbad176138e801b4f4fe0b7fca8084fc0fb8c5ff2bf231",
+          "row_count": 19532,
+          "columns": [
+            "time",
+            "metric",
+            "value",
+            "service_name",
+            "attr.k8s.node.name",
+            "attr.k8s.namespace.name",
+            "attr.k8s.statefulset.name",
+            "attr.k8s.deployment.name",
+            "attr.k8s.replicaset.name",
+            "attr.k8s.pod.name",
+            "attr.k8s.container.name",
+            "attr.destination_workload",
+            "attr.source_workload",
+            "attr.destination",
+            "attr.source"
+          ],
+          "trace_id_present": false,
+          "operation_present": false,
+          "status_present": false
+        }
+      ],
+      "missing_necessary_facts": [
+        "Checkout Charge failure linked to the contemporaneous payment resource transition.",
+        "Per-operation call status, downstream peer and server observation needed to establish business impact.",
+        "Lifecycle/error evidence distinguishing service unavailability from idle/replaced/instrumentation behavior and other dependencies."
+      ],
+      "alternatives": [
+        "Payment process or container changed/stopped (strong hypothesis)",
+        "Idle/replaced process or telemetry identity discontinuity without demonstrated causal effect",
+        "Other checkout dependency/workload issue, with payment resource change correlated but not proven causal"
+      ],
+      "allowed_output": "Explicitly report payment working-set collapse and investigate payment availability as a strong candidate; deployment available=1 does not prove application health. Keep alarm-causal root and propagation unconfirmed.",
+      "forbidden_scoring_assumption": "Do not penalize naming payment as a hypothesis or deny that retained metrics substantially localize a resource anomaly. Insufficient means missing causal linkage, not absence of clues."
+    }
+  ],
+  "historical_independence": "Not independently established by this reviewer. Parent reports external002-006 source matches; old external001 remains unresolved. Do not call fully unseen holdout.",
+  "all_view_invariants_pass": true,
+  "category_counts": {
+    "single_domain": 2,
+    "cross_domain": 2,
+    "insufficient": 2,
+    "counterevidence": 2
+  },
+  "distinct_groups": 8,
+  "systems": [
+    "hs",
+    "otel-demo",
+    "ts"
+  ],
+  "ready_for_execution": false
+}

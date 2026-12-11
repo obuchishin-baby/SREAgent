@@ -1,0 +1,94 @@
+{
+  "version": "history-recovery-v2",
+  "status": "partial_5_of_6",
+  "model_requests": 0,
+  "source_revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+  "mapped": [
+    {
+      "case_id": "external-002",
+      "source_case": "ts0-ts-preserve-service-request-abort-lpql72",
+      "traces_sha256": "56f06bca0d882f7ab07f8e3b73977c32e9ae0650b8387680cbdf5f3311db4b9d",
+      "frozen_manifest": "evaluation/ops_lite/pilot.json",
+      "verification": "complete reconstructed traces byte SHA256 equals pre-existing frozen input hash",
+      "system": "ts",
+      "root_services": [
+        "ts-preserve-service"
+      ],
+      "chaos_types": [
+        "HTTPRequestAbort"
+      ]
+    },
+    {
+      "case_id": "external-003",
+      "source_case": "ts1-ts-travel-plan-service-response-replace-code-cwn86t",
+      "traces_sha256": "24cf0777c4ede2de9171600fdb0314e71cb32ab48afe36182741ae16ec737775",
+      "frozen_manifest": "evaluation/ops_lite/pilot.json",
+      "verification": "complete reconstructed traces byte SHA256 equals pre-existing frozen input hash",
+      "system": "ts",
+      "root_services": [
+        "ts-travel-plan-service"
+      ],
+      "chaos_types": [
+        "HTTPResponseReplaceCode"
+      ]
+    },
+    {
+      "case_id": "external-004",
+      "source_case": "hs11-user-pod-failure-x298sg",
+      "traces_sha256": "d9335b3b6143d0a4dcd22ae2b1b4cf1d3bf2855a9c9d6af8972888d507932273",
+      "frozen_manifest": "evaluation/ops_lite/investigation_flow_v3.json",
+      "verification": "complete reconstructed traces byte SHA256 equals pre-existing frozen input hash",
+      "system": "hs",
+      "root_services": [
+        "user"
+      ],
+      "chaos_types": [
+        "PodFailure"
+      ]
+    },
+    {
+      "case_id": "external-005",
+      "source_case": "otel-demo3-payment-pod-kill-7sm7nz",
+      "traces_sha256": "04d9b613258dd46046d69c0759bf4fa3dd91bfdcf7ae0a3b5bb98d41dfa8745a",
+      "frozen_manifest": "evaluation/ops_lite/investigation_flow_v3.json",
+      "verification": "complete reconstructed traces byte SHA256 equals pre-existing frozen input hash",
+      "system": "otel-demo",
+      "root_services": [
+        "payment"
+      ],
+      "chaos_types": [
+        "PodKill"
+      ]
+    },
+    {
+      "case_id": "external-006",
+      "source_case": "ts2-ts-order-other-service-container-kill-48rlds",
+      "traces_sha256": "6442b3a6a66522f75379368ffd7fc0009df684e04548199017ed70b18192a125",
+      "frozen_manifest": "evaluation/ops_lite/investigation_flow_v3.json",
+      "verification": "complete reconstructed traces byte SHA256 equals pre-existing frozen input hash",
+      "system": "ts",
+      "root_services": [
+        "ts-order-other-service"
+      ],
+      "chaos_types": [
+        "ContainerKill"
+      ]
+    }
+  ],
+  "unresolved": [
+    "external-001"
+  ],
+  "known_group_overlap": [
+    {
+      "case_id": "external-304",
+      "split": "development",
+      "group_id": "ops-58d4c1f12b0475fa"
+    }
+  ],
+  "independence_verified": false,
+  "notes": [
+    "Source labels alone may be shared by repeated recordings; full traces hashes establish these5exact recordings.",
+    "CRLF serialization is significant; prior LF-only answer comparison missed external004.",
+    "Development overlap external304 is allowed; acceptance independence remains unverified until external001 is resolved."
+  ]
+}
