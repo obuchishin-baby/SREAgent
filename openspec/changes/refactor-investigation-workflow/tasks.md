@@ -67,6 +67,7 @@
 
 ## Workflow follow-up
 
+- 已执行最多 2 次请求的 DeepSeek 合成数据联调，1 次失败、1 次成功；详见 `docs/reports/investigation-workflow-live-smoke.md`。这不是独立事故组效果批次，7.2–7.7 保持未完成。
 - 本次仅增加设计包，不修改前序变更、归档设计或主规格。
 - 实施前核对本变更与前序 `improve-evidence-confirmation-loop` 的规范重叠及同步顺序；本包新增要求在新 profile 生效，不追溯改写旧实验。
 - 归档前完成规范同步和实际验收状态核对；未完成的效果或试点任务保持未完成。
