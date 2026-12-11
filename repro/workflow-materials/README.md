@@ -35,21 +35,80 @@
 
 随后检查旧 OpenSpec，发现 external-001–006 曾参与开发或模型实验。第一次仅比较LF答案未恢复映射，原记录保留。继续核对Windows CRLF及完整遥测后，已由冻结trace文件哈希恢复002–006，详见 `history-recovery-v2.json`；001仍缺记录。开发候选304与旧005配置重叠，已登记，不用作新验收组。8个验收候选的全部独立性尚未证明，不能仅凭无名称匹配将 `history_checked` 设为true。`selection-v1.json`保留下载前的原选择过程。
 
-## 离线校验与重新下载
+## 在另一台 Windows 机器重建观测包
 
-在工作树根目录执行；不需要 DeepSeek Key，也不会调用模型：
+先在原机器上传 `refactor-investigation-workflow` 分支。另一台机器需 Python 3.12+、能访问公开 Hugging Face 数据集，并预留至少 4 GB 空间。下列命令在 **PowerShell** 中逐段执行；不会调用 DeepSeek，也不需要 API Key。
 
-```powershell
-D:\SREAgent\SREAgent\.venv\Scripts\python.exe scripts/acquire_workflow_sources.py --selection repro/workflow-materials/selection-v1.json --cache artifacts/workflow-evaluation/preparation/raw --verify-only
-```
+1. 获取代码及 Python 依赖：
 
-重新下载到一个新的缓存目录，去掉 `--verify-only`。脚本从固定版本取得文件树并校验内容；已完成文件可复用，未完成文件从头下载。已有文件摘要不符时拒绝继续，不覆盖为“通过”。
+   ```powershell
+   git clone --branch refactor-investigation-workflow https://github.com/obuchishin-baby/SREAgent.git
+   Set-Location .\SREAgent
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -e . pyarrow
+   ```
 
-```powershell
-D:\SREAgent\SREAgent\.venv\Scripts\python.exe scripts/acquire_workflow_sources.py --selection repro/workflow-materials/selection-v1.json --cache artifacts/workflow-evaluation/source-repeat
-```
+2. 下载固定版本的 14 例、196 个源文件；下载器校验上游哈希。网络中断后可原命令重试，已校验的完整文件会复用，未完成文件从头下载：
 
-转换使用 `sre_agent.evaluation.ops_lite.export_case`，为每个候选传入 `raw/cases/<name>`、新目标目录和 `anonymous_case_id`。使用工作树 `src` 的代码；共享 Python 环境的 editable 安装可能仍指向原仓库，不能据此误用旧转换器。
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/acquire_workflow_sources.py `
+     --selection repro/workflow-materials/selection-v1.json `
+     --cache artifacts/workflow-evaluation/preparation/raw
+   ```
+
+   成功时输出 `"status": "verified"`、`"cases": 14`、`"files": 196`。以后只需复核本机缓存时，可在同一命令末尾加 `--verify-only`。`raw/` 含原始标签与注入记录，不能作为 Agent 的输入。
+
+3. 用**当前分支的**转换代码生成匿名观测；不要指向另一份旧仓库的 editable 安装。输出目录必须尚不存在：
+
+   ```powershell
+   $env:PYTHONPATH = (Resolve-Path .\src).Path
+   @'
+   import json
+   from pathlib import Path
+   from sre_agent.evaluation.ops_lite import export_case
+
+   base = Path('artifacts/workflow-evaluation/preparation')
+   selection = json.loads(Path('repro/workflow-materials/selection-v1.json').read_bytes())
+   for case in selection['candidates']:
+       export_case(base / 'raw/cases' / case['name'],
+                   base / 'bundle-v2', case['anonymous_case_id'])
+       print(case['anonymous_case_id'])
+   '@ | .\.venv\Scripts\python.exe -
+   ```
+
+   应依次出现 `external-300` 至 `external-313`。若导出中断，保留部分目录排查；恢复时换一个全新的输出目录，并将下一步的 `--source` 改为该新目录的 `observations/`。同名目录中的已生成案例会被转换器拒绝覆盖。
+
+4. 核对导出文件与本次冻结记录逐字节一致。命令在 Windows 上使用相同代码及依赖预期通过；若跨系统生成造成换行或序列化差异，应保留差异记录并核实，不能跳过哈希核验：
+
+   ```powershell
+   @'
+   import hashlib, json
+   from pathlib import Path
+
+   bundle = Path('artifacts/workflow-evaluation/preparation/bundle-v2')
+   audit = json.loads(Path('repro/workflow-materials/export-v2-audit.json').read_bytes())
+   for item in audit['files']:
+       path = bundle / item['path']
+       with path.open('rb') as stream:
+           actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+       if actual != item['sha256']:
+           raise SystemExit(f'摘要不一致：{path}')
+   print(f"导出校验通过：{len(audit['files'])} 个文件")
+   '@ | .\.venv\Scripts\python.exe -
+   ```
+
+5. 构建四类审核使用的 8 个视图，保留 6 个完整输入，并对原事故 307、310 形成仅有指标的 407、410：
+
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/build_workflow_review_views.py `
+     --source artifacts/workflow-evaluation/preparation/bundle-v2/observations `
+     --plan repro/workflow-materials/view-plan-v1.json `
+     --output artifacts/workflow-evaluation/review-views-v1
+   ```
+
+   成功时输出 `"groups": 8`。`source hash mismatch` 表示上一阶段内容与冻结输入不同，应先核对导出。评测运行端仅可读取所需的 `observations/`；`bundle-v2/answers/`、`review-views-v1/answers/` 以及 `raw/` 都是评分或来源审核材料。
+
+如需省去下载与转换，也可以从原机器复制整个 `artifacts/workflow-evaluation/preparation/bundle-v2/` 和 `artifacts/workflow-evaluation/review-views-v1/`，再执行第 4 步及视图审计文件的哈希核对。普通 Git push 不包含这些大文件。
 
 ## 尚需完成
 
