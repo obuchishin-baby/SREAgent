@@ -3,7 +3,7 @@
 from hashlib import sha256
 import json
 
-from sre_agent.agent.public_validation import _linked, validate_external_candidate_v3
+from sre_agent.agent.public_validation import _linked, validate_external_candidate_v3, validate_external_candidate_v4
 from sre_agent.agent.trace_groups import assemble_trace_groups
 from sre_agent.agent.validation import observed_evidence, validate_candidate
 from sre_agent.domain.investigation import (
@@ -14,7 +14,7 @@ from sre_agent.domain.models import RunContext, SourceRecord, TimeWindow, ToolRe
 from sre_agent.storage.evidence import EvidenceLedger
 
 
-POLICY_VERSION = "business-policy-v1"
+POLICY_VERSION = "business-policy-v2"
 MAX_ANALYSIS_RECORDS = 128
 _TRACE_FIELDS = (
     "source_record_id", "entity", "event_time", "content.phase", "content.trace_id",
@@ -83,7 +83,7 @@ def _condition(claim_id: str, name: str, passed) -> ConditionAssessment:
 
 def analyze(scope: RunContext, claims: tuple[ClaimRef, ...], ledger: EvidenceLedger,
             *, policy_version: str) -> EvidenceAnalysis:
-    if policy_version != POLICY_VERSION:
+    if policy_version not in {"business-policy-v1", POLICY_VERSION}:
         raise ValueError("unknown policy version for evidence analysis")
     evidence_revision, claim_revision = current_revisions(scope, claims, ledger)
     revision = AnalysisRevision(evidence_revision=evidence_revision,
@@ -124,8 +124,15 @@ def analyze(scope: RunContext, claims: tuple[ClaimRef, ...], ledger: EvidenceLed
             gaps.append(AnalysisGap(claim_id=claim.claim_id, kind="observation_missing",
                 detail="no authorized propagation edge supplied"))
         for edge_index, edge in enumerate(candidate.propagation_edges):
+            if edge.source not in scope.allowed_services or edge.target not in scope.allowed_services:
+                gaps.append(AnalysisGap(claim_id=claim.claim_id, kind="observation_missing",
+                    detail="candidate propagation endpoint outside authorized scope"))
+                continue
             assembly = assemble_trace_groups(scope, ledger, results,
-                caller=edge.target, callee=edge.source)
+                caller=edge.target, callee=edge.source, explicit_phases=policy_version != "business-policy-v1")
+            if policy_version != "business-policy-v1" and not any(group.complete for group in assembly.groups):
+                gaps.append(AnalysisGap(claim_id=claim.claim_id, kind="coverage_unknown",
+                    detail="explicit baseline/incident phase evidence is missing or conflicting"))
             if assembly.ambiguous_refs:
                 gaps.append(AnalysisGap(claim_id=claim.claim_id, kind="association_ambiguous",
                     detail="multiple records share a trace/span association",
@@ -187,7 +194,8 @@ def analyze(scope: RunContext, claims: tuple[ClaimRef, ...], ledger: EvidenceLed
                 detail="acquired failing downstream or cited counterevidence remains applicable",
                 evidence_refs=(ref,)))
         if complete:
-            validator = (validate_external_candidate_v3 if scope.software_version.startswith("ops-lite-")
+            external = validate_external_candidate_v3 if policy_version == "business-policy-v1" else validate_external_candidate_v4
+            validator = (external if scope.software_version.startswith("ops-lite-")
                          else validate_candidate)
             checked = validator(scope, candidate, ledger, observed)
             conditions.extend((_condition(claim.claim_id, "reference_integrity", checked.hard.passed),
@@ -197,6 +205,7 @@ def analyze(scope: RunContext, claims: tuple[ClaimRef, ...], ledger: EvidenceLed
             gaps.append(AnalysisGap(claim_id=claim.claim_id, kind="coverage_unknown",
                 detail="analysis record limit reached"))
     return EvidenceAnalysis(revision=revision, claims=claims, related_entities=tuple(sorted(related)),
+        related_links=tuple(sorted((source, target) for source, target in links if source in related)),
         groups=tuple(groups),
         requirements=tuple(requirements), conditions=tuple(conditions), gaps=tuple(gaps),
         completeness=AnalysisCompleteness(analysis_complete=complete,

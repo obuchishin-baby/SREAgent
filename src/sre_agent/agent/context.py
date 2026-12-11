@@ -376,6 +376,7 @@ def build_protected_context(
             return ContextBlocked(reason="invalid_protection_range",
                 unsatisfied_requirements=(requirement,), suggested_scope=(requirement.evidence_id,))
         item = {"evidence_id": requirement.evidence_id, "atomic_group_id": requirement.atomic_group_id,
+                "source": record.source,
                 "fields": fields, "content_digest": requirement.content_digest,
                 "receipt_refs": list(requirement.receipt_refs)}
         if excerpt is not None:

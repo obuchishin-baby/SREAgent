@@ -28,7 +28,7 @@ def credential_environment(path: Path | None):
 def run_smoke(observations, case_id, alert_service, prompt_version, output, *, live=False,
               environment=None, model_factory=DeepSeekModel):
     output = Path(output)
-    if (output / "result.json").exists():
+    if (output / "result.json").exists() or (output / "started.json").exists():
         raise FileExistsError("smoke result already exists; use a new output directory")
     values = dict(os.environ if environment is None else environment)
     reason = ("live_opt_in_required" if not live else
@@ -51,6 +51,10 @@ def run_smoke(observations, case_id, alert_service, prompt_version, output, *, l
     reader = SnapshotReader(Path(observations))
     if case_id not in reader.cases or alert_service not in reader.cases[case_id]["allowed_services"]:
         raise ValueError("smoke case or alert service is outside the snapshot scope")
+    # Exclusive creation survives concurrent starts and interruptions after dispatch.
+    with (output / "started.json").open("x", encoding="utf-8") as stream:
+        json.dump({"status": "started", "usage_may_be_unknown_after_interruption": True,
+                   "generation_request_limit": budget.generation_requests}, stream)
     model = model_factory(config)
     row = _run_case({"alert_service": alert_service, "alert": "Investigate the observed service errors and latency.",
         "prompt_version": prompt_version}, reader, model, budget, case_id, "workflow-live-smoke",

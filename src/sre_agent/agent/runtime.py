@@ -65,7 +65,8 @@ class RuntimeBundle:
     def runner_kwargs(self, context, ledger) -> dict:
         options = {"reviewer": self.reviewer, "record_model_inputs": self.record_model_inputs}
         if self.protected_context:
-            options.update(protected_context=True, evidence_ledger=ledger)
+            options.update(protected_context=True, evidence_ledger=ledger,
+                           policy_version=self.policy.version if self.policy else POLICY_VERSION)
         if self.workflow_enabled:
             options.update(
                 workflow_state=InvestigationState(scope=context, activity="triage",

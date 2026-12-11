@@ -1,6 +1,7 @@
 from sre_agent.domain.models import TimeWindow
 
 from .validation import CheckResult, ValidationResult, _modality, _number, read_current, resolve_citations
+from .trace_groups import explicit_trace_phase
 
 
 def _linked(parent, child):
@@ -67,11 +68,17 @@ def validate_external_candidate_v3(context, candidate, ledger, observed):
                                         receipt_coverage=True, alert_association=True)
 
 
+def validate_external_candidate_v4(context, candidate, ledger, observed):
+    """Also require explicitly identified healthy and incident source phases."""
+    return _validate_external_candidate(context, candidate, ledger, observed,
+        receipt_coverage=True, alert_association=True, explicit_phases=True)
+
+
 def _validate_external_candidate(context, candidate, ledger, observed, *, receipt_coverage,
-                                 alert_association=False):
+                                 alert_association=False, explicit_phases=False):
     hard, resolved, support_ids, counter_ids = resolve_citations(context, candidate, ledger)
     skipped = CheckResult(None)
-    version = ("external-error-path-v3" if alert_association else
+    version = ("external-error-path-v4" if explicit_phases else "external-error-path-v3" if alert_association else
                "external-error-path-v2" if receipt_coverage else "external-error-path-v1")
 
     def reject(reason, *, mechanism=skipped):
@@ -103,9 +110,13 @@ def _validate_external_candidate(context, candidate, ledger, observed, *, receip
             return reject("Propagation requires valid raw trace references.")
         pairs = [(parent, child) for parent in records for child in records
                  if parent.entity == edge.target and child.entity == edge.source and _linked(parent, child)]
-        normal = [(p, c) for p, c in pairs if p.event_time < midpoint and c.event_time < midpoint
+        normal = [(p, c) for p, c in pairs if (
+                    explicit_trace_phase(p) == explicit_trace_phase(c) == "normal" if explicit_phases
+                    else p.event_time < midpoint and c.event_time < midpoint)
                   and not error(p) and not error(c)]
-        incident = [(p, c) for p, c in pairs if p.event_time >= midpoint and c.event_time >= midpoint
+        incident = [(p, c) for p, c in pairs if (
+                    explicit_trace_phase(p) == explicit_trace_phase(c) == "incident" if explicit_phases
+                    else p.event_time >= midpoint and c.event_time >= midpoint)
                     and error(p) and error(c)]
         comparable = []
         for p, c in normal:
@@ -116,7 +127,8 @@ def _validate_external_candidate(context, candidate, ledger, observed, *, receip
                     if alert_association and len(comparable) > 256:
                         return reject("Equivalent witness search limit exceeded; support remains unknown.")
         if not comparable:
-            return reject("Linked normal and incident error pairs for the same operation are required.")
+            return reject("Explicit baseline and incident phases with linked same-operation pairs are required."
+                          if explicit_phases else "Linked normal and incident error pairs for the same operation are required.")
         scope = TimeWindow(start=context.request.window_start, end=context.request.window_end)
         def covered_by_receipt(record, pair, phase):
             required = ({"caller": pair[0].entity, "callee": pair[1].entity,

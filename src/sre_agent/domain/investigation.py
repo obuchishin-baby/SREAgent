@@ -87,6 +87,7 @@ class EvidenceAnalysis(Contract):
     revision: AnalysisRevision
     claims: tuple[ClaimRef, ...]
     related_entities: tuple[Text, ...] = ()
+    related_links: tuple[tuple[Text, Text], ...] = ()
     groups: tuple[EvidenceGroup, ...] = ()
     requirements: tuple[ProtectionRequirement, ...] = ()
     conditions: tuple[ConditionAssessment, ...] = ()
@@ -188,6 +189,7 @@ class GuideStep(Contract):
     instruction: Text
     required_capabilities: tuple[Text, ...] = ()
     optional: bool = False
+    completion_rule: Literal["observation", "linked_comparison", "advisory"] = "advisory"
 
 
 class GuideBranch(Contract):

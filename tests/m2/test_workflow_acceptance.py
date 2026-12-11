@@ -15,12 +15,19 @@ SOURCE_DIGEST = sha256(json.dumps(SOURCE, ensure_ascii=False, sort_keys=True,
 
 
 def run(events, **overrides):
+    events = list(events)
+    requests = [event for event in events if event.get("kind") == "model_input"]
+    known_usage = {event.get("request_id") for event in events if event.get("kind") == "model_usage"}
+    for event in requests:
+        if event.get("request_id") and event["request_id"] not in known_usage:
+            events.append({"kind": "model_usage", "request_id": event["request_id"],
+                "provider_usage": {"input_tokens": 10, "output_tokens": 1}})
     values = {"run_id": "r1", "source": "frozen-script", "fingerprint": "sha256:abc",
         "allowed_services": ("edge",), "allowed_tools": ("query_traces", "read_evidence"),
         "budget": BudgetConfig(tool_attempts=2, generation_requests=2,
                                total_tokens=1000).model_dump(mode="json"),
-        "events": tuple(events), "tool_attempts": 0, "model_attempts": 0,
-        "input_tokens": 0, "output_tokens": 0, "stop_reason": "candidate_ready",
+        "events": tuple(events), "tool_attempts": 0, "model_attempts": len(requests),
+        "input_tokens": 10 * len(requests), "output_tokens": len(requests), "stop_reason": "candidate_ready",
         "evidence": (SOURCE | {"evidence_id": "ev1", "content_digest": SOURCE_DIGEST},),
         "receipts": ({"receipt_id": "receipt-1", "evidence_ids": ["ev1"]},)}
     return RunArtifact.model_validate(values | overrides)

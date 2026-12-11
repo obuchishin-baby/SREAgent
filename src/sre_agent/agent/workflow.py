@@ -119,6 +119,42 @@ def action_scope_error(action: ToolAction, scope: RunContext,
     return None
 
 
+def _guide_check(state, analysis, guides, capabilities):
+    if guides is None:
+        return None
+    available = {item.name: item for item in _available(state, capabilities)}
+    window = {"window_start": state.scope.request.window_start.isoformat(),
+              "window_end": state.scope.request.window_end.isoformat()}
+    for guide in guides.match(state.scope, capabilities):
+        current = state.guide_progress.get(guide.guide_id)
+        if current in {None, "complete", "unavailable", "blocked"}:
+            continue
+        try:
+            loaded = guides.load(guide.guide_id, guide.version)
+        except GuideUnavailable:
+            continue
+        step = next((item for item in loaded.steps if item.step_id == current), None)
+        if step is None or not set(step.required_capabilities) <= available.keys():
+            continue
+        actions = []
+        if step.completion_rule == "linked_comparison" and "trace_pairs" in available:
+            actions = [ToolAction(name="query_trace_pairs", arguments={"caller": caller,
+                "callee": callee, "phase": "both", **window}) for caller, callee in analysis.related_links]
+        elif step.completion_rule == "observation":
+            actions = [ToolAction(name=available[name].tool_name, arguments={
+                "service": state.scope.request.alert_service, **window}) for name in step.required_capabilities
+                if available[name].tool_name in {"query_metrics", "query_traces", "search_logs", "get_db_diagnostics"}]
+        for action in actions:
+            if action_scope_error(action, state.scope, capabilities) is not None:
+                continue
+            key = semantic_query_key(action, capabilities.version, state.scope)
+            if any(check.check_key == key for check in state.checks):
+                continue
+            return ScheduledCheck(action, step.instruction, "specialist", "guide_step",
+                guide_id=guide.guide_id, step_id=step.step_id)
+    return None
+
+
 def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
                        guides: GuideCatalog | None, capabilities: CapabilityCatalog,
                        model_action: ToolAction | None) -> ScheduledCheck | StopDecision:
@@ -173,36 +209,15 @@ def propose_next_check(state: InvestigationState, analysis: EvidenceAnalysis,
                     (state.activity == "specialist" or
                      (state.activity == "triage" and state.active_claims))
                     else state.activity)
+        guide_check = _guide_check(state, analysis, guides, capabilities)
+        bound = guide_check if guide_check is not None and guide_check.action == model_action else None
         return ScheduledCheck(model_action, relevant_gap.detail, activity,
-                              relevant_gap.kind, relevant_gap.claim_id)
+            relevant_gap.kind, relevant_gap.claim_id,
+            guide_id=bound.guide_id if bound else None, step_id=bound.step_id if bound else None)
 
-    if guides is not None:
-        # Only structured, reviewed capability metadata selects executable checks.
-        available = {item.name: item for item in _available(state, capabilities)}
-        for guide in guides.match(state.scope, capabilities):
-            current = state.guide_progress.get(guide.guide_id)
-            if current in {None, "complete", "unavailable", "blocked"}:
-                continue
-            try:
-                loaded = guides.load(guide.guide_id, guide.version)
-            except GuideUnavailable:
-                continue
-            step = next((item for item in loaded.steps if item.step_id == current), None)
-            if step is None or not set(step.required_capabilities) <= available.keys():
-                continue
-            for name in step.required_capabilities:
-                capability = available[name]
-                if capability.tool_name not in {"query_metrics", "query_traces", "search_logs", "get_db_diagnostics"}:
-                    continue
-                action = ToolAction(name=capability.tool_name, arguments={
-                    "service": state.scope.request.alert_service,
-                    "window_start": state.scope.request.window_start.isoformat(),
-                    "window_end": state.scope.request.window_end.isoformat()})
-                key = semantic_query_key(action, capabilities.version, state.scope)
-                if any(check.check_key == key for check in state.checks):
-                    continue
-                return ScheduledCheck(action, step.instruction, "specialist", "guide_step",
-                    guide_id=guide.guide_id, step_id=step.step_id)
+    guide_check = _guide_check(state, analysis, guides, capabilities)
+    if guide_check is not None:
+        return guide_check
     if guides is not None and len(state.guide_progress) < 2:
         for guide in guides.match(state.scope, capabilities):
             if guide.guide_id not in state.guide_progress:

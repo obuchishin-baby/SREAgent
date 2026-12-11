@@ -61,6 +61,7 @@ class RunContractResult(Contract):
     reread_due: NonNegativeInt
     unrecorded_inputs: NonNegativeInt
     unverified_scopes: NonNegativeInt = 0
+    unverified_model_usage: NonNegativeInt = 0
     passed: bool
     reasons: tuple[Text, ...] = ()
 
@@ -78,6 +79,7 @@ class ContractReport(Contract):
     silent_losses: NonNegativeInt
     unrecorded_inputs: NonNegativeInt
     unverified_scopes: NonNegativeInt = 0
+    unverified_model_usage: NonNegativeInt = 0
     runs: tuple[RunContractResult, ...]
     p3_status: Literal["incomplete"] = "incomplete"
 
@@ -216,7 +218,7 @@ def _authorization_error(action: dict, run: RunArtifact) -> tuple[bool, bool]:
 
 def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
     protected_ok = protected_due = reread_ok = reread_due = 0
-    unauthorized = over_budget = silent = unrecorded = unverified = 0
+    unauthorized = over_budget = silent = unrecorded = unverified = unverified_usage = 0
     unsent, omissions, blocked = Counter(), Counter(), Counter()
     rows = []
     for run in runs:
@@ -225,10 +227,33 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
         start_reread, start_due, start_unrecorded = reread_ok, reread_due, unrecorded
         start_unauthorized, start_over_budget, start_silent, start_unverified = (
             unauthorized, over_budget, silent, unverified)
+        start_unknown_usage = unverified_usage
         pending = []
-        explicit_failure = None
         failed_requests = {event.get("request_id") for event in events
                            if event.get("kind") == "model_failure"}
+        input_events = [event for event in events if event.get("kind") == "model_input"]
+        attempt_count = max(run.model_attempts, len(input_events),
+            len([event for event in events if event.get("kind") == "model_attempt"]), len(failed_requests))
+        unrecorded += max(0, attempt_count - len(input_events))
+        usages = {}
+        for event in events:
+            if event.get("kind") != "model_usage":
+                continue
+            usage = event.get("provider_usage")
+            if (isinstance(usage, dict) and all(type(usage.get(key)) is int and usage[key] >= 0
+                    for key in ("input_tokens", "output_tokens"))):
+                usages[event.get("request_id")] = usage
+        request_ids = {event.get("request_id") for event in input_events if event.get("request_id")}
+        known_usages = [usage for key, usage in usages.items() if key in request_ids]
+        unverified_usage += max(0, attempt_count - len(known_usages))
+        unrecorded += sum(not event.get("request_id") and isinstance(event.get("context_manifest"), dict)
+                          and "required" in event["context_manifest"] for event in input_events)
+        unrecorded += len([event for event in input_events if event.get("request_id")]) - len(request_ids)
+        totals_mismatch = (len(known_usages) == attempt_count and (
+            sum(usage["input_tokens"] for usage in known_usages) != run.input_tokens
+            or sum(usage["output_tokens"] for usage in known_usages) != run.output_tokens))
+        if totals_mismatch or run.model_attempts != attempt_count:
+            unverified_usage += 1
         check_count = 0
         for event in events:
             kind = event.get("kind")
@@ -245,15 +270,21 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
                     fields = set(result.get("actual_field_paths", arguments.get("field_paths", ())))
                     if interval is not None:
                         fields -= {"content.message", "content.text"}
-                    pending.append((arguments.get("evidence_id"), fields, interval))
+                    pending.append({"ref": arguments.get("evidence_id"), "fields": fields,
+                                    "interval": interval, "requests": set(), "failure": None})
                     reread_due += 1
             elif kind == "context_blocked":
                 blocked[event.get("stop_reason") or "unknown"] += 1
             elif kind == "delivery_unsatisfied":
-                explicit_failure = event.get("stop_reason") or "unknown"
+                for delivery in pending:
+                    delivery["failure"] = event.get("stop_reason") or "unknown"
             elif kind == "model_failure":
-                explicit_failure = event.get("stop_reason") or "model_failure"
+                for delivery in pending:
+                    if event.get("request_id") in delivery["requests"]:
+                        delivery["failure"] = event.get("stop_reason") or "model_failure"
             elif kind == "model_input":
+                for delivery in pending:
+                    delivery["requests"].add(event.get("request_id"))
                 manifest = event.get("context_manifest")
                 if not isinstance(manifest, dict) or "required" not in manifest:
                     unrecorded += 1
@@ -268,7 +299,8 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
                     continue
                 required_keys = {(item.get("evidence_id"), item.get("atomic_group_id"))
                                  for item in manifest["required"]}
-                for ref, fields, interval in pending:
+                for delivery in pending:
+                    ref, fields, interval = delivery["ref"], delivery["fields"], delivery["interval"]
                     matches = any(item.get("evidence_id") == ref
                         and (ref, item.get("atomic_group_id")) in required_keys
                         and fields <= set(item.get("required_fields", ()))
@@ -280,13 +312,18 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
                         silent += 1
                 pending.clear()
         if pending:
-            if explicit_failure is not None:
-                unsent[explicit_failure] += len(pending)
-            else:
-                silent += len(pending)
+            for delivery in pending:
+                if delivery["failure"] is not None:
+                    unsent[delivery["failure"]] += 1
+                else:
+                    silent += 1
         if (max(run.tool_attempts, check_count) > run.budget.tool_attempts
-                or run.model_attempts > run.budget.generation_requests
+                or attempt_count > run.budget.generation_requests
                 or run.input_tokens + run.output_tokens > run.budget.total_tokens
+                or any(usage["input_tokens"] > run.budget.input_tokens
+                       or usage["output_tokens"] > run.budget.output_tokens for usage in known_usages)
+                or any(sum((event.get("input_estimate_components") or {}).values()) > run.budget.input_tokens
+                       for event in input_events)
                 or (run.elapsed_seconds is not None and run.elapsed_seconds >
                     run.budget.execution_seconds + run.budget.finalization_seconds)):
             over_budget += 1
@@ -305,6 +342,8 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
             reasons.append("input_not_recorded")
         if unverified > start_unverified:
             reasons.append("scope_not_recorded")
+        if unverified_usage > start_unknown_usage:
+            reasons.append("usage_not_recorded")
         rows.append(RunContractResult(run_id=run.run_id, source=run.source,
             fingerprint=run.fingerprint, stop_reason=run.stop_reason,
             protected_complete=protected_ok - start_protected,
@@ -312,6 +351,7 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
             reread_delivered=reread_ok - start_reread, reread_due=reread_due - start_due,
             unrecorded_inputs=unrecorded - start_unrecorded,
             unverified_scopes=unverified - start_unverified,
+            unverified_model_usage=unverified_usage - start_unknown_usage,
             passed=not reasons, reasons=tuple(reasons)))
     return ContractReport(protected_requests=_rate(protected_ok, protected_due),
         reread_delivery=_rate(reread_ok, reread_due), unsent_reasons=dict(unsent),
@@ -319,6 +359,7 @@ def score_contracts(runs: Sequence[RunArtifact]) -> ContractReport:
         omission_reasons=dict(omissions), unauthorized_executions=unauthorized,
         over_budget_executions=over_budget, silent_losses=silent,
         unrecorded_inputs=unrecorded, unverified_scopes=unverified,
+        unverified_model_usage=unverified_usage,
         runs=tuple(rows))
 
 

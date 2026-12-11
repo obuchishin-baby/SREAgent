@@ -33,4 +33,6 @@ uv run --locked python scripts/score_workflow_contracts.py --artifacts artifacts
 
 审计额外验证回读所需的具体字段／范围以及请求中 receipt 正文的原值，不能仅凭同一 evidence ID 或 receipt ID 计为送达。历史 10 个冻结位置的基线与当前完整回放结果相等，见 [历史回放报告](investigation-workflow-historical-replay.md)。
 
+2026-12-11 补充独立审查后再次通过全部硬门槛：逐请求用量与请求数量均可核验，`unverified_model_usage=0`。缺请求或 usage 的失败尝试不能算预算已验证；单次输入／输出超限也会计入越预算。未送达原因绑定具体回读及其后续请求，早先失败不能解释后来丢失。新阶段判定使用 `business-policy-v2`，修复依据见[补充审查与修复](investigation-workflow-review.md)。
+
 硬门槛是已发送请求保护完整率 100%，越权执行、越预算执行和静默丢失均为零。`ContractReport.p3_status` 当前固定为 `incomplete`：还没有冻结的独立事故组、配对真实运行及独立答案审查。后续须对真实冻结产物调用同一纯函数，并在 Task 14 的协议中核对数据隔离和配对口径。历史 P1 差异若未解释也不能提升此状态。

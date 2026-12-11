@@ -36,6 +36,8 @@ $env:SRE_GUIDE_MODE = "reviewed"  # 或 "off"
 
 新配置共用一次运行的工具、模型、时间和最终报告预算；审核指南与普通知识检索分别由 `SRE_GUIDE_MODE` 和 `SRE_KNOWLEDGE_MODE` 控制。指南只提供检查建议，实际工具和范围仍由快照能力目录及授权校验。报告中的观察事实保留证据 ID，未取得的能力、采样或预算限制单列；旧报告缺少这些新字段时解释为 `not_recorded`。
 
+业务路径当前默认 `business-policy-v2`，外部调用链须有源数据明确标明且一致的健康对照／事故角色；不会把请求窗口前半段自行当成健康对照。旧 `business-policy-v1` 可在 `RuntimeConfig` 中显式选择用于历史复现。指南进度绑定实际步骤和可验证结果，资料性建议不自动计为已完成。
+
 新 profile 的持久化事件使用 `event_schema_version=4`：候选按新增项保存，调查状态按变更字段保存，相邻模型请求的重复正文和 schema 使用无损差量。`storage.workflow_events.expand_workflow_events` 接受从该 run 起点读取的事件，校验引用与摘要后恢复；`rebuild_workflow_state` 恢复最后状态，`storage.runs.rebuild_model_input` 恢复实际请求。回放不调用模型或工具；旧事件维持原格式，未记录的状态返回 `not_recorded`。分页读取的差量依赖该 run 的前序事件，缺引用时明确报错。
 
 回退新任务时将 `SRE_RUNTIME_VERSION` 设回 `legacy-v1`，并将 `SRE_GUIDE_MODE` 设为 `off`；已保存任务仍按各自原配置回放。当前能力来自冻结只读快照，生产健康对照窗口、发布变更流及未接入的业务系统不在已验证范围内。独立事故组的真实模型效果尚需另行验收。

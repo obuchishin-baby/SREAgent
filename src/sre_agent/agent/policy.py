@@ -2,9 +2,10 @@
 
 from dataclasses import dataclass, replace
 from typing import Callable
+from functools import partial
 
 from sre_agent.agent.evidence_analysis import POLICY_VERSION, analyze
-from sre_agent.agent.public_validation import validate_external_candidate_v3
+from sre_agent.agent.public_validation import validate_external_candidate_v3, validate_external_candidate_v4
 from sre_agent.agent.validation import CheckResult, ValidationResult, validate_candidate
 from sre_agent.domain.investigation import ClaimRef, EvidenceAnalysis
 from sre_agent.domain.models import Candidate, RunContext
@@ -26,11 +27,12 @@ class PolicyBundle:
 
 
 def _validate_current(context: RunContext, candidate: Candidate, ledger: EvidenceLedger,
-                      observed) -> ValidationResult:
-    base = (validate_external_candidate_v3 if context.software_version.startswith("ops-lite-")
+                      observed, *, policy_version=POLICY_VERSION) -> ValidationResult:
+    external = validate_external_candidate_v3 if policy_version == "business-policy-v1" else validate_external_candidate_v4
+    base = (external if context.software_version.startswith("ops-lite-")
             else validate_candidate)(context, candidate, ledger, observed)
     claim = ClaimRef(claim_id="publication", revision=1, candidate=candidate)
-    analysis = analyze(context, (claim,), ledger, policy_version=POLICY_VERSION)
+    analysis = analyze(context, (claim,), ledger, policy_version=policy_version)
     blocking = tuple(gap for gap in analysis.gaps if gap.kind in BLOCKING_GAPS)
     if not blocking:
         return base
@@ -42,11 +44,11 @@ def _validate_current(context: RunContext, candidate: Candidate, ledger: Evidenc
 
 
 def build_policy_bundle(version: str) -> PolicyBundle:
-    if version != POLICY_VERSION:
+    if version not in {"business-policy-v1", POLICY_VERSION}:
         raise ValueError("unknown business policy version")
     return PolicyBundle(version=version, applicable_prompt_prefixes=("ops-lite-", "local-lab-"),
         condition_selectors=("reference_integrity", "policy_semantics"),
-        validator=_validate_current)
+        validator=partial(_validate_current, policy_version=version))
 
 
 def review_with_policy(context: RunContext, claim: ClaimRef, analysis: EvidenceAnalysis,

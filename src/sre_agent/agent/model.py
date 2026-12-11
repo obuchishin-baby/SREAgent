@@ -172,6 +172,18 @@ def observed_metric_signals_from_messages(messages):
             signal = record.get("content", {}).get("signal")
             if isinstance(signal, str) and signal.strip():
                 signals.add(signal)
+    receipts = state.get("receipts", {})
+    for item in state.get("evidence", ()):
+        if not isinstance(item, dict) or not str(item.get("source", "")).endswith(":metrics"):
+            continue
+        refs = item.get("receipt_refs", ())
+        if not refs or not all(isinstance(receipts.get(ref), dict)
+                and receipts[ref].get("source") == item["source"]
+                and item.get("evidence_id") in receipts[ref].get("evidence_ids", ()) for ref in refs):
+            continue
+        signal = item.get("fields", {}).get("content.signal")
+        if isinstance(signal, str) and signal.strip():
+            signals.add(signal)
     return tuple(sorted(signals))
 
 

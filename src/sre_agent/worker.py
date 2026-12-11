@@ -64,7 +64,9 @@ def model_for(settings, context):
         config = DeepSeekConfig.from_env()
         if config.model != settings.model:
             raise ValueError("worker model does not match the frozen configuration")
-        return DeepSeekModel(config)
+        from dataclasses import replace
+        return DeepSeekModel(replace(config, propagation=settings.runtime_version == "business-investigation-v1"
+                                    and context.software_version.startswith("ops-lite-")))
     checks = FixedStrategy(settings.fixed_target_service).checks(context) if settings.strategy == "B2" else ()
     candidate = Candidate(
         root_cause_entity=settings.fixed_target_service, granularity="entity",

@@ -23,7 +23,7 @@
       ],
       "steps": [
         {
-          "step_id": "scope", "required_capabilities": ["metrics"]
+          "step_id": "scope", "required_capabilities": ["metrics"], "completion_rule": "observation"
         },
         {
           "step_id": "lifecycle", "required_capabilities": ["logs"]
@@ -69,10 +69,10 @@
       ],
       "steps": [
         {
-          "step_id": "scope", "required_capabilities": ["traces"]
+          "step_id": "scope", "required_capabilities": ["traces"], "completion_rule": "observation"
         },
         {
-          "step_id": "compare", "required_capabilities": ["traces"]
+          "step_id": "compare", "required_capabilities": ["traces"], "completion_rule": "linked_comparison"
         },
         {
           "step_id": "counter", "required_capabilities": ["traces"]

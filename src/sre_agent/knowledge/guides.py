@@ -100,7 +100,7 @@ class GuideCatalog:
         try:
             steps = tuple(GuideStep(step_id=step_id, instruction=instruction.strip(),
                 required_capabilities=tuple(item.get("required_capabilities", ())),
-                optional=item.get("optional", False))
+                optional=item.get("optional", False), completion_rule=item.get("completion_rule", "advisory"))
                 for (step_id, instruction), item in zip(parsed, metadata, strict=True))
             guide = self._summary(entry).model_copy(update={"steps": steps})
             if any(branch.next_step_id not in {step.step_id for step in steps}

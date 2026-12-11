@@ -1,13 +1,14 @@
 """Validate a frozen evaluation batch before any model or observation access."""
 
 import argparse
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
 from time import monotonic
 
 from sre_agent.evaluation.workflow_acceptance import (
-    RunArtifact, WorkflowProtocol, validate_protocol,
+    RunArtifact, WorkflowProtocol, validate_protocol, score_contracts,
 )
 
 
@@ -55,20 +56,21 @@ def execute_protocol(protocol: WorkflowProtocol, output: Path, run_one) -> dict:
                     artifact.group_id, artifact.method, artifact.repeat) != (
                         position.group_id, position.method, position.repeat):
                 raise ValueError("runner returned an artifact for another frozen position")
+            unknown_usage = score_contracts((artifact,)).unverified_model_usage > 0
             charge = artifact.cost_usd
-            if charge is None:
+            if charge is None and not unknown_usage:
                 charge = frozen_run_cost(protocol, {"input_tokens": artifact.input_tokens,
                     "output_tokens": artifact.output_tokens})
                 artifact = artifact.model_copy(update={"cost_usd": charge})
-            spent += charge
-            if spent > protocol.max_cost_usd:
-                status = status | {"status": "stopped_cost_cap", "observed_positions": completed,
-                                   "spent_usd": spent}
-                break
+            spent += charge or 0.0
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(artifact.model_dump_json(indent=2) + "\n", encoding="utf-8")
             stream.write(artifact.model_dump_json() + "\n")
             completed += 1
+            if unknown_usage or spent > protocol.max_cost_usd:
+                status = status | {"status": "stopped_unknown_usage" if unknown_usage else "stopped_cost_cap",
+                                   "observed_positions": completed, "spent_usd": spent}
+                break
         else:
             status = status | {"status": "completed", "observed_positions": completed,
                                "spent_usd": spent}
@@ -92,6 +94,17 @@ def _snapshot_fingerprint(root: Path) -> str:
     return digest.hexdigest()
 
 
+def assert_arm_runtime(arm, bundle):
+    if (bundle.policy is None or arm.policy_version != bundle.policy.version
+            or arm.analyzer_version != bundle.policy.version):
+        raise ValueError("frozen policy/analyzer version differs from trusted runtime")
+    if arm.context_version != bundle.estimator_version:
+        raise ValueError("frozen context version differs from trusted runtime")
+    advertised = {item["function"]["name"] for item in bundle.tools.schemas()}
+    if advertised != set(arm.allowed_tools):
+        raise ValueError("frozen tool catalog differs from trusted runtime")
+
+
 def _live_runner(protocol: WorkflowProtocol):
     """Bind the shared evaluation entry only after the protocol and cost cap pass."""
     from sre_agent.agent.model import DeepSeekConfig, DeepSeekModel
@@ -105,14 +118,14 @@ def _live_runner(protocol: WorkflowProtocol):
     fingerprint = _snapshot_fingerprint(root)
     if any(arm.source_fingerprint != fingerprint for arm in protocol.arms):
         raise ValueError("frozen observation fingerprint mismatch")
-    config = DeepSeekConfig.from_env()
+    reader = SnapshotReader(root)
+    config = replace(DeepSeekConfig.from_env(), propagation=reader.source == "ops-lite-telemetry-v1")
     model_descriptor = {"model": config.model, "timeout_seconds": config.timeout_seconds,
                         "output_token_limit": config.output_token_limit,
                         "propagation": config.propagation}
     model_fingerprint = sha256(json.dumps(model_descriptor, sort_keys=True).encode()).hexdigest()
     if any(arm.model_fingerprint != model_fingerprint for arm in protocol.arms):
         raise ValueError("frozen model fingerprint mismatch")
-    reader = SnapshotReader(root)
     for group in protocol.acceptance_groups:
         case = reader.cases[group.case_id]
         for arm in protocol.arms:
@@ -125,9 +138,7 @@ def _live_runner(protocol: WorkflowProtocol):
                 version="business-investigation-v1", source_version=reader.source,
                 prompt_version=group.prompt_version, strategy="B2-coverage",
                 budget=arm.budget, guide_mode="off", schedule=arm.schedule))
-            advertised = {item["function"]["name"] for item in bundle.tools.schemas()}
-            if advertised != set(arm.allowed_tools):
-                raise ValueError("frozen tool catalog differs from trusted runtime")
+            assert_arm_runtime(arm, bundle)
 
     def run_one(position, group, arm):
         started = monotonic()
@@ -137,8 +148,6 @@ def _live_runner(protocol: WorkflowProtocol):
             {"strategy": "B2-coverage", "knowledge_mode": "off", "knowledge_version": None,
              "runtime_version": "business-investigation-v1", "guide_mode": arm.guide_mode,
              "schedule": arm.schedule}, None)
-        if row["unknown_usage_attempts"]:
-            raise ValueError("model usage unknown; batch cost cannot be bounded")
         return RunArtifact(run_id=f"{group.group_id}:{arm.method}:{position.repeat}",
             source=reader.source, fingerprint=fingerprint, group_id=group.group_id,
             method=arm.method, repeat=position.repeat,

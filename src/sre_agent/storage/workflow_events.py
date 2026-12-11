@@ -53,6 +53,8 @@ class WorkflowEventEncoder:
             if hypotheses[:len(self._hypotheses)] == self._hypotheses:
                 saved["hypotheses"] = hypotheses[len(self._hypotheses):]
                 saved["hypotheses_mode"] = "append"
+                saved["hypotheses_base_count"] = len(self._hypotheses)
+                saved["hypotheses_base_digest"] = _digest(self._hypotheses)
             self._hypotheses = deepcopy(hypotheses)
         state = (event.get("review") or {}).get("state") if event.get("kind") == "workflow_state" else None
         if state is not None:
@@ -121,6 +123,9 @@ def expand_workflow_events(events):
             if isinstance(event.get("request_id"), str):
                 inputs[event["request_id"]] = payload
         if event.get("hypotheses_mode") == "append":
+            if (event.pop("hypotheses_base_count", None) != len(hypotheses)
+                    or event.pop("hypotheses_base_digest", None) != _digest(hypotheses)):
+                raise ValueError("candidate history delta base mismatch")
             hypotheses.extend(event.get("hypotheses") or [])
             event["hypotheses"] = deepcopy(hypotheses)
             event.pop("hypotheses_mode")

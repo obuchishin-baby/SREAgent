@@ -147,7 +147,9 @@ def test_runner_records_guide_switch_and_check_progress(tmp_path):
         "service": state.scope.request.alert_service,
         "window_start": state.scope.request.window_start.isoformat(),
         "window_end": state.scope.request.window_end.isoformat()})
-    runner._collect(next_action, "inspect dependency")
+    scheduled = propose_next_check(runner.workflow_state, analysis, guides, caps, None)
+    assert scheduled.step_id == "scope" and scheduled.action == next_action
+    runner._collect(next_action, "inspect dependency", scheduled_check=scheduled)
     assert runner.workflow_state.guide_progress == {routed.guide_id: "compare"}
     assert runner.workflow_state.checks[-1].check_key == semantic_query_key(
         next_action, caps.version, state.scope)
@@ -344,7 +346,7 @@ def test_trace_pair_checks_require_relevance_for_both_endpoints(tmp_path):
 
 
 def test_repeated_check_without_new_information_does_not_advance_guide(tmp_path):
-    state, _, guides, caps, tools, ledger = setup(tmp_path, alert="latency")
+    state, analysis, guides, caps, tools, ledger = setup(tmp_path, alert="latency")
     runner = InvestigationRunner(state.scope, tools, ScriptedModel([]), ReportPublisher(ledger),
         workflow_state=state, capabilities=caps, evidence_ledger=ledger, guide_catalog=guides)
     runner.budget = RunBudget(state.scope.budget)
@@ -353,7 +355,8 @@ def test_repeated_check_without_new_information_does_not_advance_guide(tmp_path)
     action = ToolAction(name="query_traces", arguments={"service": state.scope.request.alert_service,
         "window_start": state.scope.request.window_start.isoformat(),
         "window_end": state.scope.request.window_end.isoformat()})
-    runner._collect(action, "scope")
+    scheduled = propose_next_check(runner.workflow_state, analysis, guides, caps, None)
+    runner._collect(action, "scope", scheduled_check=scheduled)
     assert runner.workflow_state.guide_progress["dependency-propagation"] == "compare"
     runner._collect(action, "repeat")
     assert runner.workflow_state.guide_progress["dependency-propagation"] == "compare"
@@ -380,7 +383,8 @@ def test_missing_optional_step_after_success_is_skipped_with_reason(tmp_path):
     from sre_agent.knowledge.guides import GuideLoadResult
     from sre_agent.domain.investigation import GuideStep
     guide = guides.load("dependency-propagation", "v1").model_copy(update={"steps": (
-        GuideStep(step_id="scope", instruction="Inspect trace", required_capabilities=("traces",)),
+        GuideStep(step_id="scope", instruction="Inspect trace", required_capabilities=("traces",),
+                  completion_rule="observation"),
         GuideStep(step_id="missing", instruction="Inspect change", required_capabilities=("changes",),
                   optional=True),
         GuideStep(step_id="counter", instruction="Inspect trace", required_capabilities=("traces",)))})
@@ -389,9 +393,12 @@ def test_missing_optional_step_after_success_is_skipped_with_reason(tmp_path):
         workflow_state=state, capabilities=caps, evidence_ledger=ledger)
     runner.budget = RunBudget(state.scope.budget)
     runner.results.append(GuideLoadResult(status="ok", guide=guide))
-    runner._collect(ToolAction(name="query_traces", arguments={"service": state.scope.request.alert_service,
+    action = ToolAction(name="query_traces", arguments={"service": state.scope.request.alert_service,
         "window_start": state.scope.request.window_start.isoformat(),
-        "window_end": state.scope.request.window_end.isoformat()}), "inspect traces")
+        "window_end": state.scope.request.window_end.isoformat()})
+    scheduled = ScheduledCheck(action, "inspect traces", "specialist", "guide_step",
+        guide_id=guide.guide_id, step_id="scope")
+    runner._collect(action, "inspect traces", scheduled_check=scheduled)
     assert runner.workflow_state.guide_progress[guide.guide_id] == "counter"
     assert any(event.kind == "guide_step_skipped" and event.purpose == "missing"
                and event.stop_reason == "capability_unavailable" for event in runner.events)

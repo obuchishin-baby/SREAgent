@@ -21,6 +21,7 @@ from .evidence_analysis import POLICY_VERSION, analyze
 from .model import ModelAttempt, ModelError, ModelProtocolError, RepairingModel
 from .strategies import DynamicStrategy, FixedStrategy
 from .trace_followup import trace_followup
+from .trace_groups import assemble_trace_groups
 from .workflow import (ScheduledCheck, StopDecision, action_scope_error,
                        propose_next_check, semantic_query_key)
 
@@ -115,6 +116,7 @@ class InvestigationRunner:
         workflow_state: InvestigationState | None = None,
         capabilities: CapabilityCatalog | None = None,
         guide_catalog: GuideCatalog | None = None,
+        policy_version: str = POLICY_VERSION,
     ):
         self.context = context
         self.tools = tools
@@ -129,6 +131,7 @@ class InvestigationRunner:
         self.workflow_state = workflow_state
         self.capabilities = capabilities
         self.guide_catalog = guide_catalog
+        self.policy_version = policy_version
         if workflow_state is not None and (capabilities is None or workflow_state.scope != context):
             raise ValueError("workflow requires trusted capabilities for the same run scope")
         if protected_context and evidence_ledger is None:
@@ -208,7 +211,7 @@ class InvestigationRunner:
         """Share one runner and budget across bounded triage and model investigation."""
         if self.evidence_ledger is None:
             raise ValueError("business workflow requires an evidence ledger")
-        empty = analyze(self.context, (), self.evidence_ledger, policy_version=POLICY_VERSION)
+        empty = analyze(self.context, (), self.evidence_ledger, policy_version=self.policy_version)
         for _ in range(5):  # at most two guides and three telemetry checks
             decision = self.route_next(empty, self.guide_catalog, None)
             if isinstance(decision, StopDecision):
@@ -348,7 +351,7 @@ class InvestigationRunner:
             return self._collect(action, purpose)
         claims = self.workflow_state.active_claims
         analysis = analyze(self.context, claims, self.evidence_ledger,
-                           policy_version=POLICY_VERSION)
+                           policy_version=self.policy_version)
         if not analysis.gaps:
             service = action.arguments.get("service")
             observed_entities = {record.entity for result in self.results
@@ -454,7 +457,7 @@ class InvestigationRunner:
             claims = (self.workflow_state.active_claims if self.workflow_state is not None else
                 ((ClaimRef(claim_id="runtime-candidate", revision=len(self.candidates),
                            candidate=self.candidates[-1]),) if self.candidates else ()))
-            analysis = analyze(self.context, claims, self.evidence_ledger, policy_version=POLICY_VERSION)
+            analysis = analyze(self.context, claims, self.evidence_ledger, policy_version=self.policy_version)
             state = (self.workflow_state.model_copy(update={
                 "active_claims": claims, "pending_deliveries": tuple(self.pending_deliveries)})
                 if self.workflow_state is not None else InvestigationState(scope=self.context,
@@ -478,7 +481,7 @@ class InvestigationRunner:
                         "active_claim_ids": [claim.claim_id for claim in state.active_claims],
                         "deferred_claim_ids": [claim.claim_id for claim in state.deferred_claims]}))
                 analysis = analyze(self.context, state.active_claims, self.evidence_ledger,
-                                   policy_version=POLICY_VERSION)
+                                   policy_version=self.policy_version)
                 package = build_protected_context(state, analysis, self.evidence_ledger,
                     (*analysis.requirements, *self.pending_deliveries), schemas=schemas,
                     limit=min(self.context.budget.input_tokens, remaining - 1), guides=guides)
@@ -533,6 +536,10 @@ class InvestigationRunner:
                 if attempt.status != "ok":
                     self._emit(InvestigationEvent(self.phase or Phase.PLAN, "model_failure",
                         request_id=request_id, stop_reason=attempt.status))
+                    self._emit(InvestigationEvent(self.phase or Phase.PLAN, "model_usage",
+                        request_id=request_id,
+                        provider_usage=attempt.usage.model_dump(mode="json") if attempt.usage else None,
+                        usage_source=attempt.usage_source))
 
         try:
             result = self.model.generate(
@@ -610,6 +617,9 @@ class InvestigationRunner:
         available = {item.name for item in self.capabilities.capabilities}
         for step in guide.steps[start:]:
             if set(step.required_capabilities) <= available:
+                if step.completion_rule == "advisory":
+                    self._emit(InvestigationEvent(Phase.COLLECT, "guide_step_advisory",
+                        next_check=check, purpose=step.step_id, stop_reason="requires_distinguishing_evidence"))
                 return step.step_id
             self._emit(InvestigationEvent(Phase.COLLECT,
                 "guide_step_skipped" if step.optional else "guide_step_blocked",
@@ -618,7 +628,24 @@ class InvestigationRunner:
                 return "blocked"
         return "complete"
 
-    def _collect(self, check: ToolAction, purpose: str) -> bool:
+    def _guide_check_satisfied(self, step, check, result):
+        window = TimeWindow(start=self.context.request.window_start, end=self.context.request.window_end)
+        if result.truncated or result.source_sampled or result.query_window != window:
+            return False
+        if step.completion_rule == "observation":
+            return (check.arguments.get("service") == self.context.request.alert_service
+                    and any(record.entity == self.context.request.alert_service for record in result.records))
+        if step.completion_rule == "linked_comparison" and check.name == "query_trace_pairs":
+            if check.arguments.get("phase", "both") != "both":
+                return False
+            assembly = assemble_trace_groups(self.context, self.evidence_ledger, self.results,
+                caller=check.arguments["caller"], callee=check.arguments["callee"], explicit_phases=True)
+            return not assembly.ambiguous_refs and any(group.complete and all(
+                ref in result.evidence_ids and self.evidence_ledger.has_complete_query(self.context, ref, window)
+                for refs in group.roles.values() for ref in refs) for group in assembly.groups)
+        return False
+
+    def _collect(self, check: ToolAction, purpose: str, *, scheduled_check: ScheduledCheck | None = None) -> bool:
         self._ensure_time()
         if self.workflow_state is not None:
             advertised = {item["function"]["name"] for item in self.tools.schemas()}
@@ -667,22 +694,21 @@ class InvestigationRunner:
                     progress[failed_id] = "unavailable"
                 self._emit(InvestigationEvent(Phase.COLLECT, "guide_skip",
                     next_check=check, purpose=purpose, stop_reason=result.error))
-            elif result.status == ToolStatus.OK and gain:
-                for previous in self.results[:-1]:
-                    loaded = getattr(previous, "guide", None)
-                    if loaded is None or loaded.guide_id not in progress:
-                        continue
-                    steps = [step.step_id for step in loaded.steps]
-                    current = progress[loaded.guide_id]
-                    step = next((step for step in loaded.steps if step.step_id == current), None)
-                    check_capabilities = {item.name for item in self.capabilities.capabilities
-                                          if item.tool_name == check.name}
-                    if (current in steps and step.required_capabilities
-                            and check_capabilities.intersection(step.required_capabilities)):
-                        progress[loaded.guide_id] = self._guide_cursor(
-                            loaded, steps.index(current) + 1, check)
-                        self._emit(InvestigationEvent(Phase.COLLECT, "guide_step_advanced",
-                            next_check=check, purpose=current))
+            elif scheduled_check is not None and scheduled_check.guide_id is not None:
+                loaded = next((getattr(previous, "guide", None) for previous in self.results[:-1]
+                    if getattr(previous, "guide", None) is not None
+                    and previous.guide.guide_id == scheduled_check.guide_id), None)
+                current = progress.get(scheduled_check.guide_id)
+                step = next((step for step in loaded.steps if step.step_id == current), None) if loaded else None
+                if (step is not None and scheduled_check.step_id == current and scheduled_check.action == check):
+                    satisfied = result.status == ToolStatus.OK and self._guide_check_satisfied(step, check, result)
+                    if satisfied:
+                        steps = [item.step_id for item in loaded.steps]
+                        progress[loaded.guide_id] = self._guide_cursor(loaded, steps.index(current) + 1, check)
+                    self._emit(InvestigationEvent(Phase.COLLECT,
+                        "guide_step_advanced" if satisfied else "guide_step_incomplete",
+                        next_check=check, purpose=current,
+                        stop_reason=None if satisfied else "evidence_conditions_unmet"))
             self.workflow_state = self.workflow_state.model_copy(update={
                 "checks": (*self.workflow_state.checks, check_record), "guide_progress": progress})
         if self.protected_context and check.name == "read_evidence" and isinstance(result, EvidenceReadResult):
@@ -712,9 +738,9 @@ class InvestigationRunner:
         self._emit(InvestigationEvent(self.phase or Phase.COLLECT, "route",
             next_check=decision.action, purpose=decision.purpose,
             review={"reason": decision.reason, "activity": decision.activity,
-                    "claim_id": decision.claim_id, "guide_id": decision.guide_id}))
+                    "claim_id": decision.claim_id, "guide_id": decision.guide_id, "step_id": decision.step_id}))
         self.workflow_state = self.workflow_state.model_copy(update={"activity": decision.activity})
-        self._collect(decision.action, decision.purpose)
+        self._collect(decision.action, decision.purpose, scheduled_check=decision)
         if decision.reason == "contradiction":
             progress = dict(self.workflow_state.guide_progress)
             for result in self.results:
@@ -751,6 +777,9 @@ class InvestigationRunner:
             content_digest=record.content_digest)
         if requirement not in self.pending_deliveries:
             self.pending_deliveries.append(requirement)
+            if self.workflow_state is not None:
+                self.workflow_state = self.workflow_state.model_copy(update={
+                    "pending_deliveries": tuple(self.pending_deliveries)})
 
     def _delivery_unsatisfied(self, reason: str) -> None:
         if self.pending_deliveries:
@@ -792,12 +821,18 @@ class InvestigationRunner:
         assert self.phase is not None
         self.candidates.append(candidate)
         if self.workflow_state is not None:
-            index = len(self.candidates)
-            claims = (*self.workflow_state.active_claims,
-                ClaimRef(claim_id=f"candidate-{index}", revision=index, candidate=candidate))
+            claims = self.workflow_state.active_claims
+            # The serial model protocol returns revisions of the focused judgment.
+            # Distinct alternatives already have distinct IDs in InvestigationState.
+            if claims:
+                current = claims[-1]
+                claims = (*claims[:-1], current.model_copy(update={
+                    "revision": current.revision + 1, "candidate": candidate}))
+            else:
+                claims = (ClaimRef(claim_id=f"candidate-{len(self.candidates)}", revision=1,
+                                   candidate=candidate),)
             self.workflow_state = self.workflow_state.model_copy(update={
-                "active_claims": claims[-3:],
-                "deferred_claims": (*self.workflow_state.deferred_claims, *claims[:-3])})
+                "active_claims": claims})
         self._emit(InvestigationEvent(self.phase, "hypothesis", hypotheses=tuple(self.candidates)))
 
     def _tools_left(self) -> bool:

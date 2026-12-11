@@ -98,6 +98,8 @@ def test_scripted_matrix_meets_hard_gates_and_recomputes_from_saved_artifacts(tm
     assert report.silent_losses == 0
     assert report.reread_delivery.numerator == report.reread_delivery.denominator == 1
     assert report.unverified_scopes == 0
+    assert report.unverified_model_usage == 0
+    assert all(row.passed for row in report.runs)
     assert report.blocked_requests > 0
     assert report.blocked_reasons == {"context_protection_unsatisfied": report.blocked_requests}
     saved = tmp_path / "frozen"
