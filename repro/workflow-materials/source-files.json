@@ -1,0 +1,3453 @@
+{
+  "selection_sha256": "4898414a7778d46e5588f306baa77e61beb56ec228a3b3db0bf7bb892feb2a49",
+  "repository": "anon-ops/ops-lite",
+  "revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+  "trees": {
+    "batch-01KQKG8991PY3XB0H1J8B6ZEPA": [
+      {
+        "type": "file",
+        "oid": "f73ef99d5ba553d2a878bb2e47128ac3665a2797",
+        "size": 67821,
+        "lfs": {
+          "oid": "d8f7f537b761cc4c36a15957d40ae3b03035af41944cc09e69443faa7dd25126",
+          "size": 67821,
+          "pointerSize": 130
+        },
+        "xetHash": "a265744365ac87884f92f7ef73ba75ec31d46e3ca845b856589827faac78a56d",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "47fef06f4e9b5b2d2e5d8bc5eb6d59554732c600",
+        "size": 42479,
+        "lfs": {
+          "oid": "0f9e8c9c3ab49ec74cec49bb70e1d8626d6abb4ced4d0af307ddd673268c9c52",
+          "size": 42479,
+          "pointerSize": 130
+        },
+        "xetHash": "a4f9e6300c00d76082cf56c35d18d1f7dc2695c7faf6b8066f9953331dfc77d4",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "2b8bc7e9fad92c273707c9f4996192549d8c7b14",
+        "size": 11701,
+        "lfs": {
+          "oid": "d4d6b35b53795e22e45868da35f32234eea07367f5f56957fe4345518133e929",
+          "size": 11701,
+          "pointerSize": 130
+        },
+        "xetHash": "1c5bb95ff5cfabc6b1923062b02785dfa57de85b0174481575a82ae034b6f8b5",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "d22bb7c291e45c7c0e36eeed989b23636f6a8e7f",
+        "size": 30112,
+        "lfs": {
+          "oid": "d543589739f8ef1224eb2d985792d1238741ea648d39a693ec55d166cb404600",
+          "size": 30112,
+          "pointerSize": 130
+        },
+        "xetHash": "60013854caff7b04bf0b87be572dd0b8e5f37b051b2ef13c25ef6d1e29842ed2",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "525ce57fd1b4b2886e79d066ab9059399248f05c",
+        "size": 353961,
+        "lfs": {
+          "oid": "3b1812658cdabcca36ba50a8a5bcc0097c9943a7e59220b7645864634f364a65",
+          "size": 353961,
+          "pointerSize": 131
+        },
+        "xetHash": "aeadbcecfa5b15e17ae70bf62ff76656e152a118d2769a278674a52e627720ff",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "2cee5e9bfae5019ff000cf05b8ca7038f494aa80",
+        "size": 4319,
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "5ad8d29a43904a7ee645a05206607ae6920ad081",
+        "size": 188,
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "710ab3da7851a9e9827b548cf117d85fa920d56d",
+        "size": 2511,
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "c4bb07d7e97e0d57ad0ed2588630842e0cb58d24",
+        "size": 485,
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "790fc1cb0659559730828c1735cc3a0fa04ba7d0",
+        "size": 151054,
+        "lfs": {
+          "oid": "0566c19075cd21f02f6cc9eb2e78bb53c56fdde4771178556bd216cecd730d2c",
+          "size": 151054,
+          "pointerSize": 131
+        },
+        "xetHash": "58d013f8e11f3659ecb6921b93015f5730d2e11159b0b9b5f2d5ef64d965c992",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "a7cd3cc572325ebf2711dd83d6e0261b5164fee2",
+        "size": 47551,
+        "lfs": {
+          "oid": "e4aa58847d0527de0d76db9aae1905abf4b2d0a602f718cf48bf3af099f172e9",
+          "size": 47551,
+          "pointerSize": 130
+        },
+        "xetHash": "e64d8b2df131b3c870201eca4b3c7a0678c2b18c7fcb61b5dddb597c8f4e47c6",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "93a916ff115a397c3317be815f4bcc4e547df0da",
+        "size": 10815,
+        "lfs": {
+          "oid": "7f8ecde9ebd1adf21a9cda945b3b0f3e454b17d78fc07de1015551a8eb2d8db8",
+          "size": 10815,
+          "pointerSize": 130
+        },
+        "xetHash": "68da55397218c820aea800760ca13ecd6b8d35f9b078e5e721cb9fcffc3bb2d2",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "999cbbcf18e0a4d5a7569bfa6882a39d50a0947f",
+        "size": 31372,
+        "lfs": {
+          "oid": "5618a95ca017d97b80c057af565c09c6698e03e5f0113276b97dfd11d9f5563f",
+          "size": 31372,
+          "pointerSize": 130
+        },
+        "xetHash": "81d8fcfdf6038414c762c8798a013d6b571dc6357c6a2658d74eaa1114fa0375",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "0d66a2f82d5283367ff39fc6621c2877d1f67022",
+        "size": 526439,
+        "lfs": {
+          "oid": "e50b90ea1d476b77feb3a04cc0346296baa72d18c0339f00ac46f3ad747e2cd8",
+          "size": 526439,
+          "pointerSize": 131
+        },
+        "xetHash": "bc4b4a881159b6e535cbbfdc5a0c82453fb9e1723f89775e2c2da9402fd5ab54",
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_traces.parquet"
+      }
+    ],
+    "batch-01KQNZJY2KXQQTGEW9TX6VZMFH": [
+      {
+        "type": "file",
+        "oid": "115101dab685d016de2a7b8c507e77b29f47df94",
+        "size": 57048,
+        "lfs": {
+          "oid": "9898fd536c84e4cfaebed7f1b221344ded85e3aa855a6f8f49c935d0810145ab",
+          "size": 57048,
+          "pointerSize": 130
+        },
+        "xetHash": "e57d21458d6f00d68631fca65bf33681c2ad7e1813332c2f3a1f3b274f78f768",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "5c116158b4a351c62af10d18b4d6ab3010f1c5ce",
+        "size": 48050,
+        "lfs": {
+          "oid": "71f22efedcd2fe286d4346d32ea254f9d980b9c4340c4df1e194088325167568",
+          "size": 48050,
+          "pointerSize": 130
+        },
+        "xetHash": "b72cf1cb3ff37d52172e66ffa18710ad9243724debdff22a1eca3a0a16372861",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "35a46ef25409a2e6a29dca19d6a77605847a4236",
+        "size": 30969,
+        "lfs": {
+          "oid": "0e4e9ffa3633c3dcd703c8abf3167cbde66206d57fa3d9b9ad68845459aa00d6",
+          "size": 30969,
+          "pointerSize": 130
+        },
+        "xetHash": "b771c4f8deedf55416b5636b2d888c817ca0da6dd9d74607c63fd870ac0861ac",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "687e9df821c2356c0281b2ae32514f770ce6ae97",
+        "size": 90318,
+        "lfs": {
+          "oid": "eb0d305cea8698636bcce393e2918c5a645a696f66674d685b3ac44a05e5f6f1",
+          "size": 90318,
+          "pointerSize": 130
+        },
+        "xetHash": "9797cfda7c575acd859ba62aed9ce61a6c6d4fe528600ebc505537f2d9a5e563",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "404a7d806ad98664ad3519a823d39de401ec508f",
+        "size": 56242,
+        "lfs": {
+          "oid": "b0bde137ae1144c865d7cf6baf3f7af6b1018e7e8178a9431b8dafdcb7c24632",
+          "size": 56242,
+          "pointerSize": 130
+        },
+        "xetHash": "75278dcb5368d7ef4372a8ffc5560bab813038b180e0f529661935e07f62665d",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "7942d55a706a5801399743d8790732240e4ba93b",
+        "size": 7640,
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "98cc1b3a23aa05a357376373670ea7e3c0184aff",
+        "size": 195,
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "a6a52c22b85d499e644736ec9ea762b009058414",
+        "size": 2396,
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "0bc454a7de7ae935b4416d4a5eec2a9c4a1858c1",
+        "size": 617,
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "74b1ccbf937a3ede91f1a86aa13eac14d99d6bbc",
+        "size": 22650,
+        "lfs": {
+          "oid": "23a7bec97b28dc334b4d883127d5637814354eb3ece6eaf67bcfc41ab369e86d",
+          "size": 22650,
+          "pointerSize": 130
+        },
+        "xetHash": "539d37ae7f5f9a56f1c9dc50f28935012d7750a255693f398dd9a3a66950f7ec",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "14ea52e128bc670672e789409645f4d9525232c2",
+        "size": 54565,
+        "lfs": {
+          "oid": "d15b28d728259b249f15dfe737945ad11a0720ce28ca7d20e9d2b8a781d7114b",
+          "size": 54565,
+          "pointerSize": 130
+        },
+        "xetHash": "91951f4240d07a2e788dce655ecd34bbab478ee2a8d558ac40f3f616e8e7e6d1",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "9281737334b1d2f3b33418bdae6ab4e76238580f",
+        "size": 34462,
+        "lfs": {
+          "oid": "6b06bb856fba663a115a05c9d9ea4243b3999bae1d111ec08943ccf9d2d1ae25",
+          "size": 34462,
+          "pointerSize": 130
+        },
+        "xetHash": "6abbedb9599a9e6cf8f01e2d78c242eaa66c615f057a5c2d25ae0d5297710a34",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "f33412e1368f00f5f6b9173f8d5f264ffab7c7c5",
+        "size": 58808,
+        "lfs": {
+          "oid": "b54dd6cb190d8da3784a76f4e99103162875f802e64fa7223ffb4193d20d8dd3",
+          "size": 58808,
+          "pointerSize": 130
+        },
+        "xetHash": "05f4f77db1e730c04f00132688e599127788d2ecf1892227b7484f2bd6ed96ea",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "909425a65ff22a1a4249b431815b590f979ffa7a",
+        "size": 71826,
+        "lfs": {
+          "oid": "ddd6461cf86fd1305fd254b3457420a30c1dbf8e8536b6d82542d113fd845343",
+          "size": 71826,
+          "pointerSize": 130
+        },
+        "xetHash": "c70a23e4bc96d6b52eab9643895c0491f972c7134c4614990ee69ce4aad25138",
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_traces.parquet"
+      }
+    ],
+    "ts5-ts-basic-service-stress-tcsg6j": [
+      {
+        "type": "file",
+        "oid": "3ada19f750d1dfcf16db34ca8a1465d7ab22bef7",
+        "size": 1043435,
+        "lfs": {
+          "oid": "29a1075fa00f684ae6adda6784bd7d1c50df219584b5beba7192a80784d1510e",
+          "size": 1043435,
+          "pointerSize": 132
+        },
+        "xetHash": "fa02e025bf5aec9f211f5d44d5b62edc959feccf1230b94217efca0c6954d9ea",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "1add2371d9d5d9b3412ea79aa136f6483d40b459",
+        "size": 175811,
+        "lfs": {
+          "oid": "aa64812e4bf72ce6c8808d5d42e49f2932ab348ab839d543cd23f3552e569797",
+          "size": 175811,
+          "pointerSize": 131
+        },
+        "xetHash": "9dacf41be986fc31bc75a0ac0c600ad7acc73122e40032b421ec80cc9a17888f",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "268b3e780629196a58317a53410e17b00e8daf74",
+        "size": 24062,
+        "lfs": {
+          "oid": "bd53edc523a55c86137d4bd999d5b8dcfd53e9b09d1ba2fdb7a4d5a066c57f4b",
+          "size": 24062,
+          "pointerSize": 130
+        },
+        "xetHash": "491ac92d7a9d91c1e428936839beeba8e7901e6b00dab2d07b4ce12bee65009f",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "654f05baae3461039602068cf62975683ad191cf",
+        "size": 147029,
+        "lfs": {
+          "oid": "222481aa6bcf3d397c538ed28dedddba2ad6725b7fad3c66d53f6eefeedee962",
+          "size": 147029,
+          "pointerSize": 131
+        },
+        "xetHash": "fec2a7094f2f2a4d0e671fcdb3cd816801e368ab293a7d9573898a3d7f88a2cd",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "b96034f69004110ca81cdcd3814149a85e965bec",
+        "size": 2042784,
+        "lfs": {
+          "oid": "4d439ab814b78b5df18beb5822503fec423eab15f005ec03792dc8a7ca561fc0",
+          "size": 2042784,
+          "pointerSize": 132
+        },
+        "xetHash": "9155b82c730f7a2b741cb82c40a768be69e4c956833cdf5ecc4a9127971efa9e",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "81bec096d2098891e2bf10faa30e17baabc4beed",
+        "size": 29602,
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "143897d30327ecf81e97ed5e747588bc97708245",
+        "size": 195,
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "8c9d58ec418509971dceba575644019f7606f8ee",
+        "size": 1921,
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "e1834d035db878a71c8686b427787a11633731cd",
+        "size": 702,
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "a7b2befdfc9fea961f3cfe3b4aa0263146259a9b",
+        "size": 805752,
+        "lfs": {
+          "oid": "2789fec9a25458d1c39805e82e6bc063a9e575077e6bb254516a1eb30dfb2090",
+          "size": 805752,
+          "pointerSize": 131
+        },
+        "xetHash": "0293ac128588dfcde13155895bb6d8aaa987e2b40929771246bb4b9813ab7aa4",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "ef0a698e58da440d80aee80dfa6cda725038e2be",
+        "size": 177224,
+        "lfs": {
+          "oid": "0967b2267e2949cf7cedc275a7617aac69ff00b9c8381d8a5d68ae28617deeba",
+          "size": 177224,
+          "pointerSize": 131
+        },
+        "xetHash": "9ecd06ec7174c903685a7ffc59a4ad5d49e0b0be2e0648d686d2d5cab266a846",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "bf8829e49dca90d900f11ae0a039738d8d36778c",
+        "size": 23146,
+        "lfs": {
+          "oid": "40a1049d7103ff7152e86839b0f7a491df74cc8342f85e832169279e1f605a1d",
+          "size": 23146,
+          "pointerSize": 130
+        },
+        "xetHash": "87af18dd08170b449f5a25597fc7df9b10f364879214e6338547bf5ff967eeeb",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "fa39dec858e4bb2cfb812c74554af2bb34d5b1b7",
+        "size": 147369,
+        "lfs": {
+          "oid": "84a2324b9dbffc38edb46849da4b34d8b1a7d93fb6c70abd84984c79b54952c4",
+          "size": 147369,
+          "pointerSize": 131
+        },
+        "xetHash": "6185aae408b474a9f5aa1c85910e375b0a8420f3a251695391f70ab2bee14877",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "456526d4f149e323661bdafed27e0e21ae21c48e",
+        "size": 1689252,
+        "lfs": {
+          "oid": "42fb80ac4e9f83c33e158683c8f1160363b6917a62f134bb2339a22546f0af32",
+          "size": 1689252,
+          "pointerSize": 132
+        },
+        "xetHash": "477a992132c049e013b850a7abc5c407c7ae4e61f257feccff9ba79c4c8cc267",
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_traces.parquet"
+      }
+    ],
+    "hs1-search-delay-lxhfnx": [
+      {
+        "type": "file",
+        "oid": "7c2c7511e582329a22a96fee07baa9fd20134466",
+        "size": 3755,
+        "lfs": {
+          "oid": "a6a9f9d399327dd09df5e7b73446b39a3e403a3e344751fe6e8fb3f77d071f53",
+          "size": 3755,
+          "pointerSize": 129
+        },
+        "xetHash": "0229eacb0458df43bd84272aa053c8438a3c3a7a087878fe8e38b45b79932131",
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "f5765a8598b454eca6f6d1500bf5b117dc9a8603",
+        "size": 43139,
+        "lfs": {
+          "oid": "6d6d242ae33240a46bcdd75da85cbf1b2f851d6aa869bc37f6487aaf4414847a",
+          "size": 43139,
+          "pointerSize": 130
+        },
+        "xetHash": "00bdd809603bfeb8c44ac2c560ab559eb326d9049a65fff1c8454c93a381fda0",
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "62cf655baf0785485183420c0712952afd134319",
+        "size": 8960,
+        "lfs": {
+          "oid": "0c337ddf036dd1e6a9c3fe48bfc6900f2e8988d18d1ba842629e5163c1871236",
+          "size": 8960,
+          "pointerSize": 129
+        },
+        "xetHash": "04442e3010602f388d5f09974627684438d3969579f42ccc2a5059a82673d7b2",
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "8bf954785611bd61f1fbef1d8484beb5050b7b14",
+        "size": 29275,
+        "lfs": {
+          "oid": "27415c1c2d84564cf623f45cfd1c67084c7cf78a4242397555fc5770d4771bdf",
+          "size": 29275,
+          "pointerSize": 130
+        },
+        "xetHash": "8d7f35298d148b3f29295b8995559234f82e8e7204ff2de1c4da58c17128f0e3",
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "a14869fefa9272993d477ba442fdce2224eb6ccf",
+        "size": 163609,
+        "lfs": {
+          "oid": "405106bb3b4a88be14fe97b0142f93a15b908133df81870dff55e32803a221a1",
+          "size": 163609,
+          "pointerSize": 131
+        },
+        "xetHash": "c3ca599fcb82e2dec9b709710e84e8df4ac3db3e8efdf3c47ec2c2639aee520d",
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "ba565d6d0ad1ce18a7d1aeac4253bbe73c52b3a1",
+        "size": 3154,
+        "path": "cases/hs1-search-delay-lxhfnx/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "93e79c4bc8e4114449a06d1a2b6347e4b12f5985",
+        "size": 188,
+        "path": "cases/hs1-search-delay-lxhfnx/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "49e25511528d1365c71fd3f1e52d9f5c707b4f6b",
+        "size": 1707,
+        "path": "cases/hs1-search-delay-lxhfnx/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "4977c927262f84b2599b691932b985d46681de39",
+        "size": 370,
+        "path": "cases/hs1-search-delay-lxhfnx/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "b900ebf9ab76ed9b489e63e26a1ad035e6ef1adb",
+        "size": 1279,
+        "lfs": {
+          "oid": "283e58e3174418e4f7057c1a601b82975c6c55266a8c1a6928b191b76a5b1c43",
+          "size": 1279,
+          "pointerSize": 129
+        },
+        "xetHash": "66f62557050f0d74ee647a141a2b347ad5c0e25cbe76202db36d4ac44707d66f",
+        "path": "cases/hs1-search-delay-lxhfnx/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "0c0c1b4c40181553446f58015142986083cd4f8a",
+        "size": 46522,
+        "lfs": {
+          "oid": "72a4795bd39839d5952b3cfd705e01427d7bbfac0ddcdf8f8216b06c515a4c20",
+          "size": 46522,
+          "pointerSize": 130
+        },
+        "xetHash": "8080a6edef575f512ecc864876892b06781366bb72ef333fbd884ea34387111e",
+        "path": "cases/hs1-search-delay-lxhfnx/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "9b4b397d26c1fc6dadb3c2e78a9ab4376f44d6fb",
+        "size": 10376,
+        "lfs": {
+          "oid": "442dc720eebd0de9f9030b121dfb84ff7e95e99d77a25e9ae2574014b08432e1",
+          "size": 10376,
+          "pointerSize": 130
+        },
+        "xetHash": "b8bdf98db40697e7d0a6dfbd00b73afb01924ad7efc02a668abead33491105d1",
+        "path": "cases/hs1-search-delay-lxhfnx/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "97215df204b215097dd7fbd720e47cf4b8a431b6",
+        "size": 30371,
+        "lfs": {
+          "oid": "aa5a1e4efe1e281d3d9b8a744e812f882f60436a17e709150e0f1802e57c5334",
+          "size": 30371,
+          "pointerSize": 130
+        },
+        "xetHash": "55a809c59279c5bd08c64c43e251142660d65b1bcccf6da783bbf6eeb18ac285",
+        "path": "cases/hs1-search-delay-lxhfnx/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "02f35379f1b785b906ba496d039ffcafa6cc608c",
+        "size": 288029,
+        "lfs": {
+          "oid": "5cb2668f7838c7afa4ea5bd5dd589dacb8caaf3234bfe4acd6d5c2ef0e38a572",
+          "size": 288029,
+          "pointerSize": 131
+        },
+        "xetHash": "6e75e55a1ccdca926200b55291632df99bfcc87cabfbc150fa66d1c41689bd34",
+        "path": "cases/hs1-search-delay-lxhfnx/normal_traces.parquet"
+      }
+    ],
+    "otel-demo13-payment-pod-kill-9ptwmh": [
+      {
+        "type": "file",
+        "oid": "a473461c53124c205441d2b97506545a656bdaa3",
+        "size": 36056,
+        "lfs": {
+          "oid": "042678d6e48af7be34466f6699f14ce2adf0c8ce88d3b3fd5c503dbd356657e1",
+          "size": 36056,
+          "pointerSize": 130
+        },
+        "xetHash": "a8c99e189a2e63f7f3e3e6d42268a0a473c9dd8c442caf10da0232360371c394",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "3f7c1b1cf43d75f8581a1208352bb8dc96a4468e",
+        "size": 53885,
+        "lfs": {
+          "oid": "be28667ab9273e5c29d48601e8dd00e563666c2c4c2ec75bbe87957a12e09932",
+          "size": 53885,
+          "pointerSize": 130
+        },
+        "xetHash": "61c52555bcf23d668a4bb1a5424f680d73a2909f5fe3d51f8a2ca655de74ea89",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "36843c997bceb7a8238c556941e49a8de36d2892",
+        "size": 26129,
+        "lfs": {
+          "oid": "aef5545a2de3abc11c3a579f1ce48c2d609bfb4032f0f7a64b4c0992c1be1354",
+          "size": 26129,
+          "pointerSize": 130
+        },
+        "xetHash": "48e144c40218f92de7bcad33a77eaa011bdd4906199cae9cce24682523a32ac6",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "f4bfac2ca3d76759827bc3588533daec16ce4f37",
+        "size": 63610,
+        "lfs": {
+          "oid": "72399330a4428b467b23da379bebe0f8a5f499072cedf02d9f4d6c2d310684d0",
+          "size": 63610,
+          "pointerSize": 130
+        },
+        "xetHash": "230042d14d0eb028a25210669b4558be3f9ea1178a5343a37677bf18a9bbd2d5",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "ef05c70d957482522a39cd8782af76ca1038d6cd",
+        "size": 81554,
+        "lfs": {
+          "oid": "b5cc4b69e2abaaa77d46164453c79bf41935a75d858670fab8026f9314537452",
+          "size": 81554,
+          "pointerSize": 130
+        },
+        "xetHash": "f073ff406bcad7682aaaa6cb46c387425ba8b289b218d88d8dcc22bdb127d85a",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "90e7de3275aff5880012afbd85de44b1cb3701ba",
+        "size": 354,
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "f0c01ad83d1add33395ed76cff2529c54469f04a",
+        "size": 196,
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "d17078c05c755c3944c062445a9d9f9b0420546e",
+        "size": 1253,
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "8a7b78c3d940c1b706f648ef1bd970130c7afe98",
+        "size": 280,
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "68a38e9cb2533129a9734e2f5d24e0c433a8a2ae",
+        "size": 14662,
+        "lfs": {
+          "oid": "aebfb5e5400ef5ceb78d9f750d652ed099b0263c095b69331d0ba7fb68188722",
+          "size": 14662,
+          "pointerSize": 130
+        },
+        "xetHash": "6d9b2fd40356cc082248136b96d22b8a7931025b7af58b7a25ad8a706feed8dd",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "7b6f90176a31dac44c7e44b306c4801d249a1be3",
+        "size": 48779,
+        "lfs": {
+          "oid": "7cd676023b534e0e47ff6fa38becfa358fcf520fb2cc852917a2c1799a35ba88",
+          "size": 48779,
+          "pointerSize": 130
+        },
+        "xetHash": "78cab0dd9adf59414a823fe0671f5b6387b53fd3b357e98a9002236974b7f7e4",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "1fb49bdf4cb8deb6ded4781f4c977d74b82a10bb",
+        "size": 29818,
+        "lfs": {
+          "oid": "aa6859298be4d7a99615b133a761fce7ee0406ede41fc727fa28ec7ec4bd4359",
+          "size": 29818,
+          "pointerSize": 130
+        },
+        "xetHash": "25f4aba86898c86ac2d1bb3c81db617d8ef425b021344b0abfe9b757be04b1e1",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "b4cbbb882afa7b011612ae4418c3dedafff93f5d",
+        "size": 85539,
+        "lfs": {
+          "oid": "0edb4f710c0624f7c5b4e6200c8785380b993161025276f745655fd44d70100a",
+          "size": 85539,
+          "pointerSize": 130
+        },
+        "xetHash": "d32fd5de7f92a70603802fdfdad1b7f97808b0ff61a03b68d9b7df3440f1e867",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "a4d02c20a441fdfe1f7fe0fc41eee0c8eb05d04c",
+        "size": 81604,
+        "lfs": {
+          "oid": "86d48805f81ebc90c265a1354d03c6080a2af23bf8de2519d9b92b0c7593eaa7",
+          "size": 81604,
+          "pointerSize": 130
+        },
+        "xetHash": "77d9ccb65f99279c861c906221189ceb0d21e8c978ecfe576bd65cc92838ee95",
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_traces.parquet"
+      }
+    ],
+    "ts4-ts-seat-service-response-delay-wsrr75": [
+      {
+        "type": "file",
+        "oid": "5a2be2100adb839e7dd54603276c576f82cc8a58",
+        "size": 236940,
+        "lfs": {
+          "oid": "556cc2069cc67bcda5b56727772e531f3fa5cacce0c2c19be1b4511bca1eebb5",
+          "size": 236940,
+          "pointerSize": 131
+        },
+        "xetHash": "7f019c9840a2bcdef9ca5e32663e56a5c417e7d80b940c4066f07bc4d5416af8",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "61d74baf0224443bd06b3231bf7f51e6171646f1",
+        "size": 173088,
+        "lfs": {
+          "oid": "7f7c2256e938040176d0aa5bc5d32232fc8bb1d594ba7662cd23ac5e61b7f222",
+          "size": 173088,
+          "pointerSize": 131
+        },
+        "xetHash": "b386009bed48fc718ed28573517c2999947ef0f8be197a8b021254f9f7de40db",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "4fe07faec1550c7d4da2496696941a322594822b",
+        "size": 21218,
+        "lfs": {
+          "oid": "a88f4b92f547ef8285bc346132c689d7424c9643802575cd295d32160baac975",
+          "size": 21218,
+          "pointerSize": 130
+        },
+        "xetHash": "a9448dd344115b37c01d7b2ffcaf7f4f1b3515b97abf173dcfec4fe338ee1086",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "e8018bd1aba5a9d5ba068ac2789db5113385f21a",
+        "size": 137019,
+        "lfs": {
+          "oid": "81cc394d99c216c6718b85748ff3bfdc1f37a2251a7fa5214f199672f9751817",
+          "size": 137019,
+          "pointerSize": 131
+        },
+        "xetHash": "31f9e9d5671150c2a2cd70a63f9b031f8f8b7af9d6c1f0123f681f32ef96fd84",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c8869c7c7116a5983d05828aea672028aaa046a8",
+        "size": 458160,
+        "lfs": {
+          "oid": "42d4859ca3417351810c0fab989c4910046679b97acee904808f151c1fea0c28",
+          "size": 458160,
+          "pointerSize": 131
+        },
+        "xetHash": "d8d8f9b090f34a488faeb171b5fdc3aca5829f5373fbec129ae3d46297f37901",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c8ae40272e252bbc0031bfab1b3445baa19dde28",
+        "size": 15591,
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "2716361a6c7b54b8b43fdad65ebc00d8064bf489",
+        "size": 195,
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "1e36a82f9e93feb241936a5539f96ab72c2a9fe4",
+        "size": 2102,
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "3aadff4aa00a9cf03df3e916ea8008709109be6f",
+        "size": 966,
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "6dae0947493f3089691d253a6414369e6c8adffc",
+        "size": 2035097,
+        "lfs": {
+          "oid": "4c79ed1408ecca1e41632a769d0e193363c8d2fa424bead6f9f7298bd8947bb2",
+          "size": 2035097,
+          "pointerSize": 132
+        },
+        "xetHash": "4aa5bba8cd5ca85b5961b6d11269d21afff6bd9801a5816b4ad00d6a7a0709d6",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "ddb10b7585f94dc5b5c1989013b4e526ded96455",
+        "size": 176495,
+        "lfs": {
+          "oid": "eec8439a9d5bf5493ae3f0bdb75e6b6c3c5e7e99da44fc304471b96551b3e7bb",
+          "size": 176495,
+          "pointerSize": 131
+        },
+        "xetHash": "f512e87e6e5cbc97f0b5be572cca9aa9b85cb7b5a4ef79d7108e0ca1560adace",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "b004a18c1162439897916622c75559fa044b8e2f",
+        "size": 24038,
+        "lfs": {
+          "oid": "b20d00d0731245e38a40e9295e5c7e36f2043693aef21ac1e79633823baadc2e",
+          "size": 24038,
+          "pointerSize": 130
+        },
+        "xetHash": "3a5c47c94e6bbde7bfa7efbdbb59bdc76b0b37e3d7201b8f5031d041503e9ffe",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "84026590a002e056c4bb1bf7b5df73dab339ce0d",
+        "size": 148664,
+        "lfs": {
+          "oid": "0fe7fb816e20b784716fb6b90f041f7bbda86406827bf080fd3e644ca3af0d5b",
+          "size": 148664,
+          "pointerSize": 131
+        },
+        "xetHash": "08b1910ee2543b7c556e4a6906d47d7e10661c874633a3748c26b4faca24805e",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "0ca18a0b2561b84d73333cf1d4688d6d2bee29fe",
+        "size": 4459345,
+        "lfs": {
+          "oid": "316f9367a8bc0f6027d220185c4f6485f9b0e88264bbf4dca197f6ef5fe5ee6e",
+          "size": 4459345,
+          "pointerSize": 132
+        },
+        "xetHash": "74879e788a79f059bcfff4e32eb09c36dbf2426106dd3d2ad1798a0ab1701a20",
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_traces.parquet"
+      }
+    ],
+    "hs1-search-pod-failure-pqklqx": [
+      {
+        "type": "file",
+        "oid": "255d2837e51def36415452976fd58abcd6a3ad43",
+        "size": 302348,
+        "lfs": {
+          "oid": "a85eb2383f2df688900356423711764bd9870a70e9018f1438e986c36f4698a0",
+          "size": 302348,
+          "pointerSize": 131
+        },
+        "xetHash": "4703d5ad94f447d35fffae7ac9e79a2727f9d2a2f1fdd55a89454a1137b59605",
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "db5091777f265e1b1c7f43e8337da49c1de41fc7",
+        "size": 41901,
+        "lfs": {
+          "oid": "0ff9322200145515b3c69caee3692759fd520fac991bbcdf7b1315abab2a7026",
+          "size": 41901,
+          "pointerSize": 130
+        },
+        "xetHash": "361c0d3f45f457da090433bd12aed6a0885ca8d060a3d86fa780938c47b2870d",
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "4bd53c6c911adf8e7e0c7adbe632c869a293dcad",
+        "size": 9648,
+        "lfs": {
+          "oid": "0b67b554d6f1e79aa4478a281e069c257b20656e56942b849543d78b29ad1ed3",
+          "size": 9648,
+          "pointerSize": 129
+        },
+        "xetHash": "42430d03fd0eb53dc38df4a045f079ae1ad4bd6624d577c509d18fb38dc5ba40",
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "789bb6d2750e7f7f0cdad1d6af475a08856d85b2",
+        "size": 28385,
+        "lfs": {
+          "oid": "ecf3cb58f9b24d16d715f898c6bfa4cd6591848eb7893efc930fbcea690e8bf1",
+          "size": 28385,
+          "pointerSize": 130
+        },
+        "xetHash": "b9d812f5b333f6ad05cde2b79f33f0634f895e4de6361b32e74ba67efe0309da",
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "35555b3929713dc6d2c7a6ee671db0202f864be7",
+        "size": 149645,
+        "lfs": {
+          "oid": "fd69a9924fe8416e449a6f541f5930625f5e73d61d93a503315ee3343fe35d42",
+          "size": 149645,
+          "pointerSize": 131
+        },
+        "xetHash": "d40feb5c23186582b18195c5e29d6b25b40af6f34342948f5dafa98189cc00a1",
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "fcf131ac8f031cd7f895bf5edb94193750043264",
+        "size": 2191,
+        "path": "cases/hs1-search-pod-failure-pqklqx/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "48034f3def5681e94247874e5119ecd9a4c3a9ff",
+        "size": 188,
+        "path": "cases/hs1-search-pod-failure-pqklqx/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "406a3c0c24ded2d892a5c6f2ee2d73f647a97a78",
+        "size": 1227,
+        "path": "cases/hs1-search-pod-failure-pqklqx/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "570026810b98d685be6fc70b7bb3be20c742fefb",
+        "size": 317,
+        "path": "cases/hs1-search-pod-failure-pqklqx/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "b900ebf9ab76ed9b489e63e26a1ad035e6ef1adb",
+        "size": 1279,
+        "lfs": {
+          "oid": "283e58e3174418e4f7057c1a601b82975c6c55266a8c1a6928b191b76a5b1c43",
+          "size": 1279,
+          "pointerSize": 129
+        },
+        "xetHash": "66f62557050f0d74ee647a141a2b347ad5c0e25cbe76202db36d4ac44707d66f",
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "d453a0ba3b918702da44f2708bce4fa43a109970",
+        "size": 46910,
+        "lfs": {
+          "oid": "4f86b84e3da29fc31380995994f6f050dedd5dcc24987adbce73978544002554",
+          "size": 46910,
+          "pointerSize": 130
+        },
+        "xetHash": "0ceea0b6e499c5aeeee724dd69f67bef311dadd746ddd456427724d60ba0835d",
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "89646a5bdc07e0da6f5db2df9eab9533e021014d",
+        "size": 11670,
+        "lfs": {
+          "oid": "128fed3424d4d0a8fe0dd7ad31435a5158d2b28759f029e67e61105b30eeaf92",
+          "size": 11670,
+          "pointerSize": 130
+        },
+        "xetHash": "3f7a408e5026e2fb7768d9c17db288ea0512de6416528a1803798ce051ca6b70",
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "2f004658d156ec235f43e3f4334c5cc415cd6a61",
+        "size": 25722,
+        "lfs": {
+          "oid": "d6e866a6299a27c8292114e86ba031420b705f43b3322e1db44a2e8045a8dbb0",
+          "size": 25722,
+          "pointerSize": 130
+        },
+        "xetHash": "d0ac8836d83c11d9af34da72ba260979ebb9045d7722730b9e1b422c9bafd57e",
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "cb1092fcff6940bc495b1887b9775af8f967b3b6",
+        "size": 265297,
+        "lfs": {
+          "oid": "40219256797539b408928050845523a455116f4700da27e3e42ec980688099f5",
+          "size": 265297,
+          "pointerSize": 131
+        },
+        "xetHash": "ec138376a402f9ca9d0a29a11e5fca89a84c6514bfbf60cffc59e139587813ed",
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_traces.parquet"
+      }
+    ],
+    "batch-01KQKHPMNKRFTZV2NMGSWFGA7A": [
+      {
+        "type": "file",
+        "oid": "50c6ff9ff9e3d68e90aefd6bc8f4d38561344aba",
+        "size": 9669,
+        "lfs": {
+          "oid": "b16be3baebde233b2cb4e48619b01ce598b1346c701598f279bd06bdb9d36c4f",
+          "size": 9669,
+          "pointerSize": 129
+        },
+        "xetHash": "55e3144d1e9531caca22e6b89a6a6c8fdde2ee448af5a308a1aa0903144dd463",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "0061165b39b8575aa11dc2acf5ea62d62833d9ea",
+        "size": 50901,
+        "lfs": {
+          "oid": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+          "size": 50901,
+          "pointerSize": 130
+        },
+        "xetHash": "2a761a332ec5ec59ef2ea956936b78c4d61923bab879f5ae736063b27b11e72f",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "9f785d6319367e7fde2377c35468ae88b5a60a13",
+        "size": 24415,
+        "lfs": {
+          "oid": "bb8f1a5b0aa2e0ff0c29ff479e79837302cea6ed3e833876353183d53d145f53",
+          "size": 24415,
+          "pointerSize": 130
+        },
+        "xetHash": "6792b751732697449fa8e89da531492f028d230c6280e1d6fb12849abb975fb7",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "438ccbb40a04e74d78e30d8aff30dd01e0139514",
+        "size": 55386,
+        "lfs": {
+          "oid": "6e7bae84e2baeb3f13b2d8fc520ce2de3e0239721eb5b834843d24fda2626ee3",
+          "size": 55386,
+          "pointerSize": 130
+        },
+        "xetHash": "bfbc9acaa7f7a0864038d0d80f5583319697f3ba367f8a8b0ce47594460e41d3",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "7d51658fc627e0e8202bb2ed897b63e57429cdb8",
+        "size": 82022,
+        "lfs": {
+          "oid": "ea57306a304ff7fd83361bcef1589b84116aa1fb157934a6cbe24edf81425acc",
+          "size": 82022,
+          "pointerSize": 130
+        },
+        "xetHash": "912815df9168ada06a9505715317d63100c9af8d141c268d43fc21c6bd4c34b0",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "3dd8d4f114e6ece8c4a6d1733778a8ebde15e2bf",
+        "size": 4627,
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "21fa412ed0416cc32489f33a876e6703f07679f8",
+        "size": 195,
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "c9efc93956fc3f482420d0a0fea8296f2ab1018a",
+        "size": 3030,
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "b1a3e7fa4f8f2b44ba625bfda0e46655e18f5901",
+        "size": 475,
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "e8daf374564586e45c19a6c2ebaf3125b8ac498c",
+        "size": 37056,
+        "lfs": {
+          "oid": "e6d272e71b544ef7b4095e2cfe604577ccb8a85f545a66c0757d5af3f7a34c13",
+          "size": 37056,
+          "pointerSize": 130
+        },
+        "xetHash": "0cfb4c4a65ffe2b64a6af858703ded97ff82141ce99d7b3e354c95edf601f6cb",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "f601275620e27538871eb65790f0549cdd288e38",
+        "size": 53893,
+        "lfs": {
+          "oid": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+          "size": 53893,
+          "pointerSize": 130
+        },
+        "xetHash": "524fea417a49be9c8ec317ea181b33ddac4cae54d2d9adfed818e2754c8c06e5",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "75887845af63f5ec01a0963ec860f6a7884c308c",
+        "size": 32537,
+        "lfs": {
+          "oid": "a5da4d8998b78be13505d6b3f77159f9f823e54bd9d41def6c15d29c7830a700",
+          "size": 32537,
+          "pointerSize": 130
+        },
+        "xetHash": "2b183ddab501c10ff6c7677505a81d2f7940c5ec65c50470d7000c8de5743339",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "52be9b5cc73a095dccaac9d554e0039df1a6d346",
+        "size": 68304,
+        "lfs": {
+          "oid": "591a8b4ead033c9d0e667dd46ba9caf92972047764e46278bbad911fa7b645b6",
+          "size": 68304,
+          "pointerSize": 130
+        },
+        "xetHash": "1435053ddb1f34371c847d836a48689ff274945d009f478f88d82af118f82176",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "e76274811dd367fa92bc7a32e302d6fe973679d2",
+        "size": 88065,
+        "lfs": {
+          "oid": "b32844912606e0ff73439f113a7684f7af34d9da50689d86e800b17d5d9cecfb",
+          "size": 88065,
+          "pointerSize": 130
+        },
+        "xetHash": "5c549bfe677cb1e1a1e4eef157bc850ffc9343b86732a129911733c5590a2b13",
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_traces.parquet"
+      }
+    ],
+    "ts9-mysql-delay-c8xxmb": [
+      {
+        "type": "file",
+        "oid": "19417618fa9e454663615d5476e0d8ba5e2d1bbb",
+        "size": 91303,
+        "lfs": {
+          "oid": "077862d57cd6cc45461c8af29f4ce6e09fbf3d4659f4cd3043177df209ae6c8e",
+          "size": 91303,
+          "pointerSize": 130
+        },
+        "xetHash": "95db82e858b69478d923b47d10fdab7aabfc52c6022103a81256f0d862a56718",
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c581d7f97556cafca6c88b0847076e3b8d20e4e0",
+        "size": 173018,
+        "lfs": {
+          "oid": "44524f225c47c1d1d81320a42e15036f39ec9d6ce32ef5375c7ed5848f7b6f49",
+          "size": 173018,
+          "pointerSize": 131
+        },
+        "xetHash": "04fa9c7f54981ea86b82d2189ed198139f0d741fc9a7961638592b588858aa6f",
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "5e7e48f4777bea2caaf07ce97efbd7a5df94ea9b",
+        "size": 19040,
+        "lfs": {
+          "oid": "7c81eaedbea96f722089e842bd5821e8057a89207a1955b7169e98e4c56741bf",
+          "size": 19040,
+          "pointerSize": 130
+        },
+        "xetHash": "2ae6a910f694b0064a1ae54abd77f0295e3345980095c0aa0137311d0494010f",
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "081e6d73591d3551afad557eb008dd8574a98543",
+        "size": 134233,
+        "lfs": {
+          "oid": "fef57b297ff9f9fc5c0a680b15be309b2db0091897232e685e938e80bde25eca",
+          "size": 134233,
+          "pointerSize": 131
+        },
+        "xetHash": "dd925f6c40a23f0c27a64d7449ac6c0201ba6526d4bd5a6d576d78ef2ca0f391",
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "f8a215742da024b903e85f816230a4f94bbf59a5",
+        "size": 146136,
+        "lfs": {
+          "oid": "4b91e4d407b0a756018be97be9d52c3f460fc303675981306707203f564af0dc",
+          "size": 146136,
+          "pointerSize": 131
+        },
+        "xetHash": "8552d0c42fb7e41a844da0b947336b931c80b2f8c516d7b8cf3ef0d31dcabd13",
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "34ac2e775b5069e61db52585776ed0d5ed26377f",
+        "size": 27276,
+        "path": "cases/ts9-mysql-delay-c8xxmb/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "5180bf9692c631bed29aa8bc4a52d7c6b7bc58a6",
+        "size": 195,
+        "path": "cases/ts9-mysql-delay-c8xxmb/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "00f481e46f1b744248066ebe75d2ad99d48359de",
+        "size": 2308,
+        "path": "cases/ts9-mysql-delay-c8xxmb/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "dd7473b03e63a8ea05da688787edb814cb897191",
+        "size": 1254,
+        "path": "cases/ts9-mysql-delay-c8xxmb/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "d3bdc197b82959b8448a791883d20d33792d9289",
+        "size": 726264,
+        "lfs": {
+          "oid": "e3135cb2853c3798b98d1c0b0372d99634025a58d45280c7659bc03ab1f66836",
+          "size": 726264,
+          "pointerSize": 131
+        },
+        "xetHash": "134afa0b7decfc7bbb79ac4560afe62fe54d739ac06da222f433de1d6aeca721",
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "8c8fe5a6965dd41bf447dbc14a5eaf43e3eed80a",
+        "size": 173186,
+        "lfs": {
+          "oid": "29add41ebaf141f35a7e0a7c96efe4568f6019060fbfd02ca73a0b4b0883c722",
+          "size": 173186,
+          "pointerSize": 131
+        },
+        "xetHash": "8d778f923b37da4d5a44724950bbe5f3953ad5894541a8d7f5f092460e73ccff",
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "05a7ba0bb1030daea3dbb2a82977efbcd3951992",
+        "size": 23071,
+        "lfs": {
+          "oid": "505913b54e7755a00d285a7790579e105eba31e84667f03e2d245925e08e05dc",
+          "size": 23071,
+          "pointerSize": 130
+        },
+        "xetHash": "5dc33682af9885cb4257cade56966ce5134cef454594f704eb05ed8d928ac3af",
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "5d4f856cc97e831a337b2e372806ff600528dec6",
+        "size": 138524,
+        "lfs": {
+          "oid": "7ab7bc6b8c1522530525532ea8b8f3d715d82132cdb4e1251c28331050389373",
+          "size": 138524,
+          "pointerSize": 131
+        },
+        "xetHash": "cb0d9b75346bf9e44ee665cf1053e4606520de0956e0784ea1ab4579d2f658ff",
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "366dbec5cf78208cb2f434f2e3c508b479ab8f47",
+        "size": 1489420,
+        "lfs": {
+          "oid": "44317c51cff8833c2a31d27cd3580b269a21df344cab8cb292bd5f1eedbf73a3",
+          "size": 1489420,
+          "pointerSize": 132
+        },
+        "xetHash": "b731e78b8c597d2823083e7f77fea5e9561d50b40ba771f94ac996a452818e03",
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_traces.parquet"
+      }
+    ],
+    "batch-01KQKCQC3TJFMKBQ13J2C9D84B": [
+      {
+        "type": "file",
+        "oid": "dcf3c067c32b39f02a248db6ca940a3d3e7be64a",
+        "size": 68240,
+        "lfs": {
+          "oid": "9cb36dd11c5b5a54e9ad54e22c217f52cd3e914ec27d42ae6144b779b2fa2c5b",
+          "size": 68240,
+          "pointerSize": 130
+        },
+        "xetHash": "f69d2832db7bcac6dfad525954ba2e2994600daebef3a66af18b4c9e19a37abd",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "568ec5c7bd8b59ab91cf62a8e35ffd821f509d20",
+        "size": 43357,
+        "lfs": {
+          "oid": "37ce2fdbd94a72709dc0797fa8ed00f141794c4b150633b70f5d0ddbdd5ef50e",
+          "size": 43357,
+          "pointerSize": 130
+        },
+        "xetHash": "e939e948874703454e74a5206139eb2dc9aff94da315cf1ce0afdb6c10c2550c",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "76751d4d194d845744be0cba7638adbbb39121dc",
+        "size": 9421,
+        "lfs": {
+          "oid": "63f606a1d8c088a77899d6f4bda7f3fef3b48d3e85801ae59272a99d2a92e3fb",
+          "size": 9421,
+          "pointerSize": 129
+        },
+        "xetHash": "3e77d2b15f8e0ffabdc0808047bbc5287d3a1a6543b418b03487c279ab6bbfcb",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "167552de669e645a60cfda1330cc4b967a470bb2",
+        "size": 28379,
+        "lfs": {
+          "oid": "81a9aa7cf4a3c5177866d2acb810cdbbddee2a65375f61586c2d287691b5eb54",
+          "size": 28379,
+          "pointerSize": 130
+        },
+        "xetHash": "250aa84199a038e170f135f28f5fe340a549dc8bd062314ef4aa6c7817833dec",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "658062ee8b3f35d951802e89522e0b88fd811b3c",
+        "size": 245514,
+        "lfs": {
+          "oid": "f981d1c583cfb2489dee4892cc4bf57f0743a8219158ded20f704243833cd4ba",
+          "size": 245514,
+          "pointerSize": 131
+        },
+        "xetHash": "558e5156a796e9f55bca3ec2f00aeb6858e263725df3d550d1ca1ffa20538e0b",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "d9a8ca13082e6a9cf65351adc725f9d18b7bab27",
+        "size": 4334,
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "8a84460ccba7bb36a2a8008deca3e0779a889791",
+        "size": 188,
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "c0c7167de786cfbbefe37424936212fdda9cd228",
+        "size": 2499,
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "1dfe83cf4e51ec746c08ee4ada7fbe0471157f62",
+        "size": 481,
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "a55085a4b387b9992a859d27074c9357d6d8ee48",
+        "size": 350765,
+        "lfs": {
+          "oid": "5beb72cea7e7707791af56e4a7c7b74c6ea3c35e076b7d9ef21b829276c441bb",
+          "size": 350765,
+          "pointerSize": 131
+        },
+        "xetHash": "5b690804e5560158f9e2fa0a4df92ac6bf620473448a64a9c89a362d31394d3e",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "804c3c075306f08cbcb6374f8f531570f1b30a87",
+        "size": 39464,
+        "lfs": {
+          "oid": "0c312d0f42d9445c0e47482e6657ad303e09daf3feb5a547f29c997dffa7d45f",
+          "size": 39464,
+          "pointerSize": 130
+        },
+        "xetHash": "d63541618013da4ccc0aa4cde2c1d97068689a57a533489577585bcc5ee86716",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "32b1df21a0bedc78bb62289f9201bbd74c97ab7c",
+        "size": 10674,
+        "lfs": {
+          "oid": "3ad95c08495cf1cc8bcce715a1dff5bdbe8d2a49024b42f7016b55c0020c205b",
+          "size": 10674,
+          "pointerSize": 130
+        },
+        "xetHash": "26152874fee6712b4d7b043835045a343756e8c4e7218894b4fea93473a7cc9c",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "61933c38ce698b0589b0b8dbacb4ad15220fdf60",
+        "size": 31725,
+        "lfs": {
+          "oid": "b22fdb00d7b483152914ff16867e69b4e4c6021d24de03a88dceddeb3ff13f86",
+          "size": 31725,
+          "pointerSize": 130
+        },
+        "xetHash": "ab1951279f8789efde05cd8a1c095914b4bd2111e5cf7d5753a41dadb731c68d",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "1e71cf4d0369de7825ef1abd5f23eae0658397a3",
+        "size": 531959,
+        "lfs": {
+          "oid": "b2dbd05635626a2de6f24b1d45b08458a52a4036434684912a5addd6f5164450",
+          "size": 531959,
+          "pointerSize": 131
+        },
+        "xetHash": "557d4c4133bcc36916e44cc8bf6e0f9bbfd866968945c5d55e6b4eb615098422",
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_traces.parquet"
+      }
+    ],
+    "batch-01KQK6MREYT2E53TAPR8N3XV5V": [
+      {
+        "type": "file",
+        "oid": "01b1b096f21b04a43b2aa73368557889aa18fe53",
+        "size": 34827,
+        "lfs": {
+          "oid": "790c98513d4633b60eca69010ec144f202a637e99a1badece2a0cfafd27facda",
+          "size": 34827,
+          "pointerSize": 130
+        },
+        "xetHash": "6b1ed38f8f248b744921075270976e79f5788577f9ec2adc57d87f590e93a45c",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "258167c890166e18c1d87e243adee22d3d11e4df",
+        "size": 78727,
+        "lfs": {
+          "oid": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+          "size": 78727,
+          "pointerSize": 130
+        },
+        "xetHash": "d2fd5a98b4c3d3ab7f335ec3a658b87889ebe3def3f0c20fc0bde8c7a6e4cf9d",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "e2935e1da4b57fad8f33c2473754283ee286bb28",
+        "size": 20751,
+        "lfs": {
+          "oid": "621e402c8e788dcb4e16d398238bbe8f2d8eaedb4b98fbe5c12b71db1bab778e",
+          "size": 20751,
+          "pointerSize": 130
+        },
+        "xetHash": "62f82e029bf1a94e972b6f73bb5d210ef42863030a5593154744c227c6303b71",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "fa546a729d5a3f3b53e9eeb279d18276a5e14829",
+        "size": 57131,
+        "lfs": {
+          "oid": "0ee44d51c365c71f74dbad176138e801b4f4fe0b7fca8084fc0fb8c5ff2bf231",
+          "size": 57131,
+          "pointerSize": 130
+        },
+        "xetHash": "447e0bcb9855d58893f03ba95ddea18b80e3a05fd118369afaea0771b0d55e89",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c123bdfc694e4e5e8788b4e07b9ab9c4ad0d9057",
+        "size": 121487,
+        "lfs": {
+          "oid": "d09175ca5c1920b3f512dbce884822abca4ecc7a9fbcb1dc36bb473251fde649",
+          "size": 121487,
+          "pointerSize": 131
+        },
+        "xetHash": "3732f7510ec94c039d17022fad5b2757b59da0a1e1274bb94f690830b7474923",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c0ed7fece3f6ca52ddd5bf21b5c4538f8629e9c1",
+        "size": 3440,
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "341fc7b44ae0e96a771147be10f5ff0f9f554911",
+        "size": 196,
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "dc300dcc949c90bce765baf9fec4c9de34bceb25",
+        "size": 2563,
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "ed7491417bd961d00f8624608b4d05bb493b5c3d",
+        "size": 540,
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "b900ebf9ab76ed9b489e63e26a1ad035e6ef1adb",
+        "size": 1279,
+        "lfs": {
+          "oid": "283e58e3174418e4f7057c1a601b82975c6c55266a8c1a6928b191b76a5b1c43",
+          "size": 1279,
+          "pointerSize": 129
+        },
+        "xetHash": "66f62557050f0d74ee647a141a2b347ad5c0e25cbe76202db36d4ac44707d66f",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c4517b196e351413f73eb82289ce1edf547273ba",
+        "size": 57733,
+        "lfs": {
+          "oid": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+          "size": 57733,
+          "pointerSize": 130
+        },
+        "xetHash": "ccb35d3664c90218ad707505bedd65b1ae188cd7fdf17816262ab7443dd2ec3e",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "f4da926a28189f26809106ff8389533d46eb85ab",
+        "size": 20485,
+        "lfs": {
+          "oid": "da542b948a2a2a6d7aa888f87ec9ce49b93b661471390b1e9f718f23a84247ca",
+          "size": 20485,
+          "pointerSize": 130
+        },
+        "xetHash": "27e8d2a3e50e6b5ccedf1f62aa8d43c48ae93f221191551dcc56311a3bfa3cef",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "23fe4a8c9ab5a5c60527b4717942f85107e8de22",
+        "size": 72498,
+        "lfs": {
+          "oid": "a35866df6a226574191f9442bcc42b6be18173c784fd9b4a3aafc58a625799e6",
+          "size": 72498,
+          "pointerSize": 130
+        },
+        "xetHash": "7dc15b33a706d25faf10311f73c39974583d07bdd2d180baf3ae2212c454b7f6",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c7258b3417d160a782a8563cbac2a124bb8e13bf",
+        "size": 36465,
+        "lfs": {
+          "oid": "4dbc1595281656c844e98f93aaf4b7ca7dcfe78209c7f284c2f103e1c0b2847c",
+          "size": 36465,
+          "pointerSize": 130
+        },
+        "xetHash": "6f00409fda0d981f5360e69faa983991f7866e0ec9f0aa1e101cde52eaf2aa91",
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_traces.parquet"
+      }
+    ],
+    "batch-01KQJDNEASV38637YP6113QN4Q": [
+      {
+        "type": "file",
+        "oid": "59bf7354fe6765f61d651bdcf1322965a7a20c76",
+        "size": 56628,
+        "lfs": {
+          "oid": "4afa1c8e561290b56061b42fa180c961c6c81823043317d74e0d6a05e4459873",
+          "size": 56628,
+          "pointerSize": 130
+        },
+        "xetHash": "51cfda753301b9b88b2431a2fff3528d334490860da3cf569cd332d12882b29c",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "010f9abd7a2cb767a768c1da365a807a8f35c417",
+        "size": 83851,
+        "lfs": {
+          "oid": "c0f7e354bc76e50402670fd3d4526657e778707d50a3a9df03040554277843dd",
+          "size": 83851,
+          "pointerSize": 130
+        },
+        "xetHash": "2268d1386289900da3366621f1ebbdcde41bae76451080353e3ea733186b85be",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "2a63041e8ac3fa46bef3d2a0f2355c1720312ca0",
+        "size": 4273760,
+        "lfs": {
+          "oid": "3783ec58e29bd258e17d25a5ad56af6fd80c40fef0c84d0cc26768a1c15eb66e",
+          "size": 4273760,
+          "pointerSize": 132
+        },
+        "xetHash": "e8238b05a935ec1f12de54b11044d2ba91d8d8f715c1170f88b21906f46b5804",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "d34232d2f55595e34bbfe920ed23251a13d56266",
+        "size": 360468,
+        "lfs": {
+          "oid": "35ad84143c96da590c4d2a0688cad9f5bacf3ad9bd468d84eb091a88803c0f91",
+          "size": 360468,
+          "pointerSize": 131
+        },
+        "xetHash": "98d6c7f2e9779ec9c50b0b2fee804b7a26ef026c8bfa2813254160592433b7f5",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "1f394fd1d67ef319e0019cae9a92ab10772d0e2c",
+        "size": 191453,
+        "lfs": {
+          "oid": "bf0144981a0ecc53442133e85dd00acd8c8c169929ce105836d931f9c35e237d",
+          "size": 191453,
+          "pointerSize": 131
+        },
+        "xetHash": "d8f0f427a9efdc4c7cb58f8513a2665d203616c3db3ab8095a4edc6e1203fbef",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "05580942a955db207208dcd23b0afe0263e246d8",
+        "size": 44034,
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "569d9535877533a0fc6f822d67e8bf9d02049790",
+        "size": 188,
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "3d898e53b865f8f92b75c4ef5b192ca097089410",
+        "size": 3972,
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "b88d0a66293acf0becad70da6bf0d136ad416a11",
+        "size": 1520,
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "e9643104fcfa586cc702844dc213cd820e646d16",
+        "size": 1088284,
+        "lfs": {
+          "oid": "f39e0e2289848f56ca3424d56bca07cd1df9f5cd2d710d8ab725e151d51ec86c",
+          "size": 1088284,
+          "pointerSize": 132
+        },
+        "xetHash": "7a915070967c8f6ab0fa75f1ed00f9c0817566b4d05ae5b27afc8803890611e2",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "2728d3b374b2a79a8cee8304c5fa9b72f1560592",
+        "size": 99765,
+        "lfs": {
+          "oid": "04c83171ce07db80109b1d15ba7339fed520c32bf67636c4bba3939c7f91da65",
+          "size": 99765,
+          "pointerSize": 130
+        },
+        "xetHash": "c943f4dc809b9d5a15d1a115dd78166814799ff8fb889d59ec272f7bd06dd54a",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "d757e663a7a628ee143cb789fd632f0ee992ffac",
+        "size": 4524763,
+        "lfs": {
+          "oid": "2cea99d274961bc4d86ae5ce8a206cc74edaaa47da1575ee882ac2fa9a78467c",
+          "size": 4524763,
+          "pointerSize": 132
+        },
+        "xetHash": "b46f4a5822407619bcea978569fb5efd8ea6533814b00b05c1b19d035ab2fc32",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "d50affa30eb7fd26464d3a355d678f33f27e130e",
+        "size": 297046,
+        "lfs": {
+          "oid": "3fa7531727983f44e7fea20ffb8f92fcd972ee1b3a201c2244c5d0196630fdcc",
+          "size": 297046,
+          "pointerSize": 131
+        },
+        "xetHash": "b31a9acfc60e08746fd17938a6d6352af0154b34f5dd60dc42c2baef1c3cc84d",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "f1226946d0703b6416f1ce185c68ce50961bfa08",
+        "size": 4276305,
+        "lfs": {
+          "oid": "a383ed1c9d8f3d4bd4856421d2205ddde76c685e6aa30a0dc16931fde18dc021",
+          "size": 4276305,
+          "pointerSize": 132
+        },
+        "xetHash": "05105f82d7d1a208ac7182de6a54b8a97f873a9c93f4820a409057ac3c4b2e5c",
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_traces.parquet"
+      }
+    ],
+    "hs12-profile-pod-failure-sctl8r": [
+      {
+        "type": "file",
+        "oid": "798551545a2681627bd7aa4014d51d2cb3cbaee2",
+        "size": 256439,
+        "lfs": {
+          "oid": "330fe2ddcc56ef8ccaf38d0209b750846991f2434c5a03ce8872a65aad68952b",
+          "size": 256439,
+          "pointerSize": 131
+        },
+        "xetHash": "ee5cd4e59c629288665abbc39fe269d25de595b743f9039417310472a2fc6db9",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "3d5b4442f372bbaae5a57d7b5d51d8be49b0421c",
+        "size": 42329,
+        "lfs": {
+          "oid": "9a0f40105b2674119940175748b02d24eb220872bab864890319c3243d394765",
+          "size": 42329,
+          "pointerSize": 130
+        },
+        "xetHash": "ee0fc1159ed27b04c2e164361a1094207316fc9d199c278455fcf7827cd33348",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "4021af7ea155f881bcf1d161c531bb9c28bf840c",
+        "size": 5932,
+        "lfs": {
+          "oid": "c82c063f48d6e891c09bb7aa1d5cffb96fd5534e1643b9327d5be7ae3ef8303e",
+          "size": 5932,
+          "pointerSize": 129
+        },
+        "xetHash": "8fa93fa2620cda525cc9a090e1b4a9107317286d0ea562320d2714f9ef37f13b",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "ec80ea8ec49d20f84fc1e88d07c9597711bd868c",
+        "size": 28022,
+        "lfs": {
+          "oid": "144ae9db8619b08c893f144d0c6218dd40609503011dd990ffa284c5cd966ac3",
+          "size": 28022,
+          "pointerSize": 130
+        },
+        "xetHash": "1e7184745ccfba28146cad2c299cc4d5421a66301fd46b2a5a9cc0203beaf38a",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "9fee81e33e6ede1846415b947f818a39a771c3e2",
+        "size": 331315,
+        "lfs": {
+          "oid": "e0821396353882d647511d8ac5bc4517256d0b2e2412fac7ec88bcbbe4d2d81d",
+          "size": 331315,
+          "pointerSize": 131
+        },
+        "xetHash": "ec2dcb18c29aabd0bb9dd5e7412e0c0e9defbdc86dc0a5596c79655c68dc9a7e",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "ba73f2b1bdfc27110aa6640311fe1fde513391fe",
+        "size": 2725,
+        "path": "cases/hs12-profile-pod-failure-sctl8r/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "6c6da6711d9cc2607b80b59de1aa40a3b677e47a",
+        "size": 189,
+        "path": "cases/hs12-profile-pod-failure-sctl8r/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "90adde6aa289be86dfd5c07942f83436977fe867",
+        "size": 1233,
+        "path": "cases/hs12-profile-pod-failure-sctl8r/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "388f0f18b5d8925c68d0ba8e0e22133cba2352ea",
+        "size": 322,
+        "path": "cases/hs12-profile-pod-failure-sctl8r/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "a11c0b1b0496a2033f49142eea974a9af87d956d",
+        "size": 177685,
+        "lfs": {
+          "oid": "0dfdcd246322b0363cdf55c9de9292a8d7c262ae17b120d089329619adde30ce",
+          "size": 177685,
+          "pointerSize": 131
+        },
+        "xetHash": "d9e12e03e98b6990a88512c6b4f59a184198b5abc73525712bae821a935049a1",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "4c48d61aff5f3ea51b6e944bab776f54cdcf576d",
+        "size": 44829,
+        "lfs": {
+          "oid": "101efdd024422ffd19e904134a9dd5d7822cd56c0bd32ad05712d5c94e4283e2",
+          "size": 44829,
+          "pointerSize": 130
+        },
+        "xetHash": "673fbf4b3d3152c163a4a2a0d5f632be6608f95bd6bd8dc988fe06a39690a93c",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "92cfa0203f7a3f8e89abd98fa8882260453d49ad",
+        "size": 5999,
+        "lfs": {
+          "oid": "b98170b4ea83702f658307fb39b7ae2d67b5f51ab3ecd125d61e4960e7db9d6a",
+          "size": 5999,
+          "pointerSize": 129
+        },
+        "xetHash": "44b7906ce49ca73a99fec6814ca70d7105b5e4141882a3272f4c2e54e5559fde",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "73405d63b0810fabb7f5b004bd67913f927d830e",
+        "size": 28596,
+        "lfs": {
+          "oid": "458f1e600457b426ef1bd38dd575acf2bcf793b4a9958c209fdeaf4b14ffb9cd",
+          "size": 28596,
+          "pointerSize": 130
+        },
+        "xetHash": "3d24a3113f391e0d96189c20eead8ebe2ead1c96996b3cceb9df1f24538f04c7",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c95c98bff42c15f34f1434d84b1312fc71b14f40",
+        "size": 368898,
+        "lfs": {
+          "oid": "dfe4054178d0b4dabf02c195f211de9be3a4e743bd7cd41344552e672c3c8d67",
+          "size": 368898,
+          "pointerSize": 131
+        },
+        "xetHash": "5c3e20d2bac9a95111a36bf0704f924c7a4ed617f8a4e60169aea2e633dcf9e7",
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_traces.parquet"
+      }
+    ],
+    "otel-demo1-shipping-delay-sm2szn": [
+      {
+        "type": "file",
+        "oid": "659969c032d329839046bc316e4dc5cb4eb021fb",
+        "size": 72428,
+        "lfs": {
+          "oid": "f44f63cf736317836173b4b5dcb48d3bbf433949615ed9bfbac4173d92dd2405",
+          "size": 72428,
+          "pointerSize": 130
+        },
+        "xetHash": "3896569c5070292b8f1599d3a69ac39d38d0ef81d1db2751cc380a0e33cdb04b",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "daf1c3a82c065b65a70d0f5a3c4bed8de26cf903",
+        "size": 53559,
+        "lfs": {
+          "oid": "b7095ee3dfd28ae3e2c9a0ee54c1ab3e2565ea7001cd0ef4af3d8bc96eb67f76",
+          "size": 53559,
+          "pointerSize": 130
+        },
+        "xetHash": "95425d0fddfbba1002877bd62e5cfe6bc06a59875a756201029081344241e770",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "b3b10193a702864e08cadc46d15e1963d8ca1118",
+        "size": 32013,
+        "lfs": {
+          "oid": "8abe17d6bf92f3b8cefa0a72e44581d3ffb098c924f6741fbe58bdedbb26edbb",
+          "size": 32013,
+          "pointerSize": 130
+        },
+        "xetHash": "8be1c75753173ef30f67e18dde158767af9a058063e97a4e85bc24921e6d456f",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "c136d97081f32b8c0167d7d9a26fef63d470687e",
+        "size": 94152,
+        "lfs": {
+          "oid": "6f775e6f22d35211ecb823f449142bb0d0871b61b20f3b8b981461ba9f19f686",
+          "size": 94152,
+          "pointerSize": 130
+        },
+        "xetHash": "07ebd3f4931330469fbb72d855f8c205cfb28962dfb67043ce03abf06a15f3b1",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "5144ca1fd5e08ab1adeb0d53f740f77735aee658",
+        "size": 155067,
+        "lfs": {
+          "oid": "757e79619d1def0dd4fcf8caccd336ac82416461d32fbc1d49da524dcf4fffaa",
+          "size": 155067,
+          "pointerSize": 131
+        },
+        "xetHash": "924041617fc85a837001ebbca9e3b8bb5bf33cac9a530cb86f6b12be5ec4344c",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_traces.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "350c534587d64c216600b77c35288b1b0bfdc9ae",
+        "size": 4154,
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/causal_graph.json"
+      },
+      {
+        "type": "file",
+        "oid": "809342badd7146986dfb57d9c3a1869a3a8f3047",
+        "size": 195,
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/env.json"
+      },
+      {
+        "type": "file",
+        "oid": "86acfde35d68473608e36562c5f546d390be9526",
+        "size": 1727,
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/injection.json"
+      },
+      {
+        "type": "file",
+        "oid": "40eb97bc7b7cca7683045c8dd45c21ab3890403f",
+        "size": 452,
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/label.json"
+      },
+      {
+        "type": "file",
+        "oid": "345946ccd99e525ab6806fdd159227daeb438247",
+        "size": 31358,
+        "lfs": {
+          "oid": "bec8141665adc4d370471590d072428e95a4ba512cc8eff8d2727605dd0e4b5c",
+          "size": 31358,
+          "pointerSize": 130
+        },
+        "xetHash": "48226cdf9bfb573845c1da75b9747af0ee2363f9163978b8bf9eef16578a3a1b",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_logs.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "a87f0db18daca8290f26091e0cd881517f57abb4",
+        "size": 49322,
+        "lfs": {
+          "oid": "8b9444ed50043c304fc7eb820d75c2572346bef51917257e1e4d4e82d96d5275",
+          "size": 49322,
+          "pointerSize": 130
+        },
+        "xetHash": "f01c43c62a1ca02c00ff1e5189edcfafe0f477b3aa91ad236c342cc03693a48e",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "dd6737400f982b6f61c281dc372ec058c36418f2",
+        "size": 30451,
+        "lfs": {
+          "oid": "8012cd95df7bd37312a8a4c696ba712f7e0b9e8fb7edb56d0f78cd311bfced99",
+          "size": 30451,
+          "pointerSize": 130
+        },
+        "xetHash": "96e794c8daf533c847dd0127b3936b6a20a7112afbe3200427f8e796258cacd0",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics_histogram.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "b979a3340b13b0f44cf1a9e30b80f1b66c31144d",
+        "size": 69697,
+        "lfs": {
+          "oid": "e0b5583aadc1ec2aaad7467ad43f9c411d059bca6f37b04edbe4de2ba515bd11",
+          "size": 69697,
+          "pointerSize": 130
+        },
+        "xetHash": "384e6d0a1722e7787695bfc9b300dfdda382ac4c2d775aec1d2647f13ae15428",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics_sum.parquet"
+      },
+      {
+        "type": "file",
+        "oid": "4ba2ab2e9ce1357c9192417a3fa9ca75aa689d09",
+        "size": 128605,
+        "lfs": {
+          "oid": "fce705608a96d612fbf45744550c5387ae829bf7da167623d575de66cde5ac09",
+          "size": 128605,
+          "pointerSize": 131
+        },
+        "xetHash": "3e12a0bf5c4c9fa0550c4320615d25e4a10e73b3f2162d2a6b1366552a2bd260",
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_traces.parquet"
+      }
+    ]
+  },
+  "files": {
+    "batch-01KQKG8991PY3XB0H1J8B6ZEPA": [
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_logs.parquet",
+        "size": 67821,
+        "hash_type": "sha256",
+        "hash": "d8f7f537b761cc4c36a15957d40ae3b03035af41944cc09e69443faa7dd25126",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics.parquet",
+        "size": 42479,
+        "hash_type": "sha256",
+        "hash": "0f9e8c9c3ab49ec74cec49bb70e1d8626d6abb4ced4d0af307ddd673268c9c52",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics_histogram.parquet",
+        "size": 11701,
+        "hash_type": "sha256",
+        "hash": "d4d6b35b53795e22e45868da35f32234eea07367f5f56957fe4345518133e929",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics_sum.parquet",
+        "size": 30112,
+        "hash_type": "sha256",
+        "hash": "d543589739f8ef1224eb2d985792d1238741ea648d39a693ec55d166cb404600",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_traces.parquet",
+        "size": 353961,
+        "hash_type": "sha256",
+        "hash": "3b1812658cdabcca36ba50a8a5bcc0097c9943a7e59220b7645864634f364a65",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/causal_graph.json",
+        "size": 4319,
+        "hash_type": "git_sha1",
+        "hash": "2cee5e9bfae5019ff000cf05b8ca7038f494aa80",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/env.json",
+        "size": 188,
+        "hash_type": "git_sha1",
+        "hash": "5ad8d29a43904a7ee645a05206607ae6920ad081",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/injection.json",
+        "size": 2511,
+        "hash_type": "git_sha1",
+        "hash": "710ab3da7851a9e9827b548cf117d85fa920d56d",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/label.json",
+        "size": 485,
+        "hash_type": "git_sha1",
+        "hash": "c4bb07d7e97e0d57ad0ed2588630842e0cb58d24",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_logs.parquet",
+        "size": 151054,
+        "hash_type": "sha256",
+        "hash": "0566c19075cd21f02f6cc9eb2e78bb53c56fdde4771178556bd216cecd730d2c",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics.parquet",
+        "size": 47551,
+        "hash_type": "sha256",
+        "hash": "e4aa58847d0527de0d76db9aae1905abf4b2d0a602f718cf48bf3af099f172e9",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics_histogram.parquet",
+        "size": 10815,
+        "hash_type": "sha256",
+        "hash": "7f8ecde9ebd1adf21a9cda945b3b0f3e454b17d78fc07de1015551a8eb2d8db8",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics_sum.parquet",
+        "size": 31372,
+        "hash_type": "sha256",
+        "hash": "5618a95ca017d97b80c057af565c09c6698e03e5f0113276b97dfd11d9f5563f",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_traces.parquet",
+        "size": 526439,
+        "hash_type": "sha256",
+        "hash": "e50b90ea1d476b77feb3a04cc0346296baa72d18c0339f00ac46f3ad747e2cd8",
+        "role": "telemetry"
+      }
+    ],
+    "batch-01KQNZJY2KXQQTGEW9TX6VZMFH": [
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_logs.parquet",
+        "size": 57048,
+        "hash_type": "sha256",
+        "hash": "9898fd536c84e4cfaebed7f1b221344ded85e3aa855a6f8f49c935d0810145ab",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics.parquet",
+        "size": 48050,
+        "hash_type": "sha256",
+        "hash": "71f22efedcd2fe286d4346d32ea254f9d980b9c4340c4df1e194088325167568",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics_histogram.parquet",
+        "size": 30969,
+        "hash_type": "sha256",
+        "hash": "0e4e9ffa3633c3dcd703c8abf3167cbde66206d57fa3d9b9ad68845459aa00d6",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics_sum.parquet",
+        "size": 90318,
+        "hash_type": "sha256",
+        "hash": "eb0d305cea8698636bcce393e2918c5a645a696f66674d685b3ac44a05e5f6f1",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_traces.parquet",
+        "size": 56242,
+        "hash_type": "sha256",
+        "hash": "b0bde137ae1144c865d7cf6baf3f7af6b1018e7e8178a9431b8dafdcb7c24632",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/causal_graph.json",
+        "size": 7640,
+        "hash_type": "git_sha1",
+        "hash": "7942d55a706a5801399743d8790732240e4ba93b",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/env.json",
+        "size": 195,
+        "hash_type": "git_sha1",
+        "hash": "98cc1b3a23aa05a357376373670ea7e3c0184aff",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/injection.json",
+        "size": 2396,
+        "hash_type": "git_sha1",
+        "hash": "a6a52c22b85d499e644736ec9ea762b009058414",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/label.json",
+        "size": 617,
+        "hash_type": "git_sha1",
+        "hash": "0bc454a7de7ae935b4416d4a5eec2a9c4a1858c1",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_logs.parquet",
+        "size": 22650,
+        "hash_type": "sha256",
+        "hash": "23a7bec97b28dc334b4d883127d5637814354eb3ece6eaf67bcfc41ab369e86d",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics.parquet",
+        "size": 54565,
+        "hash_type": "sha256",
+        "hash": "d15b28d728259b249f15dfe737945ad11a0720ce28ca7d20e9d2b8a781d7114b",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics_histogram.parquet",
+        "size": 34462,
+        "hash_type": "sha256",
+        "hash": "6b06bb856fba663a115a05c9d9ea4243b3999bae1d111ec08943ccf9d2d1ae25",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics_sum.parquet",
+        "size": 58808,
+        "hash_type": "sha256",
+        "hash": "b54dd6cb190d8da3784a76f4e99103162875f802e64fa7223ffb4193d20d8dd3",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_traces.parquet",
+        "size": 71826,
+        "hash_type": "sha256",
+        "hash": "ddd6461cf86fd1305fd254b3457420a30c1dbf8e8536b6d82542d113fd845343",
+        "role": "telemetry"
+      }
+    ],
+    "ts5-ts-basic-service-stress-tcsg6j": [
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_logs.parquet",
+        "size": 1043435,
+        "hash_type": "sha256",
+        "hash": "29a1075fa00f684ae6adda6784bd7d1c50df219584b5beba7192a80784d1510e",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics.parquet",
+        "size": 175811,
+        "hash_type": "sha256",
+        "hash": "aa64812e4bf72ce6c8808d5d42e49f2932ab348ab839d543cd23f3552e569797",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics_histogram.parquet",
+        "size": 24062,
+        "hash_type": "sha256",
+        "hash": "bd53edc523a55c86137d4bd999d5b8dcfd53e9b09d1ba2fdb7a4d5a066c57f4b",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics_sum.parquet",
+        "size": 147029,
+        "hash_type": "sha256",
+        "hash": "222481aa6bcf3d397c538ed28dedddba2ad6725b7fad3c66d53f6eefeedee962",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_traces.parquet",
+        "size": 2042784,
+        "hash_type": "sha256",
+        "hash": "4d439ab814b78b5df18beb5822503fec423eab15f005ec03792dc8a7ca561fc0",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/causal_graph.json",
+        "size": 29602,
+        "hash_type": "git_sha1",
+        "hash": "81bec096d2098891e2bf10faa30e17baabc4beed",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/env.json",
+        "size": 195,
+        "hash_type": "git_sha1",
+        "hash": "143897d30327ecf81e97ed5e747588bc97708245",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/injection.json",
+        "size": 1921,
+        "hash_type": "git_sha1",
+        "hash": "8c9d58ec418509971dceba575644019f7606f8ee",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/label.json",
+        "size": 702,
+        "hash_type": "git_sha1",
+        "hash": "e1834d035db878a71c8686b427787a11633731cd",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_logs.parquet",
+        "size": 805752,
+        "hash_type": "sha256",
+        "hash": "2789fec9a25458d1c39805e82e6bc063a9e575077e6bb254516a1eb30dfb2090",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics.parquet",
+        "size": 177224,
+        "hash_type": "sha256",
+        "hash": "0967b2267e2949cf7cedc275a7617aac69ff00b9c8381d8a5d68ae28617deeba",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics_histogram.parquet",
+        "size": 23146,
+        "hash_type": "sha256",
+        "hash": "40a1049d7103ff7152e86839b0f7a491df74cc8342f85e832169279e1f605a1d",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics_sum.parquet",
+        "size": 147369,
+        "hash_type": "sha256",
+        "hash": "84a2324b9dbffc38edb46849da4b34d8b1a7d93fb6c70abd84984c79b54952c4",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_traces.parquet",
+        "size": 1689252,
+        "hash_type": "sha256",
+        "hash": "42fb80ac4e9f83c33e158683c8f1160363b6917a62f134bb2339a22546f0af32",
+        "role": "telemetry"
+      }
+    ],
+    "hs1-search-delay-lxhfnx": [
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_logs.parquet",
+        "size": 3755,
+        "hash_type": "sha256",
+        "hash": "a6a9f9d399327dd09df5e7b73446b39a3e403a3e344751fe6e8fb3f77d071f53",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics.parquet",
+        "size": 43139,
+        "hash_type": "sha256",
+        "hash": "6d6d242ae33240a46bcdd75da85cbf1b2f851d6aa869bc37f6487aaf4414847a",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics_histogram.parquet",
+        "size": 8960,
+        "hash_type": "sha256",
+        "hash": "0c337ddf036dd1e6a9c3fe48bfc6900f2e8988d18d1ba842629e5163c1871236",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics_sum.parquet",
+        "size": 29275,
+        "hash_type": "sha256",
+        "hash": "27415c1c2d84564cf623f45cfd1c67084c7cf78a4242397555fc5770d4771bdf",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/abnormal_traces.parquet",
+        "size": 163609,
+        "hash_type": "sha256",
+        "hash": "405106bb3b4a88be14fe97b0142f93a15b908133df81870dff55e32803a221a1",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/causal_graph.json",
+        "size": 3154,
+        "hash_type": "git_sha1",
+        "hash": "ba565d6d0ad1ce18a7d1aeac4253bbe73c52b3a1",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/env.json",
+        "size": 188,
+        "hash_type": "git_sha1",
+        "hash": "93e79c4bc8e4114449a06d1a2b6347e4b12f5985",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/injection.json",
+        "size": 1707,
+        "hash_type": "git_sha1",
+        "hash": "49e25511528d1365c71fd3f1e52d9f5c707b4f6b",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/label.json",
+        "size": 370,
+        "hash_type": "git_sha1",
+        "hash": "4977c927262f84b2599b691932b985d46681de39",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/normal_logs.parquet",
+        "size": 1279,
+        "hash_type": "sha256",
+        "hash": "283e58e3174418e4f7057c1a601b82975c6c55266a8c1a6928b191b76a5b1c43",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/normal_metrics.parquet",
+        "size": 46522,
+        "hash_type": "sha256",
+        "hash": "72a4795bd39839d5952b3cfd705e01427d7bbfac0ddcdf8f8216b06c515a4c20",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/normal_metrics_histogram.parquet",
+        "size": 10376,
+        "hash_type": "sha256",
+        "hash": "442dc720eebd0de9f9030b121dfb84ff7e95e99d77a25e9ae2574014b08432e1",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/normal_metrics_sum.parquet",
+        "size": 30371,
+        "hash_type": "sha256",
+        "hash": "aa5a1e4efe1e281d3d9b8a744e812f882f60436a17e709150e0f1802e57c5334",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-delay-lxhfnx/normal_traces.parquet",
+        "size": 288029,
+        "hash_type": "sha256",
+        "hash": "5cb2668f7838c7afa4ea5bd5dd589dacb8caaf3234bfe4acd6d5c2ef0e38a572",
+        "role": "telemetry"
+      }
+    ],
+    "otel-demo13-payment-pod-kill-9ptwmh": [
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_logs.parquet",
+        "size": 36056,
+        "hash_type": "sha256",
+        "hash": "042678d6e48af7be34466f6699f14ce2adf0c8ce88d3b3fd5c503dbd356657e1",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics.parquet",
+        "size": 53885,
+        "hash_type": "sha256",
+        "hash": "be28667ab9273e5c29d48601e8dd00e563666c2c4c2ec75bbe87957a12e09932",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics_histogram.parquet",
+        "size": 26129,
+        "hash_type": "sha256",
+        "hash": "aef5545a2de3abc11c3a579f1ce48c2d609bfb4032f0f7a64b4c0992c1be1354",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics_sum.parquet",
+        "size": 63610,
+        "hash_type": "sha256",
+        "hash": "72399330a4428b467b23da379bebe0f8a5f499072cedf02d9f4d6c2d310684d0",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_traces.parquet",
+        "size": 81554,
+        "hash_type": "sha256",
+        "hash": "b5cc4b69e2abaaa77d46164453c79bf41935a75d858670fab8026f9314537452",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/causal_graph.json",
+        "size": 354,
+        "hash_type": "git_sha1",
+        "hash": "90e7de3275aff5880012afbd85de44b1cb3701ba",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/env.json",
+        "size": 196,
+        "hash_type": "git_sha1",
+        "hash": "f0c01ad83d1add33395ed76cff2529c54469f04a",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/injection.json",
+        "size": 1253,
+        "hash_type": "git_sha1",
+        "hash": "d17078c05c755c3944c062445a9d9f9b0420546e",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/label.json",
+        "size": 280,
+        "hash_type": "git_sha1",
+        "hash": "8a7b78c3d940c1b706f648ef1bd970130c7afe98",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_logs.parquet",
+        "size": 14662,
+        "hash_type": "sha256",
+        "hash": "aebfb5e5400ef5ceb78d9f750d652ed099b0263c095b69331d0ba7fb68188722",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics.parquet",
+        "size": 48779,
+        "hash_type": "sha256",
+        "hash": "7cd676023b534e0e47ff6fa38becfa358fcf520fb2cc852917a2c1799a35ba88",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics_histogram.parquet",
+        "size": 29818,
+        "hash_type": "sha256",
+        "hash": "aa6859298be4d7a99615b133a761fce7ee0406ede41fc727fa28ec7ec4bd4359",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics_sum.parquet",
+        "size": 85539,
+        "hash_type": "sha256",
+        "hash": "0edb4f710c0624f7c5b4e6200c8785380b993161025276f745655fd44d70100a",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_traces.parquet",
+        "size": 81604,
+        "hash_type": "sha256",
+        "hash": "86d48805f81ebc90c265a1354d03c6080a2af23bf8de2519d9b92b0c7593eaa7",
+        "role": "telemetry"
+      }
+    ],
+    "ts4-ts-seat-service-response-delay-wsrr75": [
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_logs.parquet",
+        "size": 236940,
+        "hash_type": "sha256",
+        "hash": "556cc2069cc67bcda5b56727772e531f3fa5cacce0c2c19be1b4511bca1eebb5",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics.parquet",
+        "size": 173088,
+        "hash_type": "sha256",
+        "hash": "7f7c2256e938040176d0aa5bc5d32232fc8bb1d594ba7662cd23ac5e61b7f222",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics_histogram.parquet",
+        "size": 21218,
+        "hash_type": "sha256",
+        "hash": "a88f4b92f547ef8285bc346132c689d7424c9643802575cd295d32160baac975",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics_sum.parquet",
+        "size": 137019,
+        "hash_type": "sha256",
+        "hash": "81cc394d99c216c6718b85748ff3bfdc1f37a2251a7fa5214f199672f9751817",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_traces.parquet",
+        "size": 458160,
+        "hash_type": "sha256",
+        "hash": "42d4859ca3417351810c0fab989c4910046679b97acee904808f151c1fea0c28",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/causal_graph.json",
+        "size": 15591,
+        "hash_type": "git_sha1",
+        "hash": "c8ae40272e252bbc0031bfab1b3445baa19dde28",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/env.json",
+        "size": 195,
+        "hash_type": "git_sha1",
+        "hash": "2716361a6c7b54b8b43fdad65ebc00d8064bf489",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/injection.json",
+        "size": 2102,
+        "hash_type": "git_sha1",
+        "hash": "1e36a82f9e93feb241936a5539f96ab72c2a9fe4",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/label.json",
+        "size": 966,
+        "hash_type": "git_sha1",
+        "hash": "3aadff4aa00a9cf03df3e916ea8008709109be6f",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_logs.parquet",
+        "size": 2035097,
+        "hash_type": "sha256",
+        "hash": "4c79ed1408ecca1e41632a769d0e193363c8d2fa424bead6f9f7298bd8947bb2",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics.parquet",
+        "size": 176495,
+        "hash_type": "sha256",
+        "hash": "eec8439a9d5bf5493ae3f0bdb75e6b6c3c5e7e99da44fc304471b96551b3e7bb",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics_histogram.parquet",
+        "size": 24038,
+        "hash_type": "sha256",
+        "hash": "b20d00d0731245e38a40e9295e5c7e36f2043693aef21ac1e79633823baadc2e",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics_sum.parquet",
+        "size": 148664,
+        "hash_type": "sha256",
+        "hash": "0fe7fb816e20b784716fb6b90f041f7bbda86406827bf080fd3e644ca3af0d5b",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_traces.parquet",
+        "size": 4459345,
+        "hash_type": "sha256",
+        "hash": "316f9367a8bc0f6027d220185c4f6485f9b0e88264bbf4dca197f6ef5fe5ee6e",
+        "role": "telemetry"
+      }
+    ],
+    "hs1-search-pod-failure-pqklqx": [
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_logs.parquet",
+        "size": 302348,
+        "hash_type": "sha256",
+        "hash": "a85eb2383f2df688900356423711764bd9870a70e9018f1438e986c36f4698a0",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics.parquet",
+        "size": 41901,
+        "hash_type": "sha256",
+        "hash": "0ff9322200145515b3c69caee3692759fd520fac991bbcdf7b1315abab2a7026",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics_histogram.parquet",
+        "size": 9648,
+        "hash_type": "sha256",
+        "hash": "0b67b554d6f1e79aa4478a281e069c257b20656e56942b849543d78b29ad1ed3",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics_sum.parquet",
+        "size": 28385,
+        "hash_type": "sha256",
+        "hash": "ecf3cb58f9b24d16d715f898c6bfa4cd6591848eb7893efc930fbcea690e8bf1",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_traces.parquet",
+        "size": 149645,
+        "hash_type": "sha256",
+        "hash": "fd69a9924fe8416e449a6f541f5930625f5e73d61d93a503315ee3343fe35d42",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/causal_graph.json",
+        "size": 2191,
+        "hash_type": "git_sha1",
+        "hash": "fcf131ac8f031cd7f895bf5edb94193750043264",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/env.json",
+        "size": 188,
+        "hash_type": "git_sha1",
+        "hash": "48034f3def5681e94247874e5119ecd9a4c3a9ff",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/injection.json",
+        "size": 1227,
+        "hash_type": "git_sha1",
+        "hash": "406a3c0c24ded2d892a5c6f2ee2d73f647a97a78",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/label.json",
+        "size": 317,
+        "hash_type": "git_sha1",
+        "hash": "570026810b98d685be6fc70b7bb3be20c742fefb",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_logs.parquet",
+        "size": 1279,
+        "hash_type": "sha256",
+        "hash": "283e58e3174418e4f7057c1a601b82975c6c55266a8c1a6928b191b76a5b1c43",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics.parquet",
+        "size": 46910,
+        "hash_type": "sha256",
+        "hash": "4f86b84e3da29fc31380995994f6f050dedd5dcc24987adbce73978544002554",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics_histogram.parquet",
+        "size": 11670,
+        "hash_type": "sha256",
+        "hash": "128fed3424d4d0a8fe0dd7ad31435a5158d2b28759f029e67e61105b30eeaf92",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics_sum.parquet",
+        "size": 25722,
+        "hash_type": "sha256",
+        "hash": "d6e866a6299a27c8292114e86ba031420b705f43b3322e1db44a2e8045a8dbb0",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs1-search-pod-failure-pqklqx/normal_traces.parquet",
+        "size": 265297,
+        "hash_type": "sha256",
+        "hash": "40219256797539b408928050845523a455116f4700da27e3e42ec980688099f5",
+        "role": "telemetry"
+      }
+    ],
+    "batch-01KQKHPMNKRFTZV2NMGSWFGA7A": [
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_logs.parquet",
+        "size": 9669,
+        "hash_type": "sha256",
+        "hash": "b16be3baebde233b2cb4e48619b01ce598b1346c701598f279bd06bdb9d36c4f",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+        "size": 50901,
+        "hash_type": "sha256",
+        "hash": "14fe587b07b9eb03d17b4987a97dc87ee25232e4a56b4146805b678bd2f59c68",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_histogram.parquet",
+        "size": 24415,
+        "hash_type": "sha256",
+        "hash": "bb8f1a5b0aa2e0ff0c29ff479e79837302cea6ed3e833876353183d53d145f53",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_sum.parquet",
+        "size": 55386,
+        "hash_type": "sha256",
+        "hash": "6e7bae84e2baeb3f13b2d8fc520ce2de3e0239721eb5b834843d24fda2626ee3",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_traces.parquet",
+        "size": 82022,
+        "hash_type": "sha256",
+        "hash": "ea57306a304ff7fd83361bcef1589b84116aa1fb157934a6cbe24edf81425acc",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/causal_graph.json",
+        "size": 4627,
+        "hash_type": "git_sha1",
+        "hash": "3dd8d4f114e6ece8c4a6d1733778a8ebde15e2bf",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/env.json",
+        "size": 195,
+        "hash_type": "git_sha1",
+        "hash": "21fa412ed0416cc32489f33a876e6703f07679f8",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/injection.json",
+        "size": 3030,
+        "hash_type": "git_sha1",
+        "hash": "c9efc93956fc3f482420d0a0fea8296f2ab1018a",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/label.json",
+        "size": 475,
+        "hash_type": "git_sha1",
+        "hash": "b1a3e7fa4f8f2b44ba625bfda0e46655e18f5901",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_logs.parquet",
+        "size": 37056,
+        "hash_type": "sha256",
+        "hash": "e6d272e71b544ef7b4095e2cfe604577ccb8a85f545a66c0757d5af3f7a34c13",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+        "size": 53893,
+        "hash_type": "sha256",
+        "hash": "789b396506ad330d6d0483aeb0abc7ac7d2709aaf7f46b9d4243ca047fbd750c",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_histogram.parquet",
+        "size": 32537,
+        "hash_type": "sha256",
+        "hash": "a5da4d8998b78be13505d6b3f77159f9f823e54bd9d41def6c15d29c7830a700",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_sum.parquet",
+        "size": 68304,
+        "hash_type": "sha256",
+        "hash": "591a8b4ead033c9d0e667dd46ba9caf92972047764e46278bbad911fa7b645b6",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_traces.parquet",
+        "size": 88065,
+        "hash_type": "sha256",
+        "hash": "b32844912606e0ff73439f113a7684f7af34d9da50689d86e800b17d5d9cecfb",
+        "role": "telemetry"
+      }
+    ],
+    "ts9-mysql-delay-c8xxmb": [
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_logs.parquet",
+        "size": 91303,
+        "hash_type": "sha256",
+        "hash": "077862d57cd6cc45461c8af29f4ce6e09fbf3d4659f4cd3043177df209ae6c8e",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics.parquet",
+        "size": 173018,
+        "hash_type": "sha256",
+        "hash": "44524f225c47c1d1d81320a42e15036f39ec9d6ce32ef5375c7ed5848f7b6f49",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics_histogram.parquet",
+        "size": 19040,
+        "hash_type": "sha256",
+        "hash": "7c81eaedbea96f722089e842bd5821e8057a89207a1955b7169e98e4c56741bf",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics_sum.parquet",
+        "size": 134233,
+        "hash_type": "sha256",
+        "hash": "fef57b297ff9f9fc5c0a680b15be309b2db0091897232e685e938e80bde25eca",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_traces.parquet",
+        "size": 146136,
+        "hash_type": "sha256",
+        "hash": "4b91e4d407b0a756018be97be9d52c3f460fc303675981306707203f564af0dc",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/causal_graph.json",
+        "size": 27276,
+        "hash_type": "git_sha1",
+        "hash": "34ac2e775b5069e61db52585776ed0d5ed26377f",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/env.json",
+        "size": 195,
+        "hash_type": "git_sha1",
+        "hash": "5180bf9692c631bed29aa8bc4a52d7c6b7bc58a6",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/injection.json",
+        "size": 2308,
+        "hash_type": "git_sha1",
+        "hash": "00f481e46f1b744248066ebe75d2ad99d48359de",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/label.json",
+        "size": 1254,
+        "hash_type": "git_sha1",
+        "hash": "dd7473b03e63a8ea05da688787edb814cb897191",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_logs.parquet",
+        "size": 726264,
+        "hash_type": "sha256",
+        "hash": "e3135cb2853c3798b98d1c0b0372d99634025a58d45280c7659bc03ab1f66836",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics.parquet",
+        "size": 173186,
+        "hash_type": "sha256",
+        "hash": "29add41ebaf141f35a7e0a7c96efe4568f6019060fbfd02ca73a0b4b0883c722",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics_histogram.parquet",
+        "size": 23071,
+        "hash_type": "sha256",
+        "hash": "505913b54e7755a00d285a7790579e105eba31e84667f03e2d245925e08e05dc",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics_sum.parquet",
+        "size": 138524,
+        "hash_type": "sha256",
+        "hash": "7ab7bc6b8c1522530525532ea8b8f3d715d82132cdb4e1251c28331050389373",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/ts9-mysql-delay-c8xxmb/normal_traces.parquet",
+        "size": 1489420,
+        "hash_type": "sha256",
+        "hash": "44317c51cff8833c2a31d27cd3580b269a21df344cab8cb292bd5f1eedbf73a3",
+        "role": "telemetry"
+      }
+    ],
+    "batch-01KQKCQC3TJFMKBQ13J2C9D84B": [
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_logs.parquet",
+        "size": 68240,
+        "hash_type": "sha256",
+        "hash": "9cb36dd11c5b5a54e9ad54e22c217f52cd3e914ec27d42ae6144b779b2fa2c5b",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics.parquet",
+        "size": 43357,
+        "hash_type": "sha256",
+        "hash": "37ce2fdbd94a72709dc0797fa8ed00f141794c4b150633b70f5d0ddbdd5ef50e",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics_histogram.parquet",
+        "size": 9421,
+        "hash_type": "sha256",
+        "hash": "63f606a1d8c088a77899d6f4bda7f3fef3b48d3e85801ae59272a99d2a92e3fb",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics_sum.parquet",
+        "size": 28379,
+        "hash_type": "sha256",
+        "hash": "81a9aa7cf4a3c5177866d2acb810cdbbddee2a65375f61586c2d287691b5eb54",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_traces.parquet",
+        "size": 245514,
+        "hash_type": "sha256",
+        "hash": "f981d1c583cfb2489dee4892cc4bf57f0743a8219158ded20f704243833cd4ba",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/causal_graph.json",
+        "size": 4334,
+        "hash_type": "git_sha1",
+        "hash": "d9a8ca13082e6a9cf65351adc725f9d18b7bab27",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/env.json",
+        "size": 188,
+        "hash_type": "git_sha1",
+        "hash": "8a84460ccba7bb36a2a8008deca3e0779a889791",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/injection.json",
+        "size": 2499,
+        "hash_type": "git_sha1",
+        "hash": "c0c7167de786cfbbefe37424936212fdda9cd228",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/label.json",
+        "size": 481,
+        "hash_type": "git_sha1",
+        "hash": "1dfe83cf4e51ec746c08ee4ada7fbe0471157f62",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_logs.parquet",
+        "size": 350765,
+        "hash_type": "sha256",
+        "hash": "5beb72cea7e7707791af56e4a7c7b74c6ea3c35e076b7d9ef21b829276c441bb",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics.parquet",
+        "size": 39464,
+        "hash_type": "sha256",
+        "hash": "0c312d0f42d9445c0e47482e6657ad303e09daf3feb5a547f29c997dffa7d45f",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics_histogram.parquet",
+        "size": 10674,
+        "hash_type": "sha256",
+        "hash": "3ad95c08495cf1cc8bcce715a1dff5bdbe8d2a49024b42f7016b55c0020c205b",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics_sum.parquet",
+        "size": 31725,
+        "hash_type": "sha256",
+        "hash": "b22fdb00d7b483152914ff16867e69b4e4c6021d24de03a88dceddeb3ff13f86",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_traces.parquet",
+        "size": 531959,
+        "hash_type": "sha256",
+        "hash": "b2dbd05635626a2de6f24b1d45b08458a52a4036434684912a5addd6f5164450",
+        "role": "telemetry"
+      }
+    ],
+    "batch-01KQK6MREYT2E53TAPR8N3XV5V": [
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_logs.parquet",
+        "size": 34827,
+        "hash_type": "sha256",
+        "hash": "790c98513d4633b60eca69010ec144f202a637e99a1badece2a0cfafd27facda",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+        "size": 78727,
+        "hash_type": "sha256",
+        "hash": "136594e9cdc21c622fb0e0b03198516dbd041512564d98a874820cea1842493c",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_histogram.parquet",
+        "size": 20751,
+        "hash_type": "sha256",
+        "hash": "621e402c8e788dcb4e16d398238bbe8f2d8eaedb4b98fbe5c12b71db1bab778e",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_sum.parquet",
+        "size": 57131,
+        "hash_type": "sha256",
+        "hash": "0ee44d51c365c71f74dbad176138e801b4f4fe0b7fca8084fc0fb8c5ff2bf231",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_traces.parquet",
+        "size": 121487,
+        "hash_type": "sha256",
+        "hash": "d09175ca5c1920b3f512dbce884822abca4ecc7a9fbcb1dc36bb473251fde649",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/causal_graph.json",
+        "size": 3440,
+        "hash_type": "git_sha1",
+        "hash": "c0ed7fece3f6ca52ddd5bf21b5c4538f8629e9c1",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/env.json",
+        "size": 196,
+        "hash_type": "git_sha1",
+        "hash": "341fc7b44ae0e96a771147be10f5ff0f9f554911",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/injection.json",
+        "size": 2563,
+        "hash_type": "git_sha1",
+        "hash": "dc300dcc949c90bce765baf9fec4c9de34bceb25",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/label.json",
+        "size": 540,
+        "hash_type": "git_sha1",
+        "hash": "ed7491417bd961d00f8624608b4d05bb493b5c3d",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_logs.parquet",
+        "size": 1279,
+        "hash_type": "sha256",
+        "hash": "283e58e3174418e4f7057c1a601b82975c6c55266a8c1a6928b191b76a5b1c43",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+        "size": 57733,
+        "hash_type": "sha256",
+        "hash": "9a334e70d00f7ac7784d4181974df7a42ca0e20f7d68c2cba6f2eaf276c07eb9",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_histogram.parquet",
+        "size": 20485,
+        "hash_type": "sha256",
+        "hash": "da542b948a2a2a6d7aa888f87ec9ce49b93b661471390b1e9f718f23a84247ca",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_sum.parquet",
+        "size": 72498,
+        "hash_type": "sha256",
+        "hash": "a35866df6a226574191f9442bcc42b6be18173c784fd9b4a3aafc58a625799e6",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_traces.parquet",
+        "size": 36465,
+        "hash_type": "sha256",
+        "hash": "4dbc1595281656c844e98f93aaf4b7ca7dcfe78209c7f284c2f103e1c0b2847c",
+        "role": "telemetry"
+      }
+    ],
+    "batch-01KQJDNEASV38637YP6113QN4Q": [
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_logs.parquet",
+        "size": 56628,
+        "hash_type": "sha256",
+        "hash": "4afa1c8e561290b56061b42fa180c961c6c81823043317d74e0d6a05e4459873",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics.parquet",
+        "size": 83851,
+        "hash_type": "sha256",
+        "hash": "c0f7e354bc76e50402670fd3d4526657e778707d50a3a9df03040554277843dd",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics_histogram.parquet",
+        "size": 4273760,
+        "hash_type": "sha256",
+        "hash": "3783ec58e29bd258e17d25a5ad56af6fd80c40fef0c84d0cc26768a1c15eb66e",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics_sum.parquet",
+        "size": 360468,
+        "hash_type": "sha256",
+        "hash": "35ad84143c96da590c4d2a0688cad9f5bacf3ad9bd468d84eb091a88803c0f91",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_traces.parquet",
+        "size": 191453,
+        "hash_type": "sha256",
+        "hash": "bf0144981a0ecc53442133e85dd00acd8c8c169929ce105836d931f9c35e237d",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/causal_graph.json",
+        "size": 44034,
+        "hash_type": "git_sha1",
+        "hash": "05580942a955db207208dcd23b0afe0263e246d8",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/env.json",
+        "size": 188,
+        "hash_type": "git_sha1",
+        "hash": "569d9535877533a0fc6f822d67e8bf9d02049790",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/injection.json",
+        "size": 3972,
+        "hash_type": "git_sha1",
+        "hash": "3d898e53b865f8f92b75c4ef5b192ca097089410",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/label.json",
+        "size": 1520,
+        "hash_type": "git_sha1",
+        "hash": "b88d0a66293acf0becad70da6bf0d136ad416a11",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_logs.parquet",
+        "size": 1088284,
+        "hash_type": "sha256",
+        "hash": "f39e0e2289848f56ca3424d56bca07cd1df9f5cd2d710d8ab725e151d51ec86c",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics.parquet",
+        "size": 99765,
+        "hash_type": "sha256",
+        "hash": "04c83171ce07db80109b1d15ba7339fed520c32bf67636c4bba3939c7f91da65",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics_histogram.parquet",
+        "size": 4524763,
+        "hash_type": "sha256",
+        "hash": "2cea99d274961bc4d86ae5ce8a206cc74edaaa47da1575ee882ac2fa9a78467c",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics_sum.parquet",
+        "size": 297046,
+        "hash_type": "sha256",
+        "hash": "3fa7531727983f44e7fea20ffb8f92fcd972ee1b3a201c2244c5d0196630fdcc",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_traces.parquet",
+        "size": 4276305,
+        "hash_type": "sha256",
+        "hash": "a383ed1c9d8f3d4bd4856421d2205ddde76c685e6aa30a0dc16931fde18dc021",
+        "role": "telemetry"
+      }
+    ],
+    "hs12-profile-pod-failure-sctl8r": [
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_logs.parquet",
+        "size": 256439,
+        "hash_type": "sha256",
+        "hash": "330fe2ddcc56ef8ccaf38d0209b750846991f2434c5a03ce8872a65aad68952b",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics.parquet",
+        "size": 42329,
+        "hash_type": "sha256",
+        "hash": "9a0f40105b2674119940175748b02d24eb220872bab864890319c3243d394765",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics_histogram.parquet",
+        "size": 5932,
+        "hash_type": "sha256",
+        "hash": "c82c063f48d6e891c09bb7aa1d5cffb96fd5534e1643b9327d5be7ae3ef8303e",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics_sum.parquet",
+        "size": 28022,
+        "hash_type": "sha256",
+        "hash": "144ae9db8619b08c893f144d0c6218dd40609503011dd990ffa284c5cd966ac3",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_traces.parquet",
+        "size": 331315,
+        "hash_type": "sha256",
+        "hash": "e0821396353882d647511d8ac5bc4517256d0b2e2412fac7ec88bcbbe4d2d81d",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/causal_graph.json",
+        "size": 2725,
+        "hash_type": "git_sha1",
+        "hash": "ba73f2b1bdfc27110aa6640311fe1fde513391fe",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/env.json",
+        "size": 189,
+        "hash_type": "git_sha1",
+        "hash": "6c6da6711d9cc2607b80b59de1aa40a3b677e47a",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/injection.json",
+        "size": 1233,
+        "hash_type": "git_sha1",
+        "hash": "90adde6aa289be86dfd5c07942f83436977fe867",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/label.json",
+        "size": 322,
+        "hash_type": "git_sha1",
+        "hash": "388f0f18b5d8925c68d0ba8e0e22133cba2352ea",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_logs.parquet",
+        "size": 177685,
+        "hash_type": "sha256",
+        "hash": "0dfdcd246322b0363cdf55c9de9292a8d7c262ae17b120d089329619adde30ce",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics.parquet",
+        "size": 44829,
+        "hash_type": "sha256",
+        "hash": "101efdd024422ffd19e904134a9dd5d7822cd56c0bd32ad05712d5c94e4283e2",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics_histogram.parquet",
+        "size": 5999,
+        "hash_type": "sha256",
+        "hash": "b98170b4ea83702f658307fb39b7ae2d67b5f51ab3ecd125d61e4960e7db9d6a",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics_sum.parquet",
+        "size": 28596,
+        "hash_type": "sha256",
+        "hash": "458f1e600457b426ef1bd38dd575acf2bcf793b4a9958c209fdeaf4b14ffb9cd",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/hs12-profile-pod-failure-sctl8r/normal_traces.parquet",
+        "size": 368898,
+        "hash_type": "sha256",
+        "hash": "dfe4054178d0b4dabf02c195f211de9be3a4e743bd7cd41344552e672c3c8d67",
+        "role": "telemetry"
+      }
+    ],
+    "otel-demo1-shipping-delay-sm2szn": [
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_logs.parquet",
+        "size": 72428,
+        "hash_type": "sha256",
+        "hash": "f44f63cf736317836173b4b5dcb48d3bbf433949615ed9bfbac4173d92dd2405",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics.parquet",
+        "size": 53559,
+        "hash_type": "sha256",
+        "hash": "b7095ee3dfd28ae3e2c9a0ee54c1ab3e2565ea7001cd0ef4af3d8bc96eb67f76",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics_histogram.parquet",
+        "size": 32013,
+        "hash_type": "sha256",
+        "hash": "8abe17d6bf92f3b8cefa0a72e44581d3ffb098c924f6741fbe58bdedbb26edbb",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics_sum.parquet",
+        "size": 94152,
+        "hash_type": "sha256",
+        "hash": "6f775e6f22d35211ecb823f449142bb0d0871b61b20f3b8b981461ba9f19f686",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_traces.parquet",
+        "size": 155067,
+        "hash_type": "sha256",
+        "hash": "757e79619d1def0dd4fcf8caccd336ac82416461d32fbc1d49da524dcf4fffaa",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/causal_graph.json",
+        "size": 4154,
+        "hash_type": "git_sha1",
+        "hash": "350c534587d64c216600b77c35288b1b0bfdc9ae",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/env.json",
+        "size": 195,
+        "hash_type": "git_sha1",
+        "hash": "809342badd7146986dfb57d9c3a1869a3a8f3047",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/injection.json",
+        "size": 1727,
+        "hash_type": "git_sha1",
+        "hash": "86acfde35d68473608e36562c5f546d390be9526",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/label.json",
+        "size": 452,
+        "hash_type": "git_sha1",
+        "hash": "40eb97bc7b7cca7683045c8dd45c21ab3890403f",
+        "role": "withheld_source_metadata"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_logs.parquet",
+        "size": 31358,
+        "hash_type": "sha256",
+        "hash": "bec8141665adc4d370471590d072428e95a4ba512cc8eff8d2727605dd0e4b5c",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics.parquet",
+        "size": 49322,
+        "hash_type": "sha256",
+        "hash": "8b9444ed50043c304fc7eb820d75c2572346bef51917257e1e4d4e82d96d5275",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics_histogram.parquet",
+        "size": 30451,
+        "hash_type": "sha256",
+        "hash": "8012cd95df7bd37312a8a4c696ba712f7e0b9e8fb7edb56d0f78cd311bfced99",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics_sum.parquet",
+        "size": 69697,
+        "hash_type": "sha256",
+        "hash": "e0b5583aadc1ec2aaad7467ad43f9c411d059bca6f37b04edbe4de2ba515bd11",
+        "role": "telemetry"
+      },
+      {
+        "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_traces.parquet",
+        "size": 128605,
+        "hash_type": "sha256",
+        "hash": "fce705608a96d612fbf45744550c5387ae829bf7da167623d575de66cde5ac09",
+        "role": "telemetry"
+      }
+    ]
+  }
+}

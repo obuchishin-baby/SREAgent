@@ -1,0 +1,341 @@
+{
+  "status": "structural_audit_only",
+  "independent_labels_reviewed": false,
+  "runtime_answer_isolation_proven": false,
+  "model_requests": 0,
+  "cases": [
+    {
+      "case_id": "external-300",
+      "records": {
+        "metrics": {
+          "normal": 22630,
+          "abnormal": 19837
+        },
+        "logs": {
+          "normal": 7793,
+          "abnormal": 3142
+        },
+        "traces": {
+          "normal": 17751,
+          "abnormal": 11300
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 21
+    },
+    {
+      "case_id": "external-301",
+      "records": {
+        "metrics": {
+          "normal": 39891,
+          "abnormal": 52404
+        },
+        "logs": {
+          "normal": 529,
+          "abnormal": 757
+        },
+        "traces": {
+          "normal": 2212,
+          "abnormal": 1668
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 22
+    },
+    {
+      "case_id": "external-302",
+      "records": {
+        "metrics": {
+          "normal": 127548,
+          "abnormal": 129059
+        },
+        "logs": {
+          "normal": 31833,
+          "abnormal": 37903
+        },
+        "traces": {
+          "normal": 60856,
+          "abnormal": 72090
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 50
+    },
+    {
+      "case_id": "external-303",
+      "records": {
+        "metrics": {
+          "normal": 21414,
+          "abnormal": 18599
+        },
+        "logs": {
+          "abnormal": 4
+        },
+        "traces": {
+          "normal": 9048,
+          "abnormal": 5513
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 21
+    },
+    {
+      "case_id": "external-304",
+      "records": {
+        "metrics": {
+          "normal": 46706,
+          "abnormal": 41004
+        },
+        "logs": {
+          "abnormal": 1035
+        },
+        "traces": {
+          "normal": 2702,
+          "abnormal": 2716
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 22
+    },
+    {
+      "case_id": "external-305",
+      "records": {
+        "metrics": {
+          "normal": 126694,
+          "abnormal": 125512
+        },
+        "logs": {
+          "normal": 79218,
+          "abnormal": 8199
+        },
+        "traces": {
+          "normal": 150884,
+          "abnormal": 15393
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 50
+    },
+    {
+      "case_id": "external-306",
+      "records": {
+        "metrics": {
+          "normal": 21608,
+          "abnormal": 19606
+        },
+        "logs": {
+          "abnormal": 8250
+        },
+        "traces": {
+          "normal": 8382,
+          "abnormal": 4436
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 21
+    },
+    {
+      "case_id": "external-307",
+      "records": {
+        "metrics": {
+          "normal": 44638,
+          "abnormal": 34901
+        },
+        "logs": {
+          "normal": 1116
+        },
+        "traces": {
+          "normal": 2942,
+          "abnormal": 2705
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 21
+    },
+    {
+      "case_id": "external-308",
+      "records": {
+        "metrics": {
+          "normal": 118753,
+          "abnormal": 120100
+        },
+        "logs": {
+          "normal": 27568,
+          "abnormal": 2828
+        },
+        "traces": {
+          "normal": 51858,
+          "abnormal": 4696
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 50
+    },
+    {
+      "case_id": "external-309",
+      "records": {
+        "metrics": {
+          "normal": 19027,
+          "abnormal": 19335
+        },
+        "logs": {
+          "normal": 18863,
+          "abnormal": 3380
+        },
+        "traces": {
+          "normal": 18372,
+          "abnormal": 7988
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 21
+    },
+    {
+      "case_id": "external-310",
+      "records": {
+        "metrics": {
+          "normal": 42508,
+          "abnormal": 55002
+        },
+        "logs": {
+          "abnormal": 1194
+        },
+        "traces": {
+          "normal": 1076,
+          "abnormal": 4526
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 21
+    },
+    {
+      "case_id": "external-311",
+      "records": {
+        "metrics": {
+          "normal": 1219694,
+          "abnormal": 1358008
+        },
+        "logs": {
+          "normal": 66007,
+          "abnormal": 2674
+        },
+        "traces": {
+          "normal": 158696,
+          "abnormal": 6436
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 49
+    },
+    {
+      "case_id": "external-312",
+      "records": {
+        "metrics": {
+          "normal": 18128,
+          "abnormal": 18746
+        },
+        "logs": {
+          "normal": 9477,
+          "abnormal": 6668
+        },
+        "traces": {
+          "normal": 11832,
+          "abnormal": 10582
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 22
+    },
+    {
+      "case_id": "external-313",
+      "records": {
+        "metrics": {
+          "normal": 39195,
+          "abnormal": 51930
+        },
+        "logs": {
+          "normal": 848,
+          "abnormal": 1249
+        },
+        "traces": {
+          "normal": 4375,
+          "abnormal": 5355
+        }
+      },
+      "issues": [],
+      "available_modalities": {
+        "traces": "available",
+        "metrics": "available",
+        "logs": "available"
+      },
+      "allowed_services": 22
+    }
+  ],
+  "total_records": 4949402,
+  "passed": true
+}

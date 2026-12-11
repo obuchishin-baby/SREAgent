@@ -1,0 +1,12 @@
+{
+  "status": "failed",
+  "case": "external-311",
+  "reason": "microsecond log timestamps rejected by prior exporter",
+  "complete_cases": 11,
+  "partial_case": "external-311",
+  "remaining": [
+    "external-312",
+    "external-313"
+  ],
+  "model_requests": 0
+}

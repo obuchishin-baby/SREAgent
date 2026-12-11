@@ -34,9 +34,12 @@ def export_case(source, destination, case_id):
             table = pq.read_table(path)
             time_column = table.schema.get_field_index("time")
             field = table.schema.field(time_column)
-            if not pa.types.is_timestamp(field.type) or field.type.unit != "ns":
-                raise ValueError("expected nanosecond timestamps")
-            table = table.set_column(time_column, "time", table["time"].cast(pa.int64()))
+            if not pa.types.is_timestamp(field.type):
+                raise ValueError("expected typed timestamps with an explicit unit")
+            # Fixed ops-lite sources include microsecond log timestamps. Normalize
+            # typed instants before reading integers; never guess a numeric unit.
+            normalized = table["time"].cast(pa.timestamp("ns", tz=field.type.tz))
+            table = table.set_column(time_column, "time", normalized.cast(pa.int64()))
             rows = table.to_pylist()
             parents = defaultdict(list)
             if modality == "traces":
@@ -82,7 +85,10 @@ def export_case(source, destination, case_id):
                                                encoding="utf-8")
     if not timestamps:
         raise ValueError("empty telemetry")
-    window = {"start":min(timestamps)/1e9,"end":max(timestamps)/1e9+0.001}
+    # Match the microsecond precision of the exported ISO timestamps. Floating
+    # division of large nanosecond integers can otherwise exclude the first row.
+    window = {"start":(min(timestamps)//1000)/1_000_000,
+              "end":(max(timestamps)//1000)/1_000_000+0.001}
     manifest_path = output.parent/"manifest.json"
     manifest = json.loads(manifest_path.read_bytes()) if manifest_path.exists() else {
         "source":"ops-lite-telemetry-v1","cases":[]}

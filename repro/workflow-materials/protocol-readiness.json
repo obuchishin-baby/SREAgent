@@ -1,0 +1,17 @@
+{
+  "status": "not_run",
+  "ready": false,
+  "reasons": [
+    "not_frozen",
+    "group_count",
+    "category_balance",
+    "system_diversity",
+    "arm_count",
+    "cost_or_failure_policy",
+    "price_not_frozen",
+    "answer_isolation",
+    "execution_authorization"
+  ],
+  "protocol_version": "workflow-protocol-v1",
+  "planned_positions": 0
+}

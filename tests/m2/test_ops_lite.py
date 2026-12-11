@@ -4,6 +4,31 @@ import pytest
 import importlib.util
 
 
+@pytest.mark.parametrize("unit,ticks,expected", [
+    ("us", 1700000000123456, "2023-11-14T22:13:20.123456+00:00"),
+    ("ms", 1700000000123, "2023-11-14T22:13:20.123000+00:00"),
+    ("s", 1700000000, "2023-11-14T22:13:20+00:00"),
+])
+def test_export_preserves_explicit_timestamp_units(tmp_path, unit, ticks, expected):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from sre_agent.evaluation.ops_lite import export_case
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "label.json").write_text(json.dumps({"faults": [], "service_edges": [],
+                                                   "process_applicable": False}))
+    pq.write_table(pa.table({"time": pa.array([ticks], type=pa.timestamp(unit, tz="UTC")),
+                            "service_name": ["front"], "message": ["request failed"]}),
+                   source / "abnormal_logs.parquet")
+    export_case(source, tmp_path / "out", "external-001")
+    row = json.loads((tmp_path / "out/observations/external-001/logs.jsonl").read_text())
+    assert row["event_time"] == expected
+    assert row["content"]["phase"] == "abnormal"
+    assert row["original_location"] == "abnormal_logs.parquet#row=0"
+    manifest = json.loads((tmp_path / "out/observations/manifest.json").read_text())
+    assert manifest["cases"][0]["window"]["start"] == ticks / {"us": 1e6, "ms": 1e3, "s": 1}[unit]
+
+
 def test_export_keeps_answers_and_named_source_paths_outside_observations(tmp_path):
     assert importlib.util.find_spec("sre_agent.evaluation.ops_lite"), "offline export missing"
     from sre_agent.evaluation import ops_lite
