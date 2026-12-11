@@ -84,7 +84,7 @@ def test_dependency_readback_truncation_and_timeout(tmp_path):
         request=RunInput(alert_service="edge",alert="slow",window_start=w["start"],window_end=w["end"]))
     tools = ToolRegistry(ctx,reader,ledger=EvidenceLedger(),ranked=True,followup=True)
     result = tools.dispatch("get_dependencies",{"service":"edge"})
-    assert result.truncated and result.status == "ok"
+    assert result.truncated and result.source_sampled and result.status == "ok"
     assert tools.dispatch("read_evidence",{"evidence_id":result.evidence_ids[0]}).records == result.records
     ticks = iter(range(100))
     reader.clock = lambda: next(ticks)*10

@@ -8,13 +8,13 @@ from fastapi.encoders import jsonable_encoder
 
 from sre_agent.agent.model import PROMPT_VERSION, DeepSeekConfig, DeepSeekModel
 from sre_agent.agent.runner import InvestigationRunner
+from sre_agent.agent.runtime import RuntimeConfig, build_runtime
 from sre_agent.agent.scripted import ScriptedModel
-from sre_agent.agent.strategies import DynamicStrategy, FixedStrategy
+from sre_agent.agent.strategies import FixedStrategy
 from sre_agent.domain.models import Candidate, RunContext, RunInput, RunStatus
 from sre_agent.domain.ports import GenerationResponse, TokenUsage, ToolAction
 from sre_agent.settings import RunSettings, database_url, observations_root
 from sre_agent.storage.evidence import EvidenceLedger
-from sre_agent.tools.registry import ToolRegistry
 from sre_agent.tools.runbooks import RunbookSearch
 from sre_agent.tools.snapshots import SnapshotReader
 
@@ -26,6 +26,37 @@ class LeaseLost(RuntimeError):
     pass
 
 
+def check_event_payload(event, context, ledger, seen_receipts: set[str]) -> tuple[dict, set[str]]:
+    payload = jsonable_encoder(event)
+    if event.kind != "check" or event.result is None:
+        return payload, set()
+    new = {}
+    for ref in event.result.evidence_ids:
+        for receipt in ledger.receipts_for(context, ref):
+            if receipt.receipt_id not in seen_receipts:
+                new[receipt.receipt_id] = receipt
+    if not event.result.evidence_ids:
+        for receipt in ledger.all_receipts(context):
+            if (not receipt.evidence_ids and receipt.source == event.result.source
+                    and receipt.status == event.result.status
+                    and receipt.query_window == event.result.query_window
+                    and receipt.receipt_id not in seen_receipts):
+                new[receipt.receipt_id] = receipt
+    if new:
+        payload["event_schema_version"] = 2
+        payload["query_receipts"] = [receipt.model_dump(mode="json") for receipt in new.values()]
+    return payload, set(new)
+
+
+def worker_event_payload(event, context, ledger, seen_receipts: set[str], settings) -> tuple[dict, set[str]]:
+    if settings.evidence_event_version == 2:
+        payload, ids = check_event_payload(event, context, ledger, seen_receipts)
+        if event.kind == "model_input" and event.input_payload is not None:
+            payload["event_schema_version"] = 3
+        return payload, ids
+    return jsonable_encoder(event), set()
+
+
 def model_for(settings, context):
     if settings.model_mode == "deepseek":
         if settings.prompt_version != PROMPT_VERSION:
@@ -33,7 +64,9 @@ def model_for(settings, context):
         config = DeepSeekConfig.from_env()
         if config.model != settings.model:
             raise ValueError("worker model does not match the frozen configuration")
-        return DeepSeekModel(config)
+        from dataclasses import replace
+        return DeepSeekModel(replace(config, propagation=settings.runtime_version == "business-investigation-v1"
+                                    and context.software_version.startswith("ops-lite-")))
     checks = FixedStrategy(settings.fixed_target_service).checks(context) if settings.strategy == "B2" else ()
     candidate = Candidate(
         root_cause_entity=settings.fixed_target_service, granularity="entity",
@@ -46,8 +79,6 @@ def model_for(settings, context):
 
 
 def execute_run(store, row):
-    from sre_agent.agent.report import ReportPublisher
-
     settings = RunSettings.model_validate(row["config"])
     context = RunContext(
         run_id=str(row["run_id"]), request=RunInput.model_validate(row["request"]),
@@ -67,28 +98,46 @@ def execute_run(store, row):
             runbooks = HybridRunbookSearch(root, PgVectorIndex(os.getenv("SRE_VECTOR_DATABASE_URL")), **options)
         else:
             runbooks = RunbookSearch(root, **options)
-    tools = ToolRegistry(context, SnapshotReader(observations_root()), ledger=ledger, runbooks=runbooks)
+    reader = SnapshotReader(observations_root())
+    if settings.runtime_version in {"evidence-loop-v1", "business-investigation-v1"}:
+        reader.prepare_traces(settings.dataset_snapshot_id)
+    runtime = build_runtime(context, reader, ledger, RuntimeConfig(
+        version=settings.runtime_version, source_version=reader.source,
+        prompt_version=context.software_version, strategy=settings.strategy,
+        budget=context.budget, fixed_target_service=settings.fixed_target_service,
+        evidence_review=settings.evidence_review, guide_mode=settings.guide_mode), runbooks=runbooks,
+        initial_check=ToolAction(name="search_runbooks", arguments={
+            "query": context.request.alert[:2000], "service": context.request.alert_service,
+        }) if runbooks is not None else None)
+    tools = runtime.tools
     model = model_for(settings, context)
-    publisher = ReportPublisher(ledger)
+    publisher = runtime.publisher
 
     def append(event, evidence=()):
         if not store.append(row["run_id"], row["execution_id"], jsonable_encoder(event), evidence=evidence):
             raise LeaseLost
+
+    seen_receipts: set[str] = set()
+    from sre_agent.storage.workflow_events import WorkflowEventEncoder
+    event_encoder = WorkflowEventEncoder() if settings.runtime_version == "business-investigation-v1" else None
 
     def on_event(event):
         evidence = []
         for evidence_id in event.result.evidence_ids if event.result is not None else ():
             record = ledger.read(context, evidence_id)
             if record is not None:
-                evidence.append(record.model_dump(mode="json"))
-        append(event, evidence)
+                evidence.append(record.model_dump(mode="json", exclude={"content_digest", "source_sampled"}
+                    if settings.evidence_event_version == 1 else set()))
+        payload, receipt_ids = worker_event_payload(event, context, ledger, seen_receipts, settings)
+        if event_encoder is not None:
+            payload = event_encoder.encode(payload)
+        append(payload, evidence)
+        seen_receipts.update(receipt_ids)
 
-    knowledge_check = ToolAction(name="search_runbooks", arguments={
-        "query": context.request.alert[:2000], "service": context.request.alert_service,
-    }) if runbooks is not None else None
-    strategy = (FixedStrategy(settings.fixed_target_service) if settings.strategy == "B1"
-                else DynamicStrategy(initial_check=knowledge_check))
-    outcome = InvestigationRunner(context, tools, model, publisher, on_event=on_event).run(strategy)
+    runner_options = runtime.runner_kwargs(context, ledger)
+    runner_options["record_model_inputs"] |= settings.evidence_event_version == 2
+    outcome = InvestigationRunner(context, tools, model, publisher, on_event=on_event,
+        **runner_options).run(runtime.strategy)
     for attempt in outcome.model_attempts:
         append({"kind": "model_attempt", **jsonable_encoder(attempt)})
     if publisher.last_validation:

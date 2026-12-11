@@ -6,12 +6,10 @@ from time import perf_counter
 from fastapi.encoders import jsonable_encoder
 
 from sre_agent.agent.model import DeepSeekConfig, DeepSeekModel
-from sre_agent.agent.report import ReportPublisher
 from sre_agent.agent.runner import InvestigationRunner
-from sre_agent.agent.strategies import DynamicStrategy, FixedStrategy
+from sre_agent.agent.runtime import RuntimeConfig, build_runtime
 from sre_agent.domain.models import BudgetConfig, RunContext, RunInput
 from sre_agent.storage.evidence import EvidenceLedger
-from sre_agent.tools.registry import ToolRegistry
 from sre_agent.tools.snapshots import SnapshotReader
 
 from .baselines import local_rules
@@ -38,14 +36,13 @@ def diagnose_case(reader, case_id, method, model=None, *, budget=None, evidence_
         result = {"status": "completed", "report": report, "actual_model_attempts": 0}
     else:
         ledger = EvidenceLedger()
-        tools = ToolRegistry(context, reader, ledger=ledger)
-        publisher = ReportPublisher(ledger)
-        strategy = FixedStrategy("database") if method == "B1" else DynamicStrategy()
-        reviewer = None
-        if evidence_review:
-            from sre_agent.agent.review import review_candidate
-            reviewer = lambda ctx, candidate, results: review_candidate(ctx, candidate, ledger, results)
-        outcome = InvestigationRunner(context, tools, model, publisher, reviewer=reviewer).run(strategy)
+        runtime = build_runtime(context, reader, ledger, RuntimeConfig(
+            source_version=reader.source, prompt_version=context.software_version,
+            strategy=method, budget=context.budget, fixed_target_service="database",
+            evidence_review=evidence_review))
+        publisher = runtime.publisher
+        outcome = InvestigationRunner(context, runtime.tools, model, publisher,
+            reviewer=runtime.reviewer).run(runtime.strategy)
         result = {"status": outcome.status, "report": outcome.final_report, "raw_candidate": outcome.raw_candidate,
                   "events": outcome.events, "validation": publisher.last_validation, "stop_reason": outcome.stop_reason,
                   "model_attempts": outcome.model_attempts, "actual_model_attempts": len(outcome.model_attempts)}

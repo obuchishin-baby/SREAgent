@@ -11,6 +11,27 @@ from sre_agent.storage.evidence import EvidenceLedger
 from sre_agent.tools.registry import ToolRegistry
 
 
+def test_final_context_elides_background_review_roles_but_keeps_decisive_feedback():
+    import json
+    from sre_agent.agent.context import build_context, estimate_tokens
+
+    context = RunContext(run_id="review-context", dataset_snapshot_id="c", software_version="test",
+        allowed_services={"edge"}, request=RunInput(alert="errors", alert_service="edge",
+        window_start=1700000000, window_end=1700000120))
+    feedback = {"status": "unsupported", "issues": [{"code": "missing_linked_trace_pairs"}],
+                "evidence_roles": [{"claim": "finding", "evidence_id": f"ev-{i}", "role": "background"}
+                                   for i in range(103)] +
+                                  [{"claim": "finding", "evidence_id": "ev-decisive", "role": "counter"}]}
+    minimal = build_context(context, "VERIFY", [], [], [], limit=100_000,
+                            evidence_review=feedback | {"evidence_roles": feedback["evidence_roles"][-1:]})
+    limit = estimate_tokens(minimal, []) + 200
+    messages = build_context(context, "VERIFY", [], [], [], limit=limit, evidence_review=feedback)
+    review = json.loads(messages[1]["content"])["evidence_review"]
+    assert review["issues"] == feedback["issues"]
+    assert review["evidence_roles"] == feedback["evidence_roles"][-1:]
+    assert review["context_omitted_background_roles"] == 103
+
+
 @pytest.mark.parametrize("input_limit,expected_candidate", [(5000, True), (100, False)])
 def test_collection_context_overflow_attempts_only_one_budgeted_final_judgment(tmp_path, input_limit, expected_candidate):
     reader = trace_case(tmp_path, 90)

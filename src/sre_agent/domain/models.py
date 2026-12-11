@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -140,6 +140,7 @@ class ToolResult(Contract):
     query_window: TimeWindow | None = None
     coverage: Coverage | None = None
     truncated: bool = False
+    source_sampled: bool = False
     error: Text | None = None
 
 
@@ -147,9 +148,26 @@ class Evidence(SourceRecord):
     evidence_id: Text
     run_id: Text
     source: Text
+    content_digest: Text | None = None
     query_window: TimeWindow
     coverage: Coverage | None = None
     truncated: bool = False
+    source_sampled: bool = False
+
+
+class QueryReceipt(Contract):
+    schema_version: int = 2
+    receipt_id: Text
+    tool_name: Text | None = None
+    query_arguments: dict[str, JsonValue] = Field(default_factory=dict)
+    status: ToolStatus = ToolStatus.OK
+    duration_seconds: float | None = Field(default=None, ge=0)
+    source: Text
+    query_window: TimeWindow
+    evidence_ids: tuple[Text, ...]
+    coverage: Coverage | None = None
+    truncated: bool = False
+    source_sampled: bool = False
 
 
 class KnowledgeRef(Contract):
@@ -204,6 +222,19 @@ class Finding(Candidate):
     rank: PositiveInt
 
 
+class ObservationFact(Contract):
+    evidence_id: Text
+    source_record_id: Text
+    entity: Text
+    source: Text
+    fact: Text
+
+
+class InvestigationLimit(Contract):
+    kind: Literal["capability", "coverage", "budget", "uncompleted_scope"]
+    detail: Text
+
+
 class FinalReport(Contract):
     alert_summary: Text
     checked_services: tuple[Text, ...]
@@ -213,6 +244,9 @@ class FinalReport(Contract):
     follow_up: tuple[Text, ...] = ()
     knowledge_refs: tuple[KnowledgeRef, ...] = ()
     stop_reason: Text
+    workflow_schema_version: Text = "not_recorded"
+    observations: tuple[ObservationFact, ...] | Literal["not_recorded"] = "not_recorded"
+    investigation_limits: tuple[InvestigationLimit, ...] | Literal["not_recorded"] = "not_recorded"
 
     @model_validator(mode="after")
     def validate_findings(self) -> Self:

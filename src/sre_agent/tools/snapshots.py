@@ -127,11 +127,12 @@ class SnapshotReader:
             return result(ToolStatus.TIMEOUT, "snapshot read timed out")
         except (OSError, ValueError, TypeError, KeyError):
             return result(ToolStatus.ERROR, "snapshot is unreadable or malformed")
-        truncated = observed > len(records) or modality in case.get("truncated_modalities", [])
+        source_sampled = modality in case.get("truncated_modalities", [])
+        truncated = observed > len(records) or source_sampled
         return ToolResult(
             status=ToolStatus.OK if records else ToolStatus.EMPTY,
             source=source, query_window=window, records=records, truncated=truncated,
-            coverage=Coverage(observed=observed, window=covered),
+            coverage=Coverage(observed=observed, window=covered), source_sampled=source_sampled,
         )
 
     def _scan(self, path, service, covered, match, limit, deadline, modality, allowed_services):

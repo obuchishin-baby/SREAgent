@@ -1,0 +1,97 @@
+{
+  "version": "business-guides-v1",
+  "guides": [
+    {
+      "guide_id": "database-latency",
+      "version": "v1",
+      "description": "Database latency and connection pool",
+      "path": "database-latency.md",
+      "source": "knowledge/runbooks/pool.md; knowledge/runbooks/lifecycle.md",
+      "review_status": "reviewed",
+      "reviewer": "Codex editorial source review",
+      "sha256": "186a3d570d80fe6ad053db09e29a4c2f916cb302a88e96309ddac07c6cbb1c11",
+      "applicable_services": [],
+      "software_prefixes": [
+        "local-lab-"
+      ],
+      "required_capabilities": [
+        "metrics"
+      ],
+      "optional_capabilities": [
+        "logs",
+        "diagnostics"
+      ],
+      "steps": [
+        {
+          "step_id": "scope", "required_capabilities": ["metrics"], "completion_rule": "observation"
+        },
+        {
+          "step_id": "lifecycle", "required_capabilities": ["logs"]
+        },
+        {
+          "step_id": "counter", "required_capabilities": ["diagnostics"], "optional": true
+        }
+      ],
+      "branches": [
+        {
+          "condition": "pool saturation observed",
+          "next_step_id": "lifecycle"
+        },
+        {
+          "condition": "lifecycle claim conflicts",
+          "next_step_id": "counter"
+        }
+      ],
+      "stop_conditions": [
+        "No authorized distinguishing check remains",
+        "Evidence coverage or budget cannot support a stronger claim"
+      ]
+    },
+    {
+      "guide_id": "dependency-propagation",
+      "version": "v1",
+      "description": "Dependency error propagation",
+      "path": "dependency-propagation.md",
+      "source": "knowledge/runbooks/evidence.md; knowledge/runbooks/coverage.md",
+      "review_status": "reviewed",
+      "reviewer": "Codex editorial source review",
+      "sha256": "dc4ae563f120f53e807e4581e198df5be5f0b87a9efff0a09fecc648170593a9",
+      "applicable_services": [],
+      "software_prefixes": [
+        "ops-lite-"
+      ],
+      "required_capabilities": [
+        "traces"
+      ],
+      "optional_capabilities": [
+        "metrics",
+        "logs"
+      ],
+      "steps": [
+        {
+          "step_id": "scope", "required_capabilities": ["traces"], "completion_rule": "observation"
+        },
+        {
+          "step_id": "compare", "required_capabilities": ["traces"], "completion_rule": "linked_comparison"
+        },
+        {
+          "step_id": "counter", "required_capabilities": ["traces"]
+        }
+      ],
+      "branches": [
+        {
+          "condition": "linked comparison available",
+          "next_step_id": "compare"
+        },
+        {
+          "condition": "source contradicted",
+          "next_step_id": "counter"
+        }
+      ],
+      "stop_conditions": [
+        "No authorized distinguishing check remains",
+        "Evidence coverage or budget cannot support a stronger claim"
+      ]
+    }
+  ]
+}

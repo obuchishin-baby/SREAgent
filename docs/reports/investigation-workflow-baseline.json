@@ -1,0 +1,180 @@
+{
+  "baseline_commit": "be00a1f79dc2f851dda347ec892f4da94421aed7",
+  "original_head": "f37f7db0ab5709834576dd9f8cdee29fa14f174e",
+  "source_sha256": {
+    "src/sre_agent/agent/context.py": "c517226fb9d7cd7d123798f5efe34c5396e1e162cc3923d00834cbfe90d2d365",
+    "src/sre_agent/agent/trace_groups.py": "0ed7be8b65b259efff49c0402bdfd86db4ec472e7849dc946da26f2091586ef1",
+    "src/sre_agent/domain/models.py": "de92175648f5faa20b22d7b4b739555f39cb0ecf581f241af54aaf62532dd1b7",
+    "src/sre_agent/storage/evidence.py": "85d93989f50d117eef2c0cee1a80708134e0c80250138ddb999486ecd8bc67cd",
+    "src/sre_agent/agent/model.py": "511f871aaa24352b2b2f4d408a7eaccb3992257134a35cd29d77c165f6fccecd",
+    "src/sre_agent/tools/registry.py": "55cc92e8c0c2e0dcdd4dc734f9cfc835befc81e81bfa5faef9015fe1ad2f4c2d",
+    "src/sre_agent/tools/read_evidence.py": "d654526e897c8d998ecb4ebc707c6dbfb3768023a914a4d4c55c42ae9785294c",
+    "src/sre_agent/agent/review.py": "994edea97945fa288b5d8b1657a0c9f4339dd9a2acbbe09f523d2a87e7296ebb",
+    "src/sre_agent/agent/public_validation.py": "df59fae87405401993ecc76db9e6200570e7448ee4eca78a00a2b4614ad03cf7",
+    "src/sre_agent/agent/validation.py": "d96bc1a4e41851e5fe74a0cf374ef3a43269054b3bc47ed17e4c87fc581ee231",
+    "src/sre_agent/agent/report.py": "58d346bd5f9ef294bb2b27d566851d4daaf491cba2f3495f0ace3d8dbfab1187",
+    "src/sre_agent/agent/budget.py": "d9ef2339b404fc513d30296ed4f75fc4252c0a5895ec3775fed56f0d38b6d774",
+    "src/sre_agent/agent/runtime.py": "839131515e891d18f4fff1c97cff5b2fa825ed2014bcb8037560d2fd7dc0231b",
+    "src/sre_agent/settings.py": "5b720adaa4a66f962f05d0bf4c62e258ba62c3074c9ba63729060800040c866a"
+  },
+  "profiles": {
+    "legacy-v1:B1": {
+      "version": "legacy-v1",
+      "source_version": "ops-lite-telemetry-v1",
+      "prompt_version": "ops-lite-v2",
+      "strategy": "B1",
+      "budget": {
+        "execution_seconds": 180,
+        "finalization_seconds": 5,
+        "lease_seconds": 240,
+        "generation_requests": 12,
+        "tool_attempts": 16,
+        "tool_timeout_seconds": 3,
+        "model_timeout_seconds": 30,
+        "input_tokens": 12000,
+        "output_tokens": 1500,
+        "total_tokens": 60000,
+        "tool_record_limit": 20,
+        "retrieval_top_k": 5
+      },
+      "fixed_target_service": "database",
+      "evidence_review": false
+    },
+    "legacy-v1:B2": {
+      "version": "legacy-v1",
+      "source_version": "ops-lite-telemetry-v1",
+      "prompt_version": "ops-lite-v2",
+      "strategy": "B2",
+      "budget": {
+        "execution_seconds": 180,
+        "finalization_seconds": 5,
+        "lease_seconds": 240,
+        "generation_requests": 12,
+        "tool_attempts": 16,
+        "tool_timeout_seconds": 3,
+        "model_timeout_seconds": 30,
+        "input_tokens": 12000,
+        "output_tokens": 1500,
+        "total_tokens": 60000,
+        "tool_record_limit": 20,
+        "retrieval_top_k": 5
+      },
+      "fixed_target_service": "database",
+      "evidence_review": false
+    },
+    "trace-pairs-v2:B2-coverage": {
+      "version": "trace-pairs-v2",
+      "source_version": "ops-lite-telemetry-v1",
+      "prompt_version": "ops-lite-v2",
+      "strategy": "B2-coverage",
+      "budget": {
+        "execution_seconds": 180,
+        "finalization_seconds": 5,
+        "lease_seconds": 240,
+        "generation_requests": 12,
+        "tool_attempts": 16,
+        "tool_timeout_seconds": 3,
+        "model_timeout_seconds": 30,
+        "input_tokens": 12000,
+        "output_tokens": 1500,
+        "total_tokens": 60000,
+        "tool_record_limit": 20,
+        "retrieval_top_k": 5
+      },
+      "fixed_target_service": "database",
+      "evidence_review": false
+    },
+    "evidence-loop-v1:B2-coverage": {
+      "version": "evidence-loop-v1",
+      "source_version": "ops-lite-telemetry-v1",
+      "prompt_version": "ops-lite-v2",
+      "strategy": "B2-coverage",
+      "budget": {
+        "execution_seconds": 180,
+        "finalization_seconds": 5,
+        "lease_seconds": 240,
+        "generation_requests": 12,
+        "tool_attempts": 16,
+        "tool_timeout_seconds": 3,
+        "model_timeout_seconds": 30,
+        "input_tokens": 12000,
+        "output_tokens": 1500,
+        "total_tokens": 60000,
+        "tool_record_limit": 20,
+        "retrieval_top_k": 5
+      },
+      "fixed_target_service": "database",
+      "evidence_review": false
+    }
+  },
+  "characterizations": {
+    "complete": {
+      "alert_is_caller": true,
+      "core_ref_count": 4,
+      "group_count": 1,
+      "group_roles": [
+        {
+          "normal_parent": 1,
+          "normal_child": 1,
+          "incident_parent": 1,
+          "incident_child": 1
+        }
+      ],
+      "complete_group_count": 1,
+      "ambiguous_ref_count": 0,
+      "group_gaps": [
+        []
+      ],
+      "all_group_refs_have_receipts": true
+    },
+    "ambiguous": {
+      "alert_is_caller": true,
+      "core_ref_count": 4,
+      "group_count": 1,
+      "group_roles": [
+        {
+          "normal_parent": 2,
+          "normal_child": 1,
+          "incident_parent": 1,
+          "incident_child": 1
+        }
+      ],
+      "complete_group_count": 0,
+      "ambiguous_ref_count": 2,
+      "group_gaps": [
+        [
+          "normal_pair_missing"
+        ]
+      ],
+      "all_group_refs_have_receipts": true
+    },
+    "missing_incident_child": {
+      "alert_is_caller": true,
+      "core_ref_count": 3,
+      "group_count": 1,
+      "group_roles": [
+        {
+          "normal_parent": 1,
+          "normal_child": 1,
+          "incident_parent": 1,
+          "incident_child": 0
+        }
+      ],
+      "complete_group_count": 0,
+      "ambiguous_ref_count": 0,
+      "group_gaps": [
+        [
+          "incident_pair_missing"
+        ]
+      ],
+      "all_group_refs_have_receipts": true
+    }
+  },
+  "differences": {
+    "normal_incident_roles": "Pure extraction: trace_groups names four roles and receipt IDs; _trace_core returns only a set of four references.",
+    "ambiguous_association": "Rule difference: duplicate normal parent makes trace_groups incomplete and marks ambiguity; _trace_core still chooses four references.",
+    "equivalent_support": "Rule difference: _trace_core selects one fallback comparison when no claim points to one; trace_groups retains all complete operation groups.",
+    "counterevidence": "Pure extraction: _trace_core unions candidate counter references; trace_groups records linked witness roles without candidate-specific conflict selection.",
+    "alert_association": "Rule difference: _trace_core considers candidate propagation edges; trace_groups links caller/callee using authorized scope, with alert association left to caller."
+  }
+}

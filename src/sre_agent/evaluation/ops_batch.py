@@ -10,6 +10,7 @@ from sre_agent.agent.model import DeepSeekConfig,DeepSeekModel
 from sre_agent.domain.models import BudgetConfig,SourceRecord
 from sre_agent.tools.snapshots import SnapshotReader
 from .batch_budget import BatchLedger,Price
+from .campaign_budget import reserve_stage_slot
 from .public_batch import _run_case,_write_results
 from .ops_lite import score_saved_run
 
@@ -40,16 +41,22 @@ def probe(role,manifest,root=Path("/eval")):
     return {"role":role,"frozen_inputs_match":True}
 
 
-def run_batch(manifest,reader,directory,model):
+def run_batch(manifest,reader,directory,model,*,campaign=None,campaign_stage_id=None,campaign_phase=None):
+    if (campaign is None)!=(campaign_stage_id is None) or (campaign is None and campaign_phase is not None) or (campaign is not None and campaign_phase is None):
+        raise ValueError("campaign, stage ID and phase must be supplied together")
     budget=BudgetConfig.model_validate(manifest["budget"])
     price=Price(**manifest["price"])
     slots={f"{cid}:{method}:1":(cid,method,1) for cid in manifest["cases"] for method in manifest["methods"]}
     if list(slots)!=manifest["slots"]:
         raise ValueError("slots differ from manifest")
     reserve=price.upper_bound(budget.input_tokens,budget.output_tokens,budget.generation_requests)
+    if campaign is not None:
+        campaign.register_stage(campaign_stage_id,campaign_phase,manifest)
     with BatchLedger(directory/"batch.sqlite",manifest) as ledger:
         for slot,(cid,method,_) in slots.items():
-            if not ledger.reserve(slot,reserve):
+            admitted=(ledger.reserve(slot,reserve) if campaign is None else
+                      reserve_stage_slot(campaign,ledger,campaign_stage_id,slot,reserve))
+            if not admitted:
                 continue
             started=monotonic()
             try:
@@ -64,6 +71,8 @@ def run_batch(manifest,reader,directory,model):
             row.update(elapsed_seconds=monotonic()-started,cost_usd=None,
                        estimated_cost_upper_usd=float(cost) if cost is not None else None)
             ledger.finish(slot,row,cost=cost)
+            if campaign is not None:
+                campaign.finish(campaign_stage_id,slot,cost=cost)
         rows=ledger.records()
         _write_results(directory,slots,rows,manifest["methods"])
         return {"finished":len(rows),"expected":len(slots),

@@ -4,16 +4,23 @@ from sre_agent.agent.validation import (
     observed_evidence,
     validate_candidate,
 )
-from sre_agent.domain.models import Candidate, DiagnosisStatus, FinalReport, Finding, RunContext, ToolResult
+from sre_agent.domain.investigation import CapabilityCatalog
+from sre_agent.domain.models import (Candidate, DiagnosisStatus, FinalReport, Finding,
+                                     InvestigationLimit, ObservationFact, RunContext, ToolResult)
 from sre_agent.storage.evidence import EvidenceLedger
 
 
 class ReportPublisher:
     """Publish reports from current run evidence and retain the latest publication audit."""
 
-    def __init__(self, ledger: EvidenceLedger, *, validator=validate_candidate):
+    def __init__(self, ledger: EvidenceLedger, *, validator=validate_candidate,
+                 policy_version: str | None = None, workflow: bool = False,
+                 capabilities: CapabilityCatalog | None = None):
         self._ledger = ledger
         self._validator = validator
+        self.policy_version = policy_version
+        self.workflow = workflow
+        self.capabilities = capabilities
         self.raw_candidates: tuple[Candidate, ...] = ()
         self.last_validation: tuple[ValidationResult, ...] = ()
         self.last_report: FinalReport | None = None
@@ -79,11 +86,40 @@ class ReportPublisher:
             unresolved_issues=issues,
             follow_up=follow_up,
             stop_reason=stop_reason,
+            **(self._workflow_fields(observed, results, stop_reason, supported, issues)
+               if self.workflow else {}),
         )
         self.raw_candidates = raw
         self.last_validation = validations
         self.last_report = report
         return report
+
+    def _workflow_fields(self, observed, results, stop_reason, supported, issues):
+        keys = ("signal", "operation", "status", "status_code", "error_type",
+                "before", "after", "duration_ms", "latency_ms")
+        observations = []
+        for evidence_id, record in observed.items():
+            detail = ", ".join(f"{key}={str(record.content[key])[:120]}" for key in keys
+                               if key in record.content and isinstance(record.content[key],
+                                                                         (str, int, float, bool)))
+            observations.append(ObservationFact(evidence_id=evidence_id,
+                source_record_id=record.source_record_id, entity=record.entity,
+                source=record.source, fact=detail or f"observed record {record.source_record_id}"))
+        limits = []
+        if self.capabilities is not None and "changes" not in {
+                capability.name for capability in self.capabilities.capabilities}:
+            limits.append(InvestigationLimit(kind="capability", detail="change feed unavailable"))
+        if any(result.source_sampled for result in results):
+            limits.append(InvestigationLimit(kind="coverage", detail="source sampled"))
+        if any(result.truncated for result in results):
+            limits.append(InvestigationLimit(kind="coverage", detail="tool results truncated"))
+        if any(word in stop_reason for word in ("limit", "deadline", "reserve", "context")):
+            limits.append(InvestigationLimit(kind="budget", detail=stop_reason))
+        if not supported:
+            limits.append(InvestigationLimit(kind="uncompleted_scope",
+                detail="; ".join(issues) if issues else "mechanism remains unresolved"))
+        return {"workflow_schema_version": "business-report-v1",
+                "observations": tuple(observations), "investigation_limits": tuple(limits)}
 
 
 def _finding(candidate: Candidate, check: ValidationResult, rank: int) -> Finding:

@@ -2,12 +2,16 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
+from hashlib import sha256
+import json
 
 import psycopg
 from psycopg.rows import DictRow, dict_row
 from psycopg.types.json import Jsonb
 
 from sre_agent.domain.models import Evidence, RunInput, RunStatus
+from sre_agent.domain.investigation import ContextManifest
+from sre_agent.storage.workflow_events import expand_workflow_events
 from sre_agent.storage.leases import (
     EXPIRY_BATCH_SIZE,
     claim_run,
@@ -20,6 +24,45 @@ from sre_agent.storage.leases import (
 
 class IdempotencyConflict(Exception):
     """The idempotency key is already bound to a different request."""
+
+
+def rebuild_model_input(events, evidence, request_id: str) -> tuple[list[dict], list[dict], ContextManifest | str]:
+    """Return exactly the recorded request; old events remain explicitly unknown."""
+    events = expand_workflow_events(events)
+    event = next((item for item in events if item.get("kind") == "model_input"
+                  and item.get("request_id") == request_id), None)
+    if event is None or not event.get("input_payload") or not event.get("context_manifest"):
+        return [], [], "not_recorded"
+    payload = event["input_payload"]
+    messages, schemas = payload.get("messages"), payload.get("schemas")
+    if not isinstance(messages, list) or not isinstance(schemas, list):
+        raise ValueError("recorded input payload is malformed")
+    digest = sha256(json.dumps([messages, schemas], ensure_ascii=False,
+        sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    if digest != event.get("payload_digest"):
+        raise ValueError("model input payload digest mismatch")
+    manifest = ContextManifest.model_validate(event["context_manifest"])
+    if manifest.request_id != request_id or manifest.payload_digest != digest:
+        raise ValueError("model input manifest digest or request mismatch")
+    user_payload = next((json.loads(message["content"]) for message in messages
+        if message.get("role") == "user" and isinstance(message.get("content"), str)), {})
+    delivered = user_payload.get("evidence", ()) if isinstance(user_payload, dict) else ()
+    for record in manifest.delivered:
+        item = next((entry for entry in delivered if entry.get("evidence_id") == record.evidence_id
+                     and entry.get("atomic_group_id") == record.atomic_group_id), None)
+        if (item is None or item.get("fields") != record.field_values
+                or item.get("content_digest") != record.content_digest):
+            raise ValueError("manifest delivered fields differ from recorded input")
+        if record.text_range is not None:
+            excerpt = item.get("text_excerpt", {})
+            if (excerpt.get("start"), excerpt.get("end")) != record.text_range:
+                raise ValueError("manifest text range differs from recorded input")
+    known = {item.get("evidence_id"): item.get("content_digest") for item in evidence
+             if isinstance(item, dict)}
+    for record in manifest.delivered:
+        if record.evidence_id in known and known[record.evidence_id] not in (None, record.content_digest):
+            raise ValueError("stored evidence digest differs from recorded input")
+    return messages, schemas, manifest
 
 
 class RunStore:

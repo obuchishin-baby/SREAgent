@@ -103,3 +103,11 @@ class BatchLedger:
             slot: json.loads(result) if result is not None else {"status": "failed", "failure": "interrupted"}
             for slot, result in self._db.execute("SELECT slot, result FROM attempts")
         }
+
+    def position(self, slot):
+        """Expose a saved position for conservative parent-ledger recovery."""
+        row = self._db.execute(
+            "SELECT cap, known_cost, result FROM attempts WHERE slot=?", (slot,)).fetchone()
+        return ({"cap": row[0], "known_cost": row[1],
+                 "result": json.loads(row[2]) if row[2] is not None else None}
+                if row is not None else None)

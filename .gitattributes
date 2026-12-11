@@ -1,2 +1,6 @@
 # Preserve frozen evaluation payloads byte-for-byte for SHA-256 verification.
 repro/frozen-evaluation-inputs/** -text
+# Review payload digests include Windows CRLF bytes; preserve and accept them.
+repro/workflow-materials/** -text whitespace=cr-at-eol
+knowledge/** text eol=lf
+repro/candidate-review-holdout/*.jsonl -text

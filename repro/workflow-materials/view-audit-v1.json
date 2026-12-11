@@ -1,0 +1,121 @@
+{
+  "version": "workflow-review-views-v1",
+  "ready_for_evaluation": false,
+  "status": "prepared_for_independent_review",
+  "groups": 8,
+  "model_requests": 0,
+  "views": [
+    {
+      "group_id": "ops-29ed5f3b5e779332",
+      "source_case_id": "external-306",
+      "case_id": "external-306",
+      "remove_modalities": [],
+      "proposed_category": "single_domain",
+      "system": "hs",
+      "removed_records": {}
+    },
+    {
+      "group_id": "ops-f2e602b182c8ad80",
+      "source_case_id": "external-307",
+      "case_id": "external-407",
+      "remove_modalities": [
+        "logs",
+        "traces"
+      ],
+      "proposed_category": "insufficient",
+      "system": "otel-demo",
+      "removed_records": {
+        "logs": 1116,
+        "traces": 5647
+      }
+    },
+    {
+      "group_id": "ops-6d6a71dcb422c2f4",
+      "source_case_id": "external-308",
+      "case_id": "external-308",
+      "remove_modalities": [],
+      "proposed_category": "cross_domain",
+      "system": "ts",
+      "removed_records": {}
+    },
+    {
+      "group_id": "ops-4bde0dfc39a9c536",
+      "source_case_id": "external-309",
+      "case_id": "external-309",
+      "remove_modalities": [],
+      "proposed_category": "single_domain",
+      "system": "hs",
+      "removed_records": {}
+    },
+    {
+      "group_id": "ops-1797aacb7123e1b5",
+      "source_case_id": "external-310",
+      "case_id": "external-410",
+      "remove_modalities": [
+        "logs",
+        "traces"
+      ],
+      "proposed_category": "insufficient",
+      "system": "otel-demo",
+      "removed_records": {
+        "logs": 1194,
+        "traces": 5602
+      }
+    },
+    {
+      "group_id": "ops-31efb9e8d62eae68",
+      "source_case_id": "external-311",
+      "case_id": "external-311",
+      "remove_modalities": [],
+      "proposed_category": "cross_domain",
+      "system": "ts",
+      "removed_records": {}
+    },
+    {
+      "group_id": "ops-a54ec1f2a41e7c3c",
+      "source_case_id": "external-312",
+      "case_id": "external-312",
+      "remove_modalities": [],
+      "proposed_category": "counterevidence",
+      "system": "hs",
+      "removed_records": {}
+    },
+    {
+      "group_id": "ops-f3850201c1f00174",
+      "source_case_id": "external-313",
+      "case_id": "external-313",
+      "remove_modalities": [],
+      "proposed_category": "counterevidence",
+      "system": "otel-demo",
+      "removed_records": {}
+    }
+  ],
+  "files": {
+    "external-306/logs.jsonl": "d37e317cccc8b3ba8d928a42aaf637ffd383155a23e205c08c28edfe7cf59c68",
+    "external-306/metrics.jsonl": "89a86f93f3100152e5afb320e45cf7152c485806969b18fe33ac114709e77e7c",
+    "external-306/traces.jsonl": "b2e5c0ec1f9d651294ffb2e58bc296a224b3d1bf4e065121770da35eb63e7d7a",
+    "external-407/logs.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "external-407/metrics.jsonl": "7df7ced5de3c57c65578a94410926d098241b7e1e44817bb0f148325ac665ef7",
+    "external-407/traces.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "external-308/logs.jsonl": "e79d432f34e11cdd7fe4df1fcadf23cf13e46cc189a19093ee069ba7179ad301",
+    "external-308/metrics.jsonl": "1c54662b76b943acaf7303999e6db3a71dfc23240158e9bfb6d58321ddd2134a",
+    "external-308/traces.jsonl": "2c6d72218541c2346d3eefab257eb1ddb1fdb82dae7d3b835cc082b4649b1655",
+    "external-309/logs.jsonl": "87898ea44c1ee1f5f4cb31643b183239d25509c58da93d53fde3a62cca9f3cdf",
+    "external-309/metrics.jsonl": "0223cde629c58ce8cb1ae3325f42f3e3aa6f12a4904f367910ffef06ecde7e64",
+    "external-309/traces.jsonl": "87aeb0db4d44542f9213fabf4357a7037e96a44b86ee5402b30ceb36f50f79eb",
+    "external-410/logs.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "external-410/metrics.jsonl": "fd7e5f4dbaaae72215411be99190e8797513730ec0088dbfb6a9d7d72b008b0d",
+    "external-410/traces.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "external-311/logs.jsonl": "83e3332d06c3f6b4dd6b59552bdab2f6dcdaeaa7b066c23787d195bee91fcbfd",
+    "external-311/metrics.jsonl": "773e3c0204badfaf34fdb83d16884e2f1fbb1a980e4b6a044891262226c0d35a",
+    "external-311/traces.jsonl": "43c06aa9c36b68dc73e0f7a12f2507ba576c4566c86e0e39b617818c68145c77",
+    "external-312/logs.jsonl": "e036b4b70c041e62370aaf6ed130e872aba5ba3570c08d9bc14777a3656f2d3f",
+    "external-312/metrics.jsonl": "c8f1be1406714367df9304cf64dee946bab323d0edbf145ed76a307e2f6a2281",
+    "external-312/traces.jsonl": "e53e1754dd6f832aee8fc80e199c341538cd11e232a212438b94242553fa256d",
+    "external-313/logs.jsonl": "2c1e74ee79cfab227381fd5162db40483c766203aaf823eb7f1a8d9a4349d42f",
+    "external-313/metrics.jsonl": "6273eacfc7401710892010eaa1035f2154b709fac0f200608aea1f9d781654ce",
+    "external-313/traces.jsonl": "9e2738a0c0ac253d44eea87b86fb0e41c85fe0eab1065f8662fc926d7bac521c",
+    "manifest.json": "8d10a1e5b9f6bfadc59982d964994a554033aa044c1a73ca92ae59140d87b558"
+  },
+  "plan_sha256": "30f4f74308f0b88ab881cb4d28b93d7699e86207765038b2b2c5d1359d8b42a8"
+}

@@ -1,0 +1,49 @@
+{
+  "status": "incomplete",
+  "reason": "Some historical anonymous cases have no recoverable source provenance in current workspace. Absence of exact-name matches does not prove no prior tuning contact.",
+  "known_exact_source_cases": [
+    "ts1-ts-auth-service-response-replace-code-xn6gk2",
+    "ts3-ts-consign-service-exception-9h4vpx",
+    "ts3-ts-preserve-service-response-replace-code-dtlxgb"
+  ],
+  "unresolved_legacy_cases": [
+    {
+      "cases": [
+        "external-001",
+        "external-002",
+        "external-003"
+      ],
+      "references": [
+        "evaluation/ops_lite/pilot.json",
+        "openspec/changes/expand-rca-evidence-and-validation/tasks.md"
+      ],
+      "known_facts": {
+        "external-001": "earlier disappearance development case; source identity unresolved",
+        "external-002": "TrainTicket ts-preserve-service request interruption",
+        "external-003": "TrainTicket ts-travel-plan-service response-code replacement"
+      }
+    },
+    {
+      "cases": [
+        "external-004",
+        "external-005",
+        "external-006"
+      ],
+      "references": [
+        "evaluation/ops_lite/investigation_flow_v3.json",
+        "openspec/changes/improve-rca-investigation-flow/tasks.md"
+      ],
+      "known_facts": {
+        "external-004": "HotelReservation; source identity unresolved",
+        "external-005": "OpenTelemetry Demo payment; source identity unresolved",
+        "external-006": "TrainTicket ts-order-other-service; source identity unresolved"
+      }
+    }
+  ],
+  "recovery_attempt": {
+    "method": "Replayed documented hash selection ranking; fetched three plausible upstream labels; compared exported-answer SHA256 against historical frozen manifest.",
+    "result": "No exact hash match; labels may have additional audit fields, so no source mapping asserted."
+  },
+  "candidate_disposition": "All eight acceptance candidates remain provisional; no replacements or model-result filtering.",
+  "model_requests": 0
+}

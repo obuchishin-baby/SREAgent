@@ -1,0 +1,991 @@
+{
+  "status": "verified",
+  "selection_sha256": "4898414a7778d46e5588f306baa77e61beb56ec228a3b3db0bf7bb892feb2a49",
+  "source_catalog_sha256": "c934d1126deeebc38d86c48691d694a62120bdcc555464ebe6bc1127d512a6f5",
+  "cases": 14,
+  "files": 196,
+  "bytes": 40905632,
+  "model_requests": 0,
+  "results": [
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 67821
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 42479
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 11701
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 30112
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 353961
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/causal_graph.json",
+      "status": "downloaded",
+      "size": 4319
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/env.json",
+      "status": "downloaded",
+      "size": 188
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/injection.json",
+      "status": "downloaded",
+      "size": 2511
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/label.json",
+      "status": "downloaded",
+      "size": 485
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 151054
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 47551
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 10815
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 31372
+    },
+    {
+      "path": "cases/batch-01KQKG8991PY3XB0H1J8B6ZEPA/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 526439
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 57048
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 48050
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 30969
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 90318
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 56242
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/causal_graph.json",
+      "status": "downloaded",
+      "size": 7640
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/env.json",
+      "status": "downloaded",
+      "size": 195
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/injection.json",
+      "status": "downloaded",
+      "size": 2396
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/label.json",
+      "status": "downloaded",
+      "size": 617
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 22650
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 54565
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 34462
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 58808
+    },
+    {
+      "path": "cases/batch-01KQNZJY2KXQQTGEW9TX6VZMFH/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 71826
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 1043435
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 175811
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 24062
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 147029
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 2042784
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/causal_graph.json",
+      "status": "downloaded",
+      "size": 29602
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/env.json",
+      "status": "downloaded",
+      "size": 195
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/injection.json",
+      "status": "downloaded",
+      "size": 1921
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/label.json",
+      "status": "downloaded",
+      "size": 702
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 805752
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 177224
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 23146
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 147369
+    },
+    {
+      "path": "cases/ts5-ts-basic-service-stress-tcsg6j/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 1689252
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 3755
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 43139
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 8960
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 29275
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 163609
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/causal_graph.json",
+      "status": "downloaded",
+      "size": 3154
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/env.json",
+      "status": "downloaded",
+      "size": 188
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/injection.json",
+      "status": "downloaded",
+      "size": 1707
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/label.json",
+      "status": "downloaded",
+      "size": 370
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 1279
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 46522
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 10376
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 30371
+    },
+    {
+      "path": "cases/hs1-search-delay-lxhfnx/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 288029
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 36056
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 53885
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 26129
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 63610
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 81554
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/causal_graph.json",
+      "status": "downloaded",
+      "size": 354
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/env.json",
+      "status": "downloaded",
+      "size": 196
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/injection.json",
+      "status": "downloaded",
+      "size": 1253
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/label.json",
+      "status": "downloaded",
+      "size": 280
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 14662
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 48779
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 29818
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 85539
+    },
+    {
+      "path": "cases/otel-demo13-payment-pod-kill-9ptwmh/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 81604
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 236940
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 173088
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 21218
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 137019
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 458160
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/causal_graph.json",
+      "status": "downloaded",
+      "size": 15591
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/env.json",
+      "status": "downloaded",
+      "size": 195
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/injection.json",
+      "status": "downloaded",
+      "size": 2102
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/label.json",
+      "status": "downloaded",
+      "size": 966
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 2035097
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 176495
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 24038
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 148664
+    },
+    {
+      "path": "cases/ts4-ts-seat-service-response-delay-wsrr75/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 4459345
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 302348
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 41901
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 9648
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 28385
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 149645
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/causal_graph.json",
+      "status": "downloaded",
+      "size": 2191
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/env.json",
+      "status": "downloaded",
+      "size": 188
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/injection.json",
+      "status": "downloaded",
+      "size": 1227
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/label.json",
+      "status": "downloaded",
+      "size": 317
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 1279
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 46910
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 11670
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 25722
+    },
+    {
+      "path": "cases/hs1-search-pod-failure-pqklqx/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 265297
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 9669
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 50901
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 24415
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 55386
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 82022
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/causal_graph.json",
+      "status": "downloaded",
+      "size": 4627
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/env.json",
+      "status": "downloaded",
+      "size": 195
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/injection.json",
+      "status": "downloaded",
+      "size": 3030
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/label.json",
+      "status": "downloaded",
+      "size": 475
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 37056
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 53893
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 32537
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 68304
+    },
+    {
+      "path": "cases/batch-01KQKHPMNKRFTZV2NMGSWFGA7A/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 88065
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 91303
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 173018
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 19040
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 134233
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 146136
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/causal_graph.json",
+      "status": "downloaded",
+      "size": 27276
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/env.json",
+      "status": "downloaded",
+      "size": 195
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/injection.json",
+      "status": "downloaded",
+      "size": 2308
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/label.json",
+      "status": "downloaded",
+      "size": 1254
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 726264
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 173186
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 23071
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 138524
+    },
+    {
+      "path": "cases/ts9-mysql-delay-c8xxmb/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 1489420
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 68240
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 43357
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 9421
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 28379
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 245514
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/causal_graph.json",
+      "status": "downloaded",
+      "size": 4334
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/env.json",
+      "status": "downloaded",
+      "size": 188
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/injection.json",
+      "status": "downloaded",
+      "size": 2499
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/label.json",
+      "status": "downloaded",
+      "size": 481
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 350765
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 39464
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 10674
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 31725
+    },
+    {
+      "path": "cases/batch-01KQKCQC3TJFMKBQ13J2C9D84B/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 531959
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 34827
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 78727
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 20751
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 57131
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 121487
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/causal_graph.json",
+      "status": "downloaded",
+      "size": 3440
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/env.json",
+      "status": "downloaded",
+      "size": 196
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/injection.json",
+      "status": "downloaded",
+      "size": 2563
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/label.json",
+      "status": "downloaded",
+      "size": 540
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 1279
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 57733
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 20485
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 72498
+    },
+    {
+      "path": "cases/batch-01KQK6MREYT2E53TAPR8N3XV5V/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 36465
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 56628
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 83851
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 4273760
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 360468
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 191453
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/causal_graph.json",
+      "status": "downloaded",
+      "size": 44034
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/env.json",
+      "status": "downloaded",
+      "size": 188
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/injection.json",
+      "status": "downloaded",
+      "size": 3972
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/label.json",
+      "status": "downloaded",
+      "size": 1520
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 1088284
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 99765
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 4524763
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 297046
+    },
+    {
+      "path": "cases/batch-01KQJDNEASV38637YP6113QN4Q/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 4276305
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 256439
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 42329
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 5932
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 28022
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 331315
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/causal_graph.json",
+      "status": "downloaded",
+      "size": 2725
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/env.json",
+      "status": "downloaded",
+      "size": 189
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/injection.json",
+      "status": "downloaded",
+      "size": 1233
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/label.json",
+      "status": "downloaded",
+      "size": 322
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 177685
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 44829
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 5999
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 28596
+    },
+    {
+      "path": "cases/hs12-profile-pod-failure-sctl8r/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 368898
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_logs.parquet",
+      "status": "downloaded",
+      "size": 72428
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics.parquet",
+      "status": "downloaded",
+      "size": 53559
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 32013
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 94152
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/abnormal_traces.parquet",
+      "status": "downloaded",
+      "size": 155067
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/causal_graph.json",
+      "status": "downloaded",
+      "size": 4154
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/env.json",
+      "status": "downloaded",
+      "size": 195
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/injection.json",
+      "status": "downloaded",
+      "size": 1727
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/label.json",
+      "status": "downloaded",
+      "size": 452
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_logs.parquet",
+      "status": "downloaded",
+      "size": 31358
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics.parquet",
+      "status": "downloaded",
+      "size": 49322
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics_histogram.parquet",
+      "status": "downloaded",
+      "size": 30451
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_metrics_sum.parquet",
+      "status": "downloaded",
+      "size": 69697
+    },
+    {
+      "path": "cases/otel-demo1-shipping-delay-sm2szn/normal_traces.parquet",
+      "status": "downloaded",
+      "size": 128605
+    }
+  ]
+}

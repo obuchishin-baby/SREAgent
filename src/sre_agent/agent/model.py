@@ -172,6 +172,18 @@ def observed_metric_signals_from_messages(messages):
             signal = record.get("content", {}).get("signal")
             if isinstance(signal, str) and signal.strip():
                 signals.add(signal)
+    receipts = state.get("receipts", {})
+    for item in state.get("evidence", ()):
+        if not isinstance(item, dict) or not str(item.get("source", "")).endswith(":metrics"):
+            continue
+        refs = item.get("receipt_refs", ())
+        if not refs or not all(isinstance(receipts.get(ref), dict)
+                and receipts[ref].get("source") == item["source"]
+                and item.get("evidence_id") in receipts[ref].get("evidence_ids", ()) for ref in refs):
+            continue
+        signal = item.get("fields", {}).get("content.signal")
+        if isinstance(signal, str) and signal.strip():
+            signals.add(signal)
     return tuple(sorted(signals))
 
 
@@ -226,6 +238,12 @@ class DeepSeekModel:
         self._config = config
         self._transport = transport
 
+    def wire_input(self, messages: Sequence[Message], tool_schemas: Sequence[Message]):
+        return ([protocol_instruction(bool(tool_schemas)), *messages],
+            wire_tools(tool_schemas, propagation=self._config.propagation,
+                allowed_services=allowed_services_from_messages(messages),
+                allowed_indicators=observed_metric_signals_from_messages(messages)))
+
     def generate(
         self, messages: Sequence[Message], tool_schemas: Sequence[Message], remaining_tokens: int,
     ) -> GenerationResponse:
@@ -238,11 +256,11 @@ class DeepSeekModel:
             raise ModelBudgetExhausted("model token budget exhausted")
         allowed_services = allowed_services_from_messages(messages)
         allowed_indicators = observed_metric_signals_from_messages(messages)
+        wire_messages, wire_schemas = self.wire_input(messages, tool_schemas)
         body = {
             "model": self._config.model,
-            "messages": [protocol_instruction(bool(tool_schemas)), *messages],
-            "tools": wire_tools(tool_schemas, propagation=self._config.propagation, allowed_services=allowed_services,
-                                allowed_indicators=allowed_indicators),
+            "messages": wire_messages,
+            "tools": wire_schemas,
             "tool_choice": {
                 "type": "function", "function": {"name": STEP_TOOL if tool_schemas else CANDIDATE_TOOL},
             },
@@ -361,18 +379,22 @@ class RepairingModel:
         self._repaired = False
         self._attempts: list[ModelAttempt] = []
 
+    def wire_input(self, messages: Sequence[Message], tool_schemas: Sequence[Message]):
+        converter = getattr(self._model, "wire_input", None)
+        return converter(messages, tool_schemas) if converter else (list(messages), list(tool_schemas))
+
     @property
     def attempts(self) -> tuple[ModelAttempt, ...]:
         return tuple(self._attempts)
 
     def generate(
         self, messages: Sequence[Message], tool_schemas: Sequence[Message], remaining_tokens: int,
-        *, request_slots: int = 2, authorize=None,
+        *, request_slots: int = 2, authorize=None, on_dispatch=None,
     ) -> GenerationResponse:
         if request_slots <= 0 or remaining_tokens <= 0:
             raise ModelBudgetExhausted("model request or token budget exhausted")
         try:
-            return self._attempt(messages, tool_schemas, remaining_tokens, authorize)
+            return self._attempt(messages, tool_schemas, remaining_tokens, authorize, on_dispatch)
         except ModelProtocolError as error:
             usage = error.usage
             if self._repaired or request_slots < 2 or usage is None:
@@ -383,10 +405,12 @@ class RepairingModel:
             self._repaired = True
             advice = REPAIR_ADVICE.get(error.issue)
             repair: Message = {"role": "user", "content": f"{REPAIR_MESSAGE} {advice}" if advice else REPAIR_MESSAGE}
-            return self._attempt([*messages, repair], tool_schemas, left, authorize)
+            return self._attempt([*messages, repair], tool_schemas, left, authorize, on_dispatch)
 
-    def _attempt(self, messages, tool_schemas, remaining_tokens, authorize):
+    def _attempt(self, messages, tool_schemas, remaining_tokens, authorize, on_dispatch):
         allowance = authorize(messages, tool_schemas) if authorize else None
+        if on_dispatch is not None:
+            on_dispatch(messages, tool_schemas)
         try:
             if allowance is not None and hasattr(self._model, "generate_bounded"):
                 result = self._model.generate_bounded(
